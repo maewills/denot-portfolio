@@ -84,7 +84,12 @@ What else holds every change:
   the terms beside the repository, and package.json gives no licence
   (`UNLICENSED`); change them together (`src/lib/licence.test.ts`);
 - Dependabot proposes dependency updates weekly, each at least two weeks old
-  ([`.github/dependabot.yml`](../.github/dependabot.yml));
+  ([`.github/dependabot.yml`](../.github/dependabot.yml)). Its pull requests
+  run the smoke set alone, so a test that holds a library to what the site
+  needs of it is tagged `@smoke`: the Work page's contents landing at the
+  first click mid-glide holds Lenis, whose 1.3.29 stopped clearing the glide
+  for a link within the page (the site now clears it itself, in
+  `SmoothScroll.tsx`);
 - the last security review's findings were each fixed with a test shown to
   catch it:
   [maewills/denot_portfolio#116](https://github.com/maewills/denot_portfolio/pull/116).
