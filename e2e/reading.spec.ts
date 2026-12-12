@@ -277,7 +277,10 @@ test.describe("a pencilled link on a phone", () => {
 test.describe("the Work page's contents", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("lands on a chapter or plate at the first click, even while the wheel's glide runs", async ({ page }) => {
+  // In the smoke set: it holds the smooth-scroll library to what the site
+  // needs of it, and that library's updates come as pull requests, which run
+  // the smoke set alone.
+  test("lands on a chapter or plate at the first click, even while the wheel's glide runs", { tag: "@smoke" }, async ({ page }) => {
     await returning(page);
     await page.goto("/work");
     await hydrated(page);

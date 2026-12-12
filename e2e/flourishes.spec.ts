@@ -174,9 +174,12 @@ test.describe("what Denot builds, on a phone", () => {
       await expect.poll(() => builds(page).evaluate(thread)).toBeCloseTo(middle / height, 2);
     }
 
-    // Still while the page is: no clock reads it on.
+    // Still while the page is: no clock reads it on. The scroll is read on
+    // the page's next frame, so the line is noted once the thread has come.
     await readAt(page, height * 0.5);
+    await expect.poll(() => builds(page).evaluate(thread)).toBeCloseTo(0.5, 2);
     const held = await reading(page).textContent();
+    expect(held).not.toBe(words[words.length - 1]);
     await runClock(page, READING_PACE * 3);
     await expect(reading(page)).toHaveText(held!);
 
