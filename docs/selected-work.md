@@ -88,7 +88,7 @@ it is client work (`clientWork: true`), which stays low key
 ## Screenshots
 
 Upload them to the work's row in Notion, **Desktop Image** and **Mobile
-Image**: within a minute they are in the book, the case study and on
+Image**, and say what each shows in **Desktop Alt** and **Mobile Alt**: within a minute they are in the book, the case study and on
 `/work`, in place of the files in `public/work/` named under `shots`. A
 frame with neither shows "Coming soon". The same goes for the Art page's
 chapters, on their Art rows

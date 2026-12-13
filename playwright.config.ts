@@ -67,7 +67,10 @@ export default defineConfig({
           },
         ]),
     {
-      command: `npx next build && npx next start -p ${PORT}`,
+      // the last run's data cache is dropped first: Next keeps what it read from
+      // Notion in .next/cache across builds, and serves it before reading again,
+      // so a run could pass on the content an earlier build of the code made
+      command: `node -e "require('fs').rmSync('.next/cache/fetch-cache', { recursive: true, force: true })" && npx next build && npx next start -p ${PORT}`,
       env: {
         ...(LIVE ? {} : { POSTHOG_INGEST_STAND_IN: FAKE_POSTHOG_URL }),
         NEXT_PUBLIC_ANALYTICS_FORCE: "true",

@@ -8,8 +8,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  */
 
 /** The Art rows' words, as ART_WORDS in e2e/support/fake-notion-data.mts
- *  holds them (Playwright can't load that file: it runs as an ES module of
- *  its own). */
+ *  holds them: the dance's alt in its row's Desktop Alt, the drawings' in
+ *  Text's Alt: lines (Playwright can't load that file: it runs as an ES
+ *  module of its own). */
 const ART_WORDS = {
   dance: { caption: "Giselle, 2009", alt: "Four dancers mid-leap on a bare stage" },
   drawings: [
@@ -33,7 +34,7 @@ async function loaded(img: Locator) {
 const fromNotion = (name: string) => new RegExp(`^/media/[^/]+/${name.replace(".", "\\.")}\\?w=\\d+$`);
 
 test.describe("pictures of the work set in Notion", { tag: "@smoke" }, () => {
-  test("a Work row's pictures fill the frames on the Work page, described by their slots", async ({ page }) => {
+  test("a Work row's pictures fill the frames on the Work page, described by its Alt fields, else their slots", async ({ page }) => {
     await page.goto("/work");
     const plate = page.locator("#google-retail-training");
     const desktop = plate.locator('[data-device="desktop"] img');
@@ -41,9 +42,13 @@ test.describe("pictures of the work set in Notion", { tag: "@smoke" }, () => {
     // Notion's pictures stand in the frames, in place of the code's screenshots
     expect((await loaded(desktop)).src).toMatch(fromNotion("work-desktop.jpg"));
     expect((await loaded(phone)).src).toMatch(fromNotion("work-phone.jpg"));
-    // each keeps its frame's words: the code's until its slot is reworded in Notion
+    // the phone's is described by its row's Mobile Alt, over its frame's Site Copy row;
+    // the computer's, with no Desktop Alt, keeps its frame's words: the stand-in's seeded
+    // Site Copy row, in the code's words until reworded; words in Notion stand, whatever
+    // picture shows (src/lib/content/shot-words.ts; one with no words at all:
+    // src/lib/content/store.test.ts)
     await expect(desktop).toHaveAttribute("alt", /^Google Retail Training's home page/);
-    await expect(phone).toHaveAttribute("alt", "A certification pathway in Google Retail Training on a phone");
+    await expect(phone).toHaveAttribute("alt", "A learner's certification pathway in Google Retail Training on a phone");
     // sent at the width the frame is drawn, not as uploaded
     expect((await loaded(phone)).width).toBeLessThan(500);
     // whose pictures they are still says so

@@ -32,6 +32,8 @@ function row(props: {
   image?: FileItem[];
   desktopImage?: FileItem[];
   mobileImage?: FileItem[];
+  desktopAlt?: string;
+  mobileAlt?: string;
   font?: string;
   text?: string;
   link?: string;
@@ -58,6 +60,8 @@ function row(props: {
     Image: { type: "files", files: props.image ?? [] },
     "Desktop Image": { type: "files", files: props.desktopImage ?? [] },
     "Mobile Image": { type: "files", files: props.mobileImage ?? [] },
+    "Desktop Alt": { type: "rich_text", rich_text: text(props.desktopAlt ?? "") },
+    "Mobile Alt": { type: "rich_text", rich_text: text(props.mobileAlt ?? "") },
     Font: { type: "select", select: props.font ? { name: props.font } : null },
     Text: { type: "rich_text", rich_text: text(props.text ?? "") },
     Link: { type: "url", url: props.link ?? null },
@@ -379,6 +383,57 @@ describe("readContent", () => {
     expect(workText("Alt: A white car\r\n\r\nAlt: On a phone")).toMatchObject({ shotCaption: "", desktopAlt: "A white car", phoneAlt: "On a phone" });
     // an empty Text says nothing, so the row's other words stand alone
     expect(readContent([row({ id: "w1", kind: "Work", title: "Starboard", slug: "starboard", text: "  " })]).workWords.starboard).toEqual({ name: "Starboard" });
+  });
+
+  it("reads a Work row's Desktop Alt and Mobile Alt as what its pictures show, before its Text's Alt: lines", () => {
+    const work = (more: Parameters<typeof row>[0]) => readContent([row({ id: "w1", kind: "Work", title: "", slug: "starboard", ...more })]).workWords.starboard;
+    const text = "the home screen\nAlt: Text's computer\n\nAlt: Text's phone\n\nCredit: Images: Google";
+    // the fields win, and Text keeps its caption and credit
+    expect(work({ text, desktopAlt: " The home page ", mobileAlt: "The home page on a phone" })).toEqual({
+      shotCaption: "the home screen",
+      desktopAlt: "The home page",
+      phoneAlt: "The home page on a phone",
+      credit: "Images: Google",
+    });
+    // an empty field leaves Text's words: each field stands alone
+    expect(work({ text, mobileAlt: "The home page on a phone" })).toMatchObject({ desktopAlt: "Text's computer", phoneAlt: "The home page on a phone" });
+    expect(work({ text, desktopAlt: "   " })).toMatchObject({ desktopAlt: "Text's computer", phoneAlt: "Text's phone" });
+    // the fields alone, with no Text: the phone's words need no bare Alt: before them
+    expect(work({ mobileAlt: "On a phone" })).toEqual({ phoneAlt: "On a phone" });
+    // an Alt: label copied in is not the words, lines are one picture's, and no em dash
+    expect(work({ desktopAlt: "Alt: A white car \u2014 parked\n\nby the kerb" })).toEqual({ desktopAlt: "A white car, parked by the kerb" });
+    // a work's picture is never decoration: a bare Alt: says nothing, so Text's words stand
+    expect(work({ text, desktopAlt: "Alt:" })).toMatchObject({ desktopAlt: "Text's computer" });
+  });
+
+  it("reads an Art row's Desktop Alt and Mobile Alt a line a file, before its Text's Alt: lines", () => {
+    const art = (more: Parameters<typeof row>[0]) => readContent([row({ id: "a1", kind: "Art", title: "Dance", slug: "dance", ...more })]).artPictures.dance;
+    const words = (pictures: { caption: string; alt: string | null }[]) => pictures.map(({ caption, alt }) => ({ caption, alt }));
+    const pictures = art({
+      desktopImage: [upload("stage-wide.jpg"), upload("rehearsal.jpg"), upload("bow.jpg"), upload("curtain.jpg")],
+      mobileImage: [upload("stage-tall.jpg"), upload("rehearsal-tall.jpg")],
+      // a blank line between is passed over; the second line is the second file's
+      desktopAlt: "Four dancers mid-leap\n\nAlt:",
+      mobileAlt: "Never read: the stage has a Desktop Alt line\nA studio with a barre\nNever read: the bow has no phone file",
+      text: "Giselle, 2009\nAlt: Text's stage\n\nRehearsal\nAlt: Text's rehearsal\n\nThe bow\nAlt: Text's bow\n\nThe curtain\nAlt: Text's curtain",
+    });
+    expect(words(pictures)).toEqual([
+      { caption: "Giselle, 2009", alt: "Four dancers mid-leap" },
+      // a bare Alt: line marks it as decoration, as in Text
+      { caption: "Rehearsal", alt: "" },
+      // past the field's lines, Text says what it shows; a Mobile Alt line only describes a picture with a phone file
+      { caption: "The bow", alt: "Text's bow" },
+      { caption: "The curtain", alt: "Text's curtain" },
+    ]);
+    // a picture with a phone file and no Desktop Alt line takes its Mobile Alt line
+    expect(words(art({ desktopImage: [upload("stage-wide.jpg")], mobileImage: [upload("stage-tall.jpg")], mobileAlt: "Alt: The stage \u2014 from the wings", text: "Giselle\nAlt: Text's stage" }))).toEqual([
+      { caption: "Giselle", alt: "The stage, from the wings" },
+    ]);
+    // a Mobile Image alone is described by its Mobile Alt line, never a Desktop Alt one
+    expect(words(art({ mobileImage: [upload("chart.jpg")], desktopAlt: "Never read", mobileAlt: "A star chart" }))).toEqual([{ caption: "", alt: "A star chart" }]);
+    // with neither field, Text's words stand; with nothing at all, the page says what it can
+    expect(words(art({ desktopImage: [upload("owl.jpg")], text: "The owl\nAlt: An owl" }))).toEqual([{ caption: "The owl", alt: "An owl" }]);
+    expect(words(art({ desktopImage: [upload("owl.jpg")] }))).toEqual([{ caption: "", alt: null }]);
   });
 
   it("reads an Art row's pictures in order, each with its phone version and its words", () => {

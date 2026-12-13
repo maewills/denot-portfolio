@@ -364,7 +364,17 @@ chapter whose Art row is unticked too: its words wait in its row. It also report
 - rows whose Title names no slot (a typo, or a slot the site no longer has);
 - slots with more than one row;
 - Site Copy rows on a slot a Work or Art row fills: the site shows that row's
-  words, so these show nowhere and can be deleted.
+  words, so these show nowhere and can be deleted;
+- pictures described as the file they replaced: a work's frame whose picture
+  was uploaded in Notion and is not the code's file, while its words in
+  Notion are still the code's words for that file. Each such picture is
+  compared with the code's file (shrunk to 32 by 32 in grey, their mean
+  difference over 10 of 255: a re-upload of the same screenshot comes within
+  about 5), so the code's own screenshots uploaded again, rightly in its
+  words, are not named. One whose picture can't be read is named to be
+  looked at. Describe the new picture in the work's row (its **Desktop
+  Alt** or **Mobile Alt**); the site shows her words whatever they are
+  (`src/lib/content/stale-shots.ts`).
 
 ```bash
 NOTION_SEED_TOKEN=ntn_… NOTION_DATABASE_ID=… npm run notion:seed-copy -- --dry-run
@@ -487,7 +497,7 @@ that work's or chapter's own row instead, as the next sections describe.
 | **Role**, **Client** | The facts on its card (each left out when empty) |
 | **Theme** | The chapter of the Work page it is under, by the chapter's name; with none, the first |
 | **Link** | Its "Visit" link; a `Link:` line in **Text** is that link's words, else the address's host |
-| **Desktop Image**, **Mobile Image** | Its pictures, in the computer and phone frames; **Text**'s `Alt:` lines describe them, and a `Credit:` line says whose they are |
+| **Desktop Image**, **Mobile Image** | Its pictures, in the computer and phone frames; **Desktop Alt** and **Mobile Alt** (else **Text**'s `Alt:` lines) describe them, and a `Credit:` line in **Text** says whose they are |
 | The row's page | Its story: the opening paragraphs, then the lists under the headings **What I did** and **What came of it** (or **Outcomes**) |
 
 A part the row leaves empty is left out, never filled in. Until it has a
@@ -502,7 +512,7 @@ has, in the rows' **Order**:
 | **Title** | The chapter's title |
 | **Description** | Its opening paragraph |
 | The row's page | The paragraphs after it; one that is a single link, as a track's name linked to the track, is a link on the page |
-| **Desktop Image**, **Mobile Image**, **Text** | Its pictures and their words, in the chapter's frame; until it has one, a drawn easel |
+| **Desktop Image**, **Mobile Image**, **Desktop Alt**, **Mobile Alt**, **Text** | Its pictures and their words, in the chapter's frame; until it has one, a drawn easel |
 | **Link** | A button under its words, in a new tab (https only): on YouTube, Bandcamp or Etsy it takes that place's mark and words, anywhere else it says "Visit <site>" (`art.link.other`) |
 | A `Link:` line in **Text** | That button's words, wherever it goes |
 
@@ -538,8 +548,16 @@ another site, the link is named by the new host (`zombieday.example`) unless
 the row's Text names it (its `Link:` line, below) or its `.site` Site Copy row
 has been reworded.
 
-**Text** holds the words of the work's pictures and its link, written as an
-Art row's pictures are:
+**Desktop Alt** and **Mobile Alt**, beside the pictures, say what each shows,
+for people who can't see it: the computer's picture and the phone's
+(`book.project.<id>.shot.desktop` and `.phone` for a case study,
+`portfolio.entry.<slug>.shot.desktop` and `.phone` for other work). Write
+what is in the picture, never what the code's file showed. A filled field
+wins over Text's `Alt:` line for the same picture, which still works, and an
+empty one leaves Text's.
+
+**Text** holds the rest of the words of the work's pictures and its link,
+written as an Art row's pictures are:
 
 ```
 the home screen on web and phone
@@ -553,15 +571,15 @@ Link: starboardmanifest.com
 
 | In Text | Shows as | A case study's slot | Other work's slot |
 |---|---|---|---|
-| The first paragraph's `Alt:` line | What the computer's picture shows, for people who can't see it | `book.project.<id>.shot.desktop` | `portfolio.entry.<slug>.shot.desktop` |
-| The second paragraph's `Alt:` line | The same for the phone's picture | `book.project.<id>.shot.phone` | `portfolio.entry.<slug>.shot.phone` |
+| The first paragraph's `Alt:` line | What the computer's picture shows, for people who can't see it, when **Desktop Alt** is empty | `book.project.<id>.shot.desktop` | `portfolio.entry.<slug>.shot.desktop` |
+| The second paragraph's `Alt:` line | The same for the phone's picture, when **Mobile Alt** is empty | `book.project.<id>.shot.phone` | `portfolio.entry.<slug>.shot.phone` |
 | The first paragraph's other words | The caption under a case study's pictures | `book.project.<id>.shotCaption` | (not shown) |
 | A line starting `Credit:` | Whose pictures they are | (not shown) | `portfolio.entry.<slug>.credit`, for work the code credits |
 | A line starting `Link:` | What the "Visit …" link calls the live work | `book.project.<id>.site` | `portfolio.entry.<slug>.site`, for work that links out |
 
 A blank line (Shift+Enter twice) parts the paragraphs. `Credit:` and `Link:`
 lines can stand anywhere. To describe the phone's picture alone, open with a
-bare `Alt:`. On a phone the visit button keeps to the screen: a
+bare `Alt:` (or use **Mobile Alt**, which needs none). On a phone the visit button keeps to the screen: a
 long address breaks before a dot (`oracle` then `.starboardmanifest.com`),
 never at a hyphen, and the arrow stays with the last word. A name
 (`Link: Sea-Buddies`) or a few words sit on one line. As with the fields, what Text says wins over the slot's Site
@@ -1094,18 +1112,59 @@ newest edit, until you edit that line in the page.
 ## Pictures of the work and the art
 
 Pictures are set on the rows of the work and the art themselves, in the
-**🎃db** database, in two properties under **Work and art**:
+**🎃db** database, in these properties under **Work and art**:
 
 | Property | On a **Work** row | On an **Art** row |
 |---|---|---|
 | **Desktop Image** | The picture in the computer's frame | The chapter's pictures, one a file, as a computer shows them |
 | **Mobile Image** | The picture in the phone's frame | The same pictures cut for a phone: the file at the same place in the list. Empty: the Desktop Image on every screen |
+| **Desktop Alt** | What the computer's picture shows, for people who can't see it | What each picture shows, a line a file ([Art](#art)) |
+| **Mobile Alt** | The same for the phone's picture | The same for a Mobile Image with no Desktop Alt line |
+| **Picture words** | Notion's own check, which the site does not read: **Needs words: computer, phone** names a picture with no words, **Check the words** means **Pictures checked** is unticked, **Described** means neither | The same, by picture: **Needs words: picture 2** |
+| **Pictures checked** | Tick it once the words say what the pictures show now; an automation unticks it when a picture changes | The same |
 
 A row is read when **Published** is ticked and **Hidden** is not, and is tied
 to its work or chapter by its **Slug**. An Art row with **Published**
 unticked takes its chapter off the Art page (see [Art](#art)). Changes show
 within a minute, with no deploy. Upload pictures as large as you like: the site sends each at the
 width it is shown, as WebP.
+
+### Keeping pictures described
+
+A picture's words go stale the moment its file is replaced: the new
+screenshot shows something else, and the old words still say what the last
+one showed. Three things in the 🎃db catch that, none of them read by the
+site:
+
+- **Picture words**, a formula on every Work and Art row. It reads the
+  row's pictures, its **Desktop Alt** and **Mobile Alt**, and its **Text**'s
+  `Alt:` lines as the site does (a paragraph a picture, `Credit:` and `Link:`
+  lines set aside; on a Work row a bare `Alt:` is no words, on an Art row it
+  marks decoration) and says **Needs words** with the pictures that have
+  none, **Check the words** while **Pictures checked** is unticked, or
+  **Described**. Other rows, and rows with no pictures, show nothing.
+- **Pictures checked**, a tick: yours to set once you have looked at the
+  pictures and the words say what they show now.
+- An automation (the database's **⚡** menu, **Automations**) that unticks
+  **Pictures checked** whenever **Desktop Image** or **Mobile Image** is
+  edited, so a new picture always comes back to be checked. Notion's API
+  can't make automations; it is set up by hand: **New automation**, trigger
+  **Property edited**, **Desktop Image**, add a second trigger for **Mobile
+  Image**, action **Edit property**, **Pictures checked**, unchecked.
+
+The **Pictures to describe** view lists the published, unhidden Work and Art
+rows whose **Picture words** says **Needs** or **Check**: a row leaves it
+when its words are written and its tick is set.
+
+Notion's formulas refuse a quantifier inside a quantified group (`(a+)?`),
+and one written that way can be accepted and then match nothing, so every
+row reads as needing words. So the formula squeezes each run of spaces to one first and reads
+`alt( text)? ?:`, never `alt(\s+text)?\s*:` as the code does.
+
+Notion's own **Alt text** setting on an image (its **⋯** menu) is not in its
+API, so the site never sees it: words written there reach no one. Write them
+in **Desktop Alt** and **Mobile Alt**, or in a body picture's caption as an
+`Alt:` line ([Pictures and alt text](field-notes.md#pictures-and-alt-text)).
 
 ### Work
 
@@ -1126,12 +1185,23 @@ A frame with none says "Coming soon"; a Work-page entry with no picture at
 all keeps its drawing.
 
 **Alt text.** Whichever picture shows, the work's row says what it shows, for
-people who can't see it, in its **Text**
+people who can't see it, in its **Desktop Alt** and **Mobile Alt**, else its
+Text's `Alt:` lines
 ([A piece of work's own row](#a-piece-of-works-own-row)): upload a new
-picture, reword its `Alt:` line. A frame its row does not describe takes
-its slot's words (`book.project.<id>.shot.desktop`,
-`portfolio.entry.<slug>.shot.phone`…): the slot's Site Copy row if it has one,
-else the code's, which until written say "<name>, on a computer".
+picture, describe it there, never copying the code's words for its own file.
+The row's **Picture words** says whether every picture has words, and the
+🎃db's **Pictures to describe** view lists the published rows still to
+describe or to check ([Keeping pictures described](#keeping-pictures-described)).
+A frame its row does not describe
+takes its slot's Site Copy row (`book.project.<id>.shot.desktop`,
+`portfolio.entry.<slug>.shot.phone`…). With neither, a frame showing the
+code's file has the code's words for it, and a frame showing a picture
+uploaded in Notion says only what it is, "<name>, on a computer" or "<name>,
+on a phone", the name as her row gives it: the code's words describe its own
+file, which no longer shows there (`src/lib/content/shot-words.ts`). Words
+written in Notion always show; `npm run notion:seed-copy -- --dry-run` names
+any that still describe the file their picture replaced
+([Seeding the database](#seeding-the-database)).
 
 The row's Text also names whose pictures they are when they are not Megan's
 own (`Credit: Images: Waymo`) and gives the words of the link to the live
@@ -1230,8 +1300,16 @@ Rehearsal
 Alt: A dancer stretching at the barre
 ```
 
-A picture with no `Alt:` line is described by its caption, or with neither
-by `art.picture.alt` ("Dance: picture 2"). A bare `Alt:` marks it as
+**Desktop Alt** and **Mobile Alt**, beside the pictures, say what they show
+before Text does: a line a file, in the same order as **Desktop Image** and
+**Mobile Image** (blank lines are passed over, and a line of just `Alt:`
+marks its picture as decoration). A picture is one picture on every screen,
+so its Desktop Alt line describes it; its Mobile Alt line does when it has no
+Desktop Alt line, or is a Mobile Image alone. Past a field's last line, Text
+describes the rest.
+
+A picture with no words in either is described by its caption, or with
+neither by `art.picture.alt` ("Dance: picture 2"). A bare `Alt:` marks it as
 decoration. A line starting `Link:` is the button's words, wherever it
 stands, and never a picture's. The code's drawings keep their words in their slots
 (`art.drawing.<n>.`), which show only while the Image-making row has no

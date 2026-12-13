@@ -362,10 +362,15 @@ test("withdrawing consent in one tab stops analytics in other open tabs", async 
   // Session replay is running in the other tab too.
   await expect.poll(() => otherRec.requests.some((u) => u.pathname.includes("posthog-recorder"))).toBe(true);
 
+  // Back to the first tab to change the answer, and then to the other, as a
+  // person moves between them: a browser draws frames for the tab in front
+  // only, and the banner's slide out runs on them.
+  await page.bringToFront();
   await page.getByRole("button", { name: "Cookie settings" }).click();
   await essentialOnly(page);
   await expect.poll(() => analyticsCookies(page)).toEqual([]);
 
+  await other.bringToFront();
   await expect.poll(() => gaDisabled(other)).toBe(true);
   await flushed(other); // anything already queued has gone
   const before = otherRec.requests.length;

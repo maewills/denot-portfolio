@@ -158,8 +158,9 @@ from `ENTRIES` in `src/lib/site/portfolio.ts`, add its id to a theme's
 
 **The Art page.** Upload pictures to the chapter's row in Notion (Kind: Art,
 Slug `drawings`, `dance`, `world-zombie-day`, `fiction`, `youtube`, `music` or `etsy`): **Desktop Image**,
-and **Mobile Image** for a phone's cut, with their captions and `Alt:` lines
-in its **Text**. In Image-making they take the drawings' place; in another
+and **Mobile Image** for a phone's cut, what they show in **Desktop Alt** and
+**Mobile Alt** (or `Alt:` lines in its **Text**), and their captions in
+**Text**. In Image-making they take the drawings' place; in another
 chapter the drawn plate gives way. (Or put files in `public/art/` and add them
 to a section's `pictures` in `art.ts`.)
 

@@ -32,6 +32,8 @@ import type { WorkEntry } from "@/lib/site/portfolio";
 import { withPageBodies } from "@/lib/pages/page-words";
 import { filedUnder, isWorkId, withWorkRows } from "@/lib/pages/work-words";
 import { logFor } from "@/lib/log/log";
+import { describeUploadedShots } from "./shot-words";
+import { shotFrames } from "./work-pictures";
 
 const log = logFor("notion");
 
@@ -227,7 +229,8 @@ async function fetchSiteContent(): Promise<SiteContent> {
     mapValues(arts.read, (body) => body.tracks),
     { copy: worded, links: content.links },
   );
-  const copy = { ...worded, ...tracks.copy };
+  // a picture uploaded in Notion that Notion gives no words is never described by the code's words for the file it replaced
+  const copy = describeUploadedShots({ ...worded, ...tracks.copy }, shotFrames(content));
   // an Art row's Link, its film, and a paragraph of its page that is one link, over the slots' Site Copy rows' Links
   const links = { ...withArtLinks(content.links, artWords, arts.read), ...tracks.links };
   // its Theme names a chapter as the page now words it, a Page row's renaming included
