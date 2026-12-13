@@ -248,13 +248,13 @@ export const findEntry = (slug: string) => ENTRIES.find((entry) => entry.slug ==
  * an entry above by its slug. Each has the CV's own short description.
  */
 export const CV_WORK: { ref: string; name: string; summary: string }[] = [
-  { ref: "google-retail-training", name: "Google Retail Training", summary: "I rebuilt the engagement architecture and certification pathways for Google Retail Training." },
-  { ref: "waymo-learning-journeys", name: "Waymo learning journeys", summary: "I designed trigger-based learning journeys that replaced manual training processes with clearer, more responsive dialogue." },
-  { ref: "learn-chromebook", name: "Compute with Google", summary: "I designed the user journey, progress and comms strategy for a learning platform for retail and support staff, formerly Learn Chromebook." },
-  { ref: "starboard", name: "Starboard Daily Vision Board App", summary: "A vision-board and ritual app for iOS, Android, and web. I designed, built, and shipped the product solo in six months." },
-  { ref: "deadgoodclub", name: "The Dead Good Club", summary: "A project exploring AI ethics, media literacy, and attention health. I created the brand, website, Brevo chatbot, Ghost Mode, and live tools including Sea-Buddies and interactive AI-writing crosswords." },
-  { ref: "how-to-puzzle-out-ai-writing", name: "How to Puzzle Out AI Writing", summary: "A set of three interactive crosswords that teach people to recognise common signs of AI-generated writing." },
-  { ref: "oracle-cards", name: "The Sailor's Oracle", summary: "A sixteen-card nautical oracle deck drawn from sailor tattoo lore, part of Starboard." },
-  { ref: "sea-buddies", name: "Sea-Buddies", summary: "An interactive aquarium that people can decorate and play in." },
-  { ref: "world-zombie-day-london", name: "World Zombie Day: London", summary: "A public website for London’s annual charity zombie walk." },
+  { ref: "google-retail-training", name: "Made by Google: retail certification", summary: "I rebuilt the annual retail certification as a non-linear pathway where experienced staff could test out of what they already knew, and rewrote every assessment question against its content." },
+  { ref: "waymo-learning-journeys", name: "Waymo University", summary: "I designed a five-phase learning and communications journey for Waymo’s drivers, instructors, and administrators." },
+  { ref: "learn-chromebook", name: "Learn Chromebook", summary: "I designed the user journey, progress, and comms strategy for a learning platform for retail and support staff, formerly Learn Chromebook." },
+  { ref: "starboard", name: "Starboard Manifest", summary: "I designed, built, and shipped a daily vision-board app for iOS, Android, and web, solo." },
+  { ref: "deadgoodclub", name: "The Dead Good Club", summary: "I founded and run a community on AI ethics, media literacy, and attention, creating its editorial world, website, campaigns, and interactive tools." },
+  { ref: "how-to-puzzle-out-ai-writing", name: "AI Writing Tells", summary: "I made an illustrated essay and three crosswords that make AI literacy practical and playful." },
+  { ref: "oracle-cards", name: "The Sailor's Oracle", summary: "I designed and built a sixteen-card nautical oracle deck, drawn from sailor tattoo lore, for Starboard Manifest’s newsletter." },
+  { ref: "sea-buddies", name: "Sea-Buddies", summary: "I designed and built a small underwater world about AI and water use, the Dead Good Club’s free gift to new members." },
+  { ref: "world-zombie-day-london", name: "World Zombie Day: London", summary: "I run London’s annual charity zombie walk, creating its branding and website, managing everything from permits and performers to partnerships, press, and the budget. The event has been covered by BBC World News, The Guardian, Time Out, BuzzFeed, and Huffington Post." },
 ];
