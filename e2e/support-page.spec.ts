@@ -31,13 +31,17 @@ async function settled(element: Locator) {
   return element.boundingBox();
 }
 
-/** Ko-fi itself, stood in for: its panel and its page are a line of Ko-fi's.
- *  Returns every address asked of it, so a test can see nothing was. */
+/** Ko-fi itself, stood in for: its panel is a form, as Ko-fi's is (a frame
+ *  with nothing to focus in it is passed over by Tab in Chrome), and its page
+ *  the same. Returns every address asked of it, so a test can see nothing was. */
 async function standInForKofi(page: Page): Promise<string[]> {
   const asked: string[] = [];
   await page.context().route(/^https:\/\/(www\.)?ko-fi\.com\//, (route) => {
     asked.push(route.request().url());
-    return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Ko-fi</title><p>Ko-fi panel</p>" });
+    return route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><title>Ko-fi</title><p>Ko-fi panel</p><form><label>Amount <input name="amount" value="3"></label><button type="button">Support</button></form>',
+    });
   });
   return asked;
 }
@@ -186,6 +190,7 @@ test.describe("the sponsor page", () => {
 
     await page.keyboard.press("Tab");
     await expect(panel).toBeFocused();
+    await expect(page.frameLocator("iframe.pg-kofi-frame").getByLabel("Amount")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(close).toBeFocused();
     // Escape closes it, and the keyboard's focus is back on the button
