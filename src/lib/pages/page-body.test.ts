@@ -557,7 +557,7 @@ describe("pageBodyBlocks", () => {
     // the CV reads as the CV does, part by part
     const cv = pageBodyBlocks("cv", makeT(DEFAULT_COPY));
     const headings = cv.filter((b) => b.type === "heading_2").map((b) => (b.heading_2 as { rich_text: { text: { content: string } }[] }).rich_text[0].text.content);
-    expect(headings).toEqual(["Profile", "What I do", "Selected work", "Experience", "Skills and tools", "Education", code("cv.closing.heading")]);
+    expect(headings).toEqual(["Quote", "Profile", "What I do", "Selected work", "Experience", "Skills and tools", "Education", code("cv.closing.heading")]);
   });
 
   it("writes a page's words as they are now, its parts named as Site Copy names them, and reads them back", () => {

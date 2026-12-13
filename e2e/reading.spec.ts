@@ -530,3 +530,34 @@ test.describe("the CV's contact line on a phone", () => {
     await expect(linkedin.locator("svg")).toBeHidden();
   });
 });
+
+test.describe("the quote over the CV's Profile", () => {
+  for (const { name, width } of [
+    { name: "on a wide screen", width: 1440 },
+    { name: "on a phone", width: 390 },
+  ]) {
+    test(`stands in the Profile's column ${name}, its source under it, nothing spilling`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await returning(page);
+      await page.goto("/cv");
+      const quote = page.locator(".pg-cv-quote blockquote p");
+      const source = page.locator(".pg-cv-quote figcaption");
+      const lede = page.locator("#cv-profile + div .pg-lede");
+      await expect(quote).toHaveText("Answers are easy. It’s asking the right questions which is hard.");
+      await expect(source).toHaveText("Doctor Who, The Face of Evil, 1977");
+      const [q, s, l] = await Promise.all([quote.boundingBox(), source.boundingBox(), lede.boundingBox()]);
+      // above the Profile, its source under it
+      expect(q!.y + q!.height).toBeLessThanOrEqual(s!.y);
+      expect(s!.y + s!.height).toBeLessThan(l!.y);
+      // on a wide screen in the Profile's column, past the labels
+      if (width > 900) expect(q!.x).toBeGreaterThanOrEqual(l!.x - 1);
+      expect(q!.x + q!.width).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // on paper too, in the same column, its sprig left off
+      await page.emulateMedia({ media: "print" });
+      await expect(quote).toBeVisible();
+      const sprig = await page.locator(".pg-cv-quote figure").evaluate((el) => getComputedStyle(el, "::before").display);
+      expect(sprig).toBe("none");
+    });
+  }
+});
