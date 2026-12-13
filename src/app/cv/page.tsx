@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { JsonLd } from "@/components/JsonLd";
+import { Lines, Paragraphs } from "@/components/Paragraphs";
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon } from "@/components/SocialIcon";
 import { findProject, workUrl } from "@/lib/site/projects";
@@ -13,7 +14,7 @@ import { cvWithWords, cvWorkWithWords, introShown } from "@/lib/copy/cv";
 import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { CV_SLOTS } from "@/lib/copy/surfaces";
-import { fillIn } from "@/lib/copy/reader";
+import { fillIn, paragraphsOf } from "@/lib/copy/reader";
 import { portraitOf, portraitUrl } from "@/lib/site/author";
 import { cvJsonLd } from "@/lib/seo/jsonld";
 import { entryUrl } from "@/lib/site/portfolio";
@@ -44,7 +45,8 @@ export default async function CvPage() {
   const { copy, people, notes } = await getSiteContent();
   const t = wordsFor(copy, CV_SLOTS);
   const cv = cvWithWords(t);
-  const [lede, ...profile] = introShown(cv.intro);
+  // the opening, a paragraph for each blank line typed in Notion: the first is the lede
+  const [lede, ...profile] = introShown(cv.intro).flatMap(paragraphsOf);
   const person = personWithWords(t);
   const quote = t("cv.quote.text");
   const cite = t("cv.quote.cite");
@@ -107,10 +109,14 @@ export default async function CvPage() {
             {t("cv.ui.heading.profile")}
           </h2>
           <div data-enter="">
-            <p className="pg-lede">{lede}</p>
-            {profile.map((paragraph) => (
-              <p key={paragraph} className="pg-body">
-                {paragraph}
+            {lede ? (
+              <p className="pg-lede">
+                <Lines text={lede} />
+              </p>
+            ) : null}
+            {profile.map((paragraph, i) => (
+              <p key={i} className="pg-body">
+                <Lines text={paragraph} />
               </p>
             ))}
           </div>
@@ -126,7 +132,7 @@ export default async function CvPage() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <p className="pg-body">{cv.range}</p>
+            <Paragraphs className="pg-body" text={cv.range} />
           </div>
         </section>
 
@@ -140,7 +146,7 @@ export default async function CvPage() {
                 <h3>
                   <Link href={workHref(work.ref)}>{work.name}</Link>
                 </h3>
-                <p className="pg-body">{work.summary}</p>
+                <Paragraphs className="pg-body" text={work.summary} />
               </li>
             ))}
           </ul>
@@ -174,10 +180,8 @@ export default async function CvPage() {
                         .join(" · ")}
                     />
                   </p>
-                  {job.summary.map((line) => (
-                    <p key={line} className="pg-body">
-                      {line}
-                    </p>
+                  {job.summary.map((line, i) => (
+                    <Paragraphs key={i} className="pg-body" text={line} />
                   ))}
                 </li>
               ))}
@@ -187,14 +191,7 @@ export default async function CvPage() {
               <h3 id="cv-earlier" data-enter="">
                 {t("cv.ui.heading.earlier")}
               </h3>
-              {cv.earlier
-                .split(/\n{2,}/)
-                .filter(Boolean)
-                .map((paragraph) => (
-                  <p key={paragraph} className="pg-body" data-enter="">
-                    {paragraph}
-                  </p>
-                ))}
+              <Paragraphs className="pg-body" data-enter="" text={cv.earlier} />
             </div>
             {cv.earlierWork.length ? (
               <ul className="pg-cv-early">
@@ -209,10 +206,8 @@ export default async function CvPage() {
                         <Handwritten className="pencil-caps" delay={DATES_WAIT} text={job.place} />
                       </p>
                     ) : null}
-                    {job.summary.map((line) => (
-                      <p key={line} className="pg-body">
-                        {line}
-                      </p>
+                    {job.summary.map((line, i) => (
+                      <Paragraphs key={i} className="pg-body" text={line} />
                     ))}
                   </li>
                 ))}
@@ -254,16 +249,18 @@ export default async function CvPage() {
             <h2 id="cv-writing" className="pg-cv-label" data-enter="">
               {t("cv.ui.heading.writing")}
             </h2>
+            {/* as What I do is drawn: her notes' titles as a run of italic
+                names, each linked to the Field Note of its title when there is
+                one, then the lines on what she writes and is open to, as one
+                paragraph under them */}
             <div className="pg-cv-writing" data-enter="">
-              {cv.writing.intro ? <p className="pg-body">{cv.writing.intro}</p> : null}
               {cv.writing.notes.length ? (
                 <>
                   {cv.writing.label ? (
-                    <p className="pg-cv-notes-label" id="cv-notes">
+                    <p className="sr-only" id="cv-notes">
                       {cv.writing.label}
                     </p>
                   ) : null}
-                  {/* each note linked to the Field Note of its title, when there is one */}
                   <ul className="pg-cv-notes" {...(cv.writing.label ? { "aria-labelledby": "cv-notes" } : {})}>
                     {cv.writing.notes.map((title) => {
                       const href = notePathTitled(notes, title);
@@ -272,7 +269,7 @@ export default async function CvPage() {
                   </ul>
                 </>
               ) : null}
-              {cv.writing.open ? <p className="pg-body">{cv.writing.open}</p> : null}
+              <Paragraphs className="pg-body" text={[cv.writing.intro, cv.writing.open].filter(Boolean).join(" ")} />
             </div>
           </section>
         ) : null}
@@ -283,7 +280,7 @@ export default async function CvPage() {
           <h2 id="cv-closing" className="pg-h2">
             {cv.closing.heading}
           </h2>
-          <p className="pg-body">{cv.closing.body}</p>
+          <Paragraphs className="pg-body" text={cv.closing.body} />
           <p className="pg-actions">
             <a href={`mailto:${PERSON.email}`} className="btn btn-primary">
               {fillIn(t("cv.ui.email"), { email: PERSON.email })}

@@ -38,3 +38,18 @@ export function itemsOf<P extends string>(t: Reader<NoInfer<`${P}.${number}`>>, 
   for (let i = 1; i <= count || given(t, itemKey(prefix, i)); i++) out.push(t(itemKey(prefix, i)));
   return out.filter(Boolean);
 }
+
+/**
+ * Words as their paragraphs: split where Notion's Text, or a page body, has
+ * a blank line (a line of only spaces counts), each trimmed, none empty. A
+ * single line break stays inside its paragraph, for `linesOf` to keep.
+ */
+export const paragraphsOf = (text: string): string[] =>
+  text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+/** A paragraph's lines, where a single line break was typed, each trimmed. */
+export const linesOf = (paragraph: string): string[] => paragraph.replace(/\r\n?/g, "\n").split("\n").map((line) => line.trim());

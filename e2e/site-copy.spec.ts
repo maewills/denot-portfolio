@@ -11,6 +11,8 @@ import { AnalyticsRecorder } from "./support/analytics";
  */
 const EDITED_PULLQUOTE = "Every word on this page is a row in Notion.";
 const UNPUBLISHED_TERMS_TITLE = "Words nobody published";
+const SPONSOR_INTRO = ["Sponsoring keeps the lights on.", "Every build stays open,\nfor anyone to read."];
+const SUPPORT_INTRO = "Support the studio.\nKeep the strange things coming.";
 
 /** The code's words for a slot; a slot the code has no words for is a mistake in the test. */
 const words = (key: SlotKey): string => {
@@ -102,4 +104,16 @@ test("the book and a case study say what Notion says", { tag: "@smoke" }, async 
   await expect(page.getByRole("heading", { level: 2, name: words("study.did") })).toBeVisible();
   // the proof is the book's alone, not the study's
   await expect(body).not.toContainText(words("book.project.repothem.proof.caption"));
+});
+
+test("paragraphs and line breaks typed into a row's Text show as typed", { tag: "@smoke" }, async ({ page }) => {
+  await page.goto("/sponsor");
+  // a blank line makes a paragraph of each; a line break inside one is a <br>
+  const paragraphs = page.locator('section[aria-labelledby="sponsor"] > p.pg-body');
+  await expect(paragraphs).toHaveCount(2);
+  expect(await paragraphs.evaluateAll((all) => all.map((p) => (p as HTMLElement).innerText))).toEqual(SPONSOR_INTRO);
+  await expect(paragraphs.nth(1).locator("br")).toHaveCount(1);
+  // words drawn without Paragraphs keep their line break too (globals.css)
+  const intro = page.locator("p.page-intro").first();
+  expect(await intro.evaluate((p) => (p as HTMLElement).innerText)).toBe(SUPPORT_INTRO);
 });

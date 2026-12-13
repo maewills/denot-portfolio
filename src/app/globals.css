@@ -211,6 +211,34 @@ body {
   overflow-x: hidden;
 }
 
+/* ─── Line breaks typed in Notion ──────────────────────────────────────── */
+
+/* A line break typed into a Site Copy row's Text shows as one, wherever its
+   words are drawn: a heading, a caption, a list item. Prose is drawn through
+   Paragraphs (src/components/Paragraphs.tsx), which makes a <p> of each
+   paragraph and a <br> of each line break, so this only catches the rest.
+   Words written in the code hold no line breaks (JSX drops them), so nothing
+   else changes. In the base layer, so any class that keeps words to one line
+   (white-space: nowrap) still wins. */
+@layer base {
+  p,
+  li,
+  dt,
+  dd,
+  blockquote,
+  figcaption,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  td,
+  th {
+    white-space: pre-line;
+  }
+}
+
 /* ─── Paper grain + print texture overlay ───────────────────────────────── */
 
 body::after {

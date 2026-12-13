@@ -35,7 +35,11 @@ Copy, with one rule softened so the site can never go blank (see
    with that filter is worth making.
 2. Find the row by its Title. Searching for words you can see on the site
    works too, because the Text is searchable.
-3. Edit the **Text**. Line breaks you type become line breaks on the site.
+3. Edit the **Text**. Line breaks you type become line breaks on the site,
+   and a blank line between paragraphs makes each its own paragraph, spaced
+   as the page spaces paragraphs (`src/components/Paragraphs.tsx`; anywhere
+   that draws the words as one line, a heading or a caption, shows the break
+   and the blank line as typed, `src/app/globals.css`).
 4. Leave **Published** ticked.
 
 **No em dashes.** The site's own words use none, in its copy or its page
@@ -429,6 +433,7 @@ them out to the pixel as before.
 | `src/lib/copy/slots.ts` | The rules: `copyText`, `resolveCopy` (server) |
 | `src/lib/copy/words.ts` | `makeT`, `fillIn`: reading final words in a component (no registry, so the browser never downloads it) |
 | `src/lib/copy/nodes.tsx` | `fillNodes`: blanks filled with elements (`{button}`, `{cookie}`) |
+| `src/components/Paragraphs.tsx` | `Paragraphs`, `Lines`: words drawn as typed, a `<p>` for each blank-line paragraph and a `<br>` for each line break (`paragraphsOf`, `linesOf` in `src/lib/copy/reader.ts`) |
 | `src/lib/seo/metadata.ts` | Titles, share cards, share pictures and JSON-LD from slots |
 | `src/lib/copy/surfaces.ts` | Which slots each part of the site is handed |
 | `src/lib/copy/seed.ts`, `scripts/notion-seed-copy.ts` | Seeding and the report |

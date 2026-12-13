@@ -12,7 +12,7 @@ import type { WorkEntry } from "@/lib/site/portfolio";
 import { itemUrl, nextAfter, studiesInOrder } from "@/lib/site/reading-order";
 import type { WorkShots } from "@/lib/site/shots";
 import { CaseStudyTracker } from "./CaseStudyTracker";
-import { Paragraphs } from "@/components/work-parts/Paragraphs";
+import { Paragraphs } from "@/components/Paragraphs";
 import { NextStudy, OnwardWords, SlipRow, StudyCard, StudyShots, VisitLink, visitProps } from "./StudyParts";
 import styles from "./CaseStudy.module.css";
 

@@ -123,14 +123,17 @@ describe("the CV page", () => {
     const section = document.querySelector('section[aria-labelledby="cv-writing"]')!;
     expect(section.querySelector("h2")!.textContent).toBe("Writing and ideas");
     expect(section.previousElementSibling?.getAttribute("aria-labelledby")).toBe("cv-education");
-    expect(texts(".pg-cv-notes-label", section)).toEqual(["Recent field notes"]);
+    // drawn as What I do is: a run of titles, named for a screen reader by her label
+    expect(texts("#cv-notes.sr-only", section)).toEqual(["Recent field notes"]);
     const items = [...section.querySelectorAll(".pg-cv-notes li")];
     expect(items).toHaveLength(4);
     expect(section.querySelector(".pg-cv-notes")!.getAttribute("aria-labelledby")).toBe("cv-notes");
     // the one note Notion has is linked; the others, not yet found, are their titles alone
     const links = [...section.querySelectorAll<HTMLAnchorElement>(".pg-cv-notes a")];
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Designing for Attention and Curiosity Online", "/field-notes/designing-for-attention-and-curiosity-online"]]);
-    expect(texts(".pg-body", section)).toEqual([DEFAULT_COPY["cv.writing.intro"], DEFAULT_COPY["cv.writing.open"]]);
+    // then what she writes and is open to, as one paragraph under them
+    expect(texts(".pg-body", section)).toEqual([`${DEFAULT_COPY["cv.writing.intro"]} ${DEFAULT_COPY["cv.writing.open"]}`]);
+    expect(section.querySelector(".pg-cv-notes")!.compareDocumentPosition(section.querySelector(".pg-body")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("leaves Writing and ideas off when every line of it is blank", async () => {
