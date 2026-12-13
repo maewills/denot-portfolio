@@ -14,9 +14,10 @@ import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "@/lib/text-key";
 
-type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
+type CvPart = "quote" | "profile" | "what" | "work" | "experience" | "skills" | "education";
 
 const CV_PARTS: OwnPart<CvPart>[] = [
+  { part: "quote", slot: "cv.ui.heading.quote", also: ["Quote", "Quotation", "Epigraph", "Motto"] },
   { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },
   { part: "what", slot: "cv.ui.heading.what", also: ["What I do", "What I can do", "Services"] },
   { part: "work", slot: "cv.ui.heading.work", also: ["Selected work", "Work", "Projects"] },
@@ -37,6 +38,9 @@ const SCHOOL_FIELDS = fieldSet({
   school: ["School", "University", "College"],
   place: ["Place", "Where"],
 });
+
+/** Where the quote over the Profile is from, by the labels a body may give it. */
+const QUOTE_FIELDS = fieldSet({ cite: ["Source", "From", "Cite", "Citation", "Credit", "By"] });
 
 /** The names of the Experience entry that holds the line about her earlier
  *  career; the first is the one it is written with. */
@@ -60,6 +64,9 @@ export function datesOf(value: string): { from?: string; to?: string } {
 /**
  * A CV body's slots. It reads as the CV does:
  *
+ *  - Quote: the quote over the Profile (`cv.quote.text`) and where it is from
+ *    (`cv.quote.cite`). The quote is its quote blocks, or with none its first
+ *    line; where it is from is a `Source:` line, or with none its other lines;
  *  - the opening words, and the lines under Profile: `cv.intro.*`;
  *  - What I do: its list items are `cv.do.*`, a paragraph is `cv.range`;
  *  - Selected work: each Heading 3 a piece of work's name, its lines its summary;
@@ -76,6 +83,16 @@ export function datesOf(value: string): { from?: string; to?: string } {
 function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   const { words, put, set, count, list } = pageWordsCollector();
   const { known, closing } = sortSections(body, CV_PARTS, copy);
+
+  if (known.quote) {
+    const said = linesOf(known.quote);
+    const source = said.filter((line) => QUOTE_FIELDS.read(line.text));
+    const rest = said.filter((line) => !source.includes(line));
+    const quoted = rest.some((line) => line.quote) ? rest.filter((line) => line.quote) : rest.slice(0, 1);
+    const from = source.length ? source.map((line) => ({ ...line, text: QUOTE_FIELDS.read(line.text)![1] })) : rest.filter((line) => !quoted.includes(line));
+    put("cv.quote.text", quoted.map((line) => line.text).join(" "), quoted);
+    put("cv.quote.cite", from.map((line) => line.text).join(" "), from);
+  }
 
   list(slotPath("cv", "intro"), [...linesOf(body.opening), ...linesOf(known.profile)]);
 
@@ -156,6 +173,9 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
 function cvBlocks(t: T): NewBlock[] {
   const cv = cvWithWords(t);
   return [
+    h2(t("cv.ui.heading.quote")),
+    p(t("cv.quote.text")),
+    ...(t("cv.quote.cite") ? [QUOTE_FIELDS.line("cite", t("cv.quote.cite"))] : []),
     h2(t("cv.ui.heading.profile")),
     ...cv.intro.map(p),
     h2(t("cv.ui.heading.what")),

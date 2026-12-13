@@ -45,6 +45,8 @@ export default async function CvPage() {
   const cv = cvWithWords(t);
   const [lede, ...profile] = introShown(cv.intro);
   const person = personWithWords(t);
+  const quote = t("cv.quote.text");
+  const cite = t("cv.quote.cite");
   // her two working profiles, LinkedIn first as a CV's reader looks for it,
   // each found by its id: the order of PROFILES is the footer's and /links'
   const profiles = profilesWithWords(t);
@@ -84,6 +86,20 @@ export default async function CvPage() {
             </Link>
           </p>
         </header>
+
+        {/* A quote over the Profile, in the Profile's column, and where it is
+            from: blank its words in Notion and it goes (site-pages.css,
+            .pg-cv-quote) */}
+        {quote ? (
+          <div className="container pg-section pg-cv-row pg-cv-quote" data-enter="">
+            <figure className="sprig-quote" aria-label={t("cv.ui.heading.quote")}>
+              <blockquote>
+                <p>{quote}</p>
+              </blockquote>
+              {cite ? <figcaption>{cite}</figcaption> : null}
+            </figure>
+          </div>
+        ) : null}
 
         <section className="container pg-section pg-cv-row" aria-labelledby="cv-profile">
           <h2 id="cv-profile" className="pg-cv-label" data-enter="">
