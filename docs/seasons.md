@@ -38,6 +38,7 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    sewn in at the very top of the page, under a stitched headband, and runs
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
+   (22 px, a length of ribbon showing, so its close X is clear of the bar)
    and swings from the top as it settles, on a phone as on a desktop (the
    picker is in the bar at every width; on a phone it sits in the middle of
    the bar, so the bookmark hangs at the centre of the screen,
@@ -62,9 +63,18 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    **Changing season answers it**, with its switch or the picker (its
    clasp): it rolls up as night falls, its switch showing the choice, and
    the page that starts again in the new season (point 4) does not bring it
-   back. It has no button to put it away: answering it or browsing on
-   does. Escape puts it away too, at once, and the keyboard goes back to
-   the picker. A visitor who goes on browsing instead of answering it does
+   back. **Its close X** puts it away at once, the season left as it is:
+   a disc of the same slip paper with two pencil strokes in it, pinned
+   over the sheet's top edge near its right corner like a tack, above the
+   corner sprig and wholly below the nav bar (whose controls lie over the
+   bookmark, and would take a press there). It is 32 px across (WCAG 2.2
+   asks 24), named "Close" for a screen reader (`nav.season.prompt.close`),
+   turns a quarter and goes pumpkin under the pointer (not with reduced
+   motion), and takes the site's pumpkin ring, as round as the disc, from
+   the keyboard; Tab reaches it after the switch. Until 13 December 2026
+   it had none, and only answering it, Escape or browsing on put it away.
+   Escape puts it away too, at once. After either, the keyboard goes back
+   to the picker. A visitor who goes on browsing instead of answering it does
    not have to, but it is never snatched away: **it stays out for at least
    8 s whatever they do** (`STAY_MS`), and after that **rolls back up on
    their third action on the page** (`ROLL_UP_ON_ACTION`): a scroll (of
@@ -843,7 +853,8 @@ wood laid over it. Paste the rows in and run `npm test`.
 Every word is a Site Copy slot, edited in Notion like the rest of the site
 ([site-copy.md](site-copy.md)). They all start with `nav.season.`: the
 seasons' names, "Festive", what Festive means in each season, and the
-bookmark's motto, questions and button. `{season}` in
+bookmark's motto, questions, switch and close X (`nav.season.prompt.close`,
+read only by screen readers). `{season}` in
 `nav.season.prompt.update.switch` is filled with the season's name. On a
 phone the picker's one glyph is named by `nav.season.turn`, "Season:
 {season}. Tap for {next}": `{season}` the season it shows, `{next}` the one
@@ -946,8 +957,8 @@ next load is a first visit, as the visitor meant it to be.
 **Analytics** (only with consent): `season_changed` (`season`, `from`,
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
-`switched` (a season chosen with its switch or the picker) or `escape`
-when answered; `clicked_away`, `scrolled` or `tabbed_away` (the action
+`switched` (a season chosen with its switch or the picker), `closed` (its
+close X) or `escape` when answered; `clicked_away`, `scrolled` or `tabbed_away` (the action
 that rolled it up, the third once `STAY_MS` was up) or `left_page`
 (another page, a reload, the tab closed) when the visitor went on
 browsing; always with `out_ms`, how long it had been out, and `actions`,
@@ -1087,7 +1098,10 @@ whole table.
   (on a phone too, where a swipe is not a click away) and as long as they
   keep still, then rolls up on the third scroll, click elsewhere or Tab
   (not counting the picker, its clasp), turns round if put away while
-  still unrolling, is answered by changing season (it rolls up under
+  still unrolling, is put away at once by its close X (pinned over the
+  sheet's top edge, below the bar and clear of the sprig, at five widths
+  from 320 to 1440 px; a press anywhere on it lands on it; by keyboard the
+  focus goes back to the picker), is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
   a reload (told as the browser's, or as the page's own with where it
   asked), stays put, with the page, when the visitor reaches up at the very
@@ -1160,7 +1174,9 @@ whole table.
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
-  bookmark's one question, its answer by changing season, its staying out
+  bookmark's one question, its answer by changing season, its close X
+  (after the switch for Tab, named, putting it away at once with the season
+  left be, said as `closed`, the keyboard back to the picker), its staying out
   `STAY_MS` to the millisecond whatever the visitor does and for ever while
   they keep still, its rolling up on the third action after that (a
   scroll, a click elsewhere, Tab; one scroll's many events one action, a

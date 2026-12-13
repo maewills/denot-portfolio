@@ -75,6 +75,8 @@ const WRITTEN = {
   "nav.season.prompt.update": "Update season?",
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
+  // The bookmark's close X, for screen readers
+  "nav.season.prompt.close": "Close",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",

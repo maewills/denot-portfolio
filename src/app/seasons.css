@@ -597,9 +597,12 @@ nav[data-paper] .season-picker {
   margin-inline: -8px;
   padding-inline: 8px;
 }
+/* The sheet hangs 22 px below the bar, a length of its ribbon showing, so
+   its close X, pinned over its top edge, is wholly below the bar (whose
+   controls lie over the bookmark, and would take a press on the X). */
 .season-bookmark .bm-sheet {
   position: relative;
-  padding-top: var(--bm-drop, 4rem);
+  padding-top: calc(var(--bm-drop, 4rem) + 22px);
   padding-bottom: 70px;
 }
 .season-bookmark .bm-paper {
@@ -678,6 +681,73 @@ nav[data-paper] .season-picker {
 }
 .season-bookmark .season-switch {
   flex: none;
+}
+/* Its close X: two pencil strokes in a disc of the same slip paper, pinned
+   over the paper's top edge near its right corner like a tack, above the
+   corner sprig and below the bar (e2e/seasons-bookmark.spec.ts). Inside
+   the paper's width, which may stand 8 px from the window's edge. 32 px to
+   press (WCAG 2.2's 24 px and then some); the pumpkin ring for the
+   keyboard, as round as the disc. */
+.season-bookmark .bm-close {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--bm-drop, 4rem) + 2px);
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-pumpkin) 55%, transparent);
+  border-radius: 999px;
+  background: var(--color-slip);
+  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+  color: var(--color-charcoal);
+  cursor: pointer;
+  transition: color 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
+}
+@media (hover: hover) {
+  .season-bookmark .bm-close:hover {
+    color: var(--color-pumpkin);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .season-bookmark .bm-close:hover {
+    transform: rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-bookmark .bm-close {
+    transition: none;
+  }
+}
+.season-bookmark .bm-close:focus {
+  outline: none;
+}
+.season-bookmark .bm-close:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 2px;
+}
+.season-bookmark .bm-cross {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+.season-bookmark .bm-cross::before,
+.season-bookmark .bm-cross::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.season-bookmark .bm-cross::after {
+  transform: rotate(-45deg);
 }
 /* The ribbon: the original woven ribbon (90 px of the season's accent, its
    threads, its pale selvedges, a 28 px swallowtail), sewn in at the top
