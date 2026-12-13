@@ -27,9 +27,11 @@
  * - Work rows whose Order sets the book (WORK_ROWS): REPO THEM moved up, Mobile
  *   Free Mondays left out of it, and numbers the site must not take; and
  *   pictures uploaded to them (WORK_PICTURES), and to a frame's Site Copy row
- *   (SHOT_PICTURES), which take the place of the code's;
+ *   (SHOT_PICTURES), which take the place of the code's, one described in
+ *   its row's Mobile Alt (WORK_WORDS);
  * - Art rows (ART_ROWS): pictures for the Dance chapter, a computer's and a
- *   phone's cut, one more for Image-making, and a hidden row's, never shown;
+ *   phone's cut, described in its Desktop Alt, more for Image-making,
+ *   described in Text, and a hidden row's, never shown;
  *   the YouTube chapter's button and film (ART_PLACE);
  * - the addresses of three tipping pages in their rows' Link (COPY_LINKS):
  *   two real (Ko-fi, GitHub Sponsors), one on the wrong site, which the
@@ -289,6 +291,8 @@ type Row = {
   image?: Record<string, unknown>[];
   desktopImage?: Record<string, unknown>[];
   mobileImage?: Record<string, unknown>[];
+  desktopAlt?: string;
+  mobileAlt?: string;
   icon?: Record<string, unknown> | null;
   order?: number;
   hidden?: boolean;
@@ -675,7 +679,9 @@ function artRows(base: string): Row[] {
       published: true,
       desktopImage: uploaded(base, "dance-wide.jpg"),
       mobileImage: uploaded(base, "dance-tall.jpg"),
-      text: words(ART_WORDS.dance),
+      // its caption in Text, and what it shows in the field beside the picture
+      text: ART_WORDS.dance.caption,
+      desktopAlt: ART_WORDS.dance.alt,
       description: ART_CHAPTER.dance[0],
       created: "2026-09-04T09:00:00.000Z",
     },
@@ -761,6 +767,9 @@ export const WORK_WORDS: Record<string, Partial<Row>> = {
     // its pictures' words and its link's, as a Work row's Text holds them
     text: "the home page by lantern light\nAlt: Mobile Free Mondays, lit by a lantern\n\nAlt: Mobile Free Mondays on a phone, lit by a lantern\n\nLink: the Monday club",
   },
+  // the phone's picture described in the field beside it, which wins over its
+  // frame's Site Copy row; its computer's has no words there, so its row's stand
+  "google-retail-training": { mobileAlt: "A learner's certification pathway in Google Retail Training on a phone" },
   "world-zombie-day-london": {
     title: "Zombie Day London",
     workType: "Charity walk website",
@@ -824,6 +833,8 @@ const SCHEMA: Record<string, string> = {
   Hidden: "checkbox",
   "Desktop Image": "files",
   "Mobile Image": "files",
+  "Desktop Alt": "rich_text",
+  "Mobile Alt": "rich_text",
 };
 
 function pageOf(row: Row): FakePage {
@@ -861,6 +872,8 @@ function pageOf(row: Row): FakePage {
       Hidden: { type: "checkbox", checkbox: Boolean(row.hidden) },
       "Desktop Image": { type: "files", files: row.desktopImage ?? [] },
       "Mobile Image": { type: "files", files: row.mobileImage ?? [] },
+      "Desktop Alt": rich(row.desktopAlt),
+      "Mobile Alt": rich(row.mobileAlt),
       "Work Type": rich(row.workType),
       Year: rich(row.year),
       Role: rich(row.role),

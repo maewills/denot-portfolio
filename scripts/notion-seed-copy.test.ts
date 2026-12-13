@@ -21,6 +21,9 @@ vi.mock("@/lib/notion/rows", () => rows);
 const held = vi.hoisted(() => ({ heldSlots: vi.fn(async () => new Set(["art.section.etsy.title"])) }));
 vi.mock("@/lib/pages/held-slots", () => held);
 
+const stale = vi.hoisted(() => ({ staleShots: vi.fn(async (): Promise<{ key: string; words: string; unchecked?: true }[]> => []) }));
+vi.mock("@/lib/content/stale-shots", () => stale);
+
 type Options = { held: Set<string>;  dryRun: boolean; dataSourceId: string; status?: string; onCreate?: (key: string, done: number, of: number) => void };
 const seed = vi.hoisted(() => ({ seedCopy: vi.fn() }));
 vi.mock("@/lib/copy/seed", async (original) => ({ ...(await original<object>()), seedCopy: seed.seedCopy }));
@@ -133,6 +136,20 @@ describe("npm run notion:seed-copy", () => {
     expect(out).not.toContain("Unticked");
     expect(out).not.toContain("Share pictures set");
     expect(out).not.toContain("stands over");
+    expect(out).not.toContain("Pictures described");
+  });
+
+  it("names the pictures uploaded in Notion whose words there still describe the file they replaced", async () => {
+    seed.seedCopy.mockResolvedValue(report());
+    stale.staleShots.mockResolvedValueOnce([
+      { key: "portfolio.entry.waymo-learning-journeys.shot.desktop", words: "A white Waymo self-driving car plugged in at a charging station" },
+      { key: "book.project.sea-buddies.shot.phone", words: "Sea-Buddies on a phone", unchecked: true },
+    ]);
+    const out = await start("--dry-run");
+    expect(stale.staleShots).toHaveBeenCalledWith({ token: "site-token" }, "source-1", { titleProperty: "Title", hasKind: true });
+    expect(out).toContain("Pictures described as the file they replaced (2): a picture was uploaded in Notion, and its words there are still the code's for the file it replaced");
+    expect(said).toContain("  portfolio.entry.waymo-learning-journeys.shot.desktop: A white Waymo self-driving car plugged in at a charging station");
+    expect(said).toContain("  book.project.sea-buddies.shot.phone: Sea-Buddies on a phone (its picture could not be read, so look at it)");
   });
 
   it("lists Site Copy rows on a slot a Work or Art row fills, as rows that show nowhere", async () => {

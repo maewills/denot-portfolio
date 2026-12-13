@@ -103,13 +103,15 @@ ones:
   its case study in the Selected Work book (empty: not in the book; see
   "Order, set in Notion" in [selected-work.md](selected-work.md#order-set-in-notion)),
   its **Desktop Image** and **Mobile Image** are the pictures in its
-  computer and phone frames wherever it is shown, and its **Title**, **Work
+  computer and phone frames wherever it is shown, **Desktop Alt** and
+  **Mobile Alt** what they show, and its **Title**, **Work
   Type**, **Description**, **Year**, **Role**, **Client**, **Link** and
   **Theme** are its words, link and chapter
   ([A piece of work's own row](site-copy.md#a-piece-of-works-own-row)).
 - **Art**: a chapter of the Art page, by its **Slug** (`drawings`, `dance`,
   `world-zombie-day`, `fiction`, `youtube`, `music`, `etsy`): its **Desktop Image** and **Mobile Image**
-  are the chapter's pictures, and its **Text** their words. **Published**
+  are the chapter's pictures, **Desktop Alt** and **Mobile Alt** what they
+  show, and its **Text** their captions. **Published**
   unticked takes the chapter off the Art page; **Hidden** ticked keeps it,
   with the code's pictures. A ticked Work or Art row with a new Slug adds
   work or a chapter, with no code
@@ -196,7 +198,10 @@ The first sketch, at midnight.
 
 The `Alt:` line is read to screen readers and is not shown. The rest of the
 caption appears under the picture. A caption of just `Alt:` marks a picture as
-decoration, which screen readers skip.
+decoration, which screen readers skip. A caption with no `Alt:` line is the
+picture's description, read once from under it, and a picture with no caption
+is skipped as decoration: describe it in an `Alt:` line, unless the words
+beside it already say what it shows.
 
 Every picture and file comes to the reader from denot.app itself
 (`/media/…`), never from Notion's file host. Notion's own file addresses expire
