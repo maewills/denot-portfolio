@@ -254,16 +254,18 @@ export default async function CvPage() {
             <h2 id="cv-writing" className="pg-cv-label" data-enter="">
               {t("cv.ui.heading.writing")}
             </h2>
+            {/* as What I do is drawn: her notes' titles as a run of italic
+                names, each linked to the Field Note of its title when there is
+                one, then the lines on what she writes and is open to, as one
+                paragraph under them */}
             <div className="pg-cv-writing" data-enter="">
-              {cv.writing.intro ? <p className="pg-body">{cv.writing.intro}</p> : null}
               {cv.writing.notes.length ? (
                 <>
                   {cv.writing.label ? (
-                    <p className="pg-cv-notes-label" id="cv-notes">
+                    <p className="sr-only" id="cv-notes">
                       {cv.writing.label}
                     </p>
                   ) : null}
-                  {/* each note linked to the Field Note of its title, when there is one */}
                   <ul className="pg-cv-notes" {...(cv.writing.label ? { "aria-labelledby": "cv-notes" } : {})}>
                     {cv.writing.notes.map((title) => {
                       const href = notePathTitled(notes, title);
@@ -272,7 +274,7 @@ export default async function CvPage() {
                   </ul>
                 </>
               ) : null}
-              {cv.writing.open ? <p className="pg-body">{cv.writing.open}</p> : null}
+              {cv.writing.intro || cv.writing.open ? <p className="pg-body">{[cv.writing.intro, cv.writing.open].filter(Boolean).join(" ")}</p> : null}
             </div>
           </section>
         ) : null}
