@@ -21,10 +21,12 @@
  * - **Work**: a piece of work, by its Slug: its Order, the place of its case
  *   study in the Selected Work book (src/lib/site/book.ts), and its Desktop
  *   Image and Mobile Image, the pictures in its computer and phone frames
- *   wherever it is shown (src/lib/content/work-pictures.ts).
+ *   wherever it is shown (src/lib/content/work-pictures.ts), its Desktop Alt
+ *   and Mobile Alt what they show; its other words (`readWorkWords`).
  * - **Art**: a chapter of the Art page, by its Slug: its Desktop Image and
  *   Mobile Image are the chapter's pictures, the second the first as a phone
- *   shows it, and its Text their words (src/lib/content/art-pictures.ts);
+ *   shows it, and its Desktop Alt, Mobile Alt and Text their words
+ *   (src/lib/content/art-pictures.ts);
  *   its Title, Description and page are the chapter's words, its Link where
  *   its button goes and its Text's `Link:` line what the button says
  *   (src/lib/pages/art-words.ts). Unticked (and not Hidden), it takes its
@@ -84,6 +86,8 @@ export const PROPS = {
   hidden: "Hidden",
   desktopImage: "Desktop Image",
   mobileImage: "Mobile Image",
+  desktopAlt: "Desktop Alt",
+  mobileAlt: "Mobile Alt",
   workType: "Work Type",
   theme: "Theme",
   year: "Year",
@@ -166,9 +170,9 @@ export type WorkWords = {
   theme?: string;
   /** from Text (`workText`): the words under the case study's pictures */
   shotCaption?: string;
-  /** from Text: what the computer's picture shows */
+  /** Desktop Alt, else Text's first `Alt:` line: what the computer's picture shows */
   desktopAlt?: string;
-  /** from Text: what the phone's picture shows */
+  /** Mobile Alt, else Text's second `Alt:` line: what the phone's picture shows */
   phoneAlt?: string;
   /** from Text, its `Credit:` line: whose pictures they are */
   credit?: string;
@@ -538,7 +542,27 @@ export function readWorkWords(row: NotionRow): WorkWords {
   if (link) words.link = link;
   put("theme", selectOf(row, PROPS.theme)?.name);
   for (const [field, value] of Object.entries(workText(propertyText(row, PROPS.text)))) put(field as keyof WorkWords, value);
+  // the fields beside the pictures say what they show before Text does
+  put("desktopAlt", altLines(propertyText(row, PROPS.desktopAlt)).filter(Boolean).join(" "));
+  put("phoneAlt", altLines(propertyText(row, PROPS.mobileAlt)).filter(Boolean).join(" "));
   return words;
+}
+
+/**
+ * A Desktop Alt or Mobile Alt field: what each file of the Files property
+ * beside it shows, a line a file, in the list's order. Blank lines are passed
+ * over, and an "Alt:" label copied in with the words is not part of them; a
+ * line that is only "Alt:" marks its picture as decoration (""), as in Text.
+ * A Work row shows one picture a frame, so its field is that picture's words,
+ * every line of it. No em dashes: these are the site's own words.
+ */
+export function altLines(text: string): string[] {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => calmDashes(line.replace(ALT_LINE, "").trim()));
 }
 
 /** A line that starts "Credit:", and one that starts "Link:", in any case. */
@@ -563,7 +587,9 @@ const LINK_LINE = /^link\s*:/i;
  *   Link: starboardmanifest.com
  *
  * To describe the phone's picture alone, open with a bare "Alt:". What is
- * left out, or left empty, is not returned, so the site's own shows.
+ * left out, or left empty, is not returned, so the site's own shows. The
+ * row's Desktop Alt and Mobile Alt fields, where filled, say what the
+ * pictures show in place of these `Alt:` lines (`readWorkWords`).
  */
 export function workText(text: string): Pick<WorkWords, "shotCaption" | "desktopAlt" | "phoneAlt" | "credit" | "siteLabel"> {
   const labelled = (line: string, label: RegExp) => (label.test(line.trim()) ? line.trim().replace(label, "").trim() : undefined);
@@ -625,19 +651,28 @@ export function artText(text: string): { pictures: string; linkLabel?: string } 
  * the picture shows, as an image's caption in a note does (./alt-text.ts); a
  * bare "Alt:" marks a picture as decoration. A "Link:" line is the button's
  * words, never a picture's (`artText`).
+ *
+ * Desktop Alt and Mobile Alt, where filled, say what the pictures show
+ * before Text's `Alt:` lines do, a line a file (`altLines`). A picture is one
+ * picture on every screen, so its Desktop Alt line describes it, and its
+ * Mobile Alt line only when it has no Desktop Alt line or is a Mobile Image
+ * alone.
  */
 export function readArtPictures(row: NotionRow): ArtPicture[] {
   const desktop = filesOf(row, PROPS.desktopImage);
   const mobile = filesOf(row, PROPS.mobileImage);
   const words = pictureWords(artText(plainText(rowProperty(row, PROPS.text)?.rich_text)).pictures);
+  const wideAlts = altLines(propertyText(row, PROPS.desktopAlt));
+  const narrowAlts = altLines(propertyText(row, PROPS.mobileAlt));
   return Array.from({ length: Math.max(desktop.length, mobile.length) }, (_, i) => {
     const wide = desktop[i];
     const narrow = mobile[i];
+    const typed = wide ? (wideAlts[i] ?? (narrow ? narrowAlts[i] : undefined)) : narrowAlts[i];
     return {
       desktop: (wide ?? narrow) as MediaRef,
       ...(wide && narrow ? { mobile: narrow } : {}),
       caption: words[i]?.caption ?? "",
-      alt: words[i]?.alt ?? null,
+      alt: typed ?? words[i]?.alt ?? null,
     };
   });
 }

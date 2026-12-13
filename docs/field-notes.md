@@ -103,13 +103,15 @@ ones:
   its case study in the Selected Work book (empty: not in the book; see
   "Order, set in Notion" in [selected-work.md](selected-work.md#order-set-in-notion)),
   its **Desktop Image** and **Mobile Image** are the pictures in its
-  computer and phone frames wherever it is shown, and its **Title**, **Work
+  computer and phone frames wherever it is shown, **Desktop Alt** and
+  **Mobile Alt** what they show, and its **Title**, **Work
   Type**, **Description**, **Year**, **Role**, **Client**, **Link** and
   **Theme** are its words, link and chapter
   ([A piece of work's own row](site-copy.md#a-piece-of-works-own-row)).
 - **Art**: a chapter of the Art page, by its **Slug** (`drawings`, `dance`,
   `world-zombie-day`, `fiction`, `youtube`, `music`, `etsy`): its **Desktop Image** and **Mobile Image**
-  are the chapter's pictures, and its **Text** their words. **Published**
+  are the chapter's pictures, **Desktop Alt** and **Mobile Alt** what they
+  show, and its **Text** their captions. **Published**
   unticked takes the chapter off the Art page; **Hidden** ticked keeps it,
   with the code's pictures. A ticked Work or Art row with a new Slug adds
   work or a chapter, with no code

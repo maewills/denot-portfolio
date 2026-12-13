@@ -13,7 +13,8 @@
  *  3. the file the code names (src/lib/site/projects.ts, src/lib/site/portfolio.ts).
  *
  * Whichever it is, the frame's words say what the picture shows, for people
- * who can't see it: the work's row's `Alt:` line, else the frame's Site Copy
+ * who can't see it: the work's row's Desktop Alt or Mobile Alt, else its
+ * Text's `Alt:` line (src/lib/notion/rows.ts), else the frame's Site Copy
  * row, else the code's words for its own file, which a picture uploaded in
  * Notion never takes (src/lib/content/shot-words.ts).
  * src/lib/content/work-pictures.ts turns Notion's pictures into addresses on

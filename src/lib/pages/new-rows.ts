@@ -15,7 +15,8 @@
  *   Role, Client                    the facts on its card
  *   Theme                           the chapter it is filed under (the first, with none)
  *   Link, and Text's `Link:` line   its "Visit" link and that link's words
- *   Desktop Image, Mobile Image     its pictures; Text's `Alt:` lines describe them
+ *   Desktop Image, Mobile Image     its pictures; Desktop Alt and Mobile Alt (else
+ *                                   Text's `Alt:` lines) describe them
  *   Text's `Credit:` line           whose pictures they are
  *   the page: its opening, then     the summary, "What I did" and "What came of it"
  *   "What I did" and "Outcomes"     (src/lib/pages/work-body.ts)
@@ -25,7 +26,8 @@
  *
  *   Title         the chapter's title
  *   Description   its opening paragraph, and its page carries on (./art-body.ts)
- *   Desktop Image, Mobile Image, Text   its pictures and their words
+ *   Desktop Image, Mobile Image, Desktop Alt, Mobile Alt, Text
+ *                 its pictures and their words
  *   Link          a button under its words, in a new tab (https only)
  *   Text's `Link:` line   that button's words
  *

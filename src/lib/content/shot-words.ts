@@ -6,8 +6,9 @@
  * uploaded in Notion replaces that file in the frame (src/lib/site/shots.ts),
  * so the file's description no longer says what shows:
  *
- *  - with no words for the frame in Notion (no `Alt:` line in the work's
- *    row, no words in the frame's Site Copy row), the frame says only what
+ *  - with no words for the frame in Notion (no Desktop Alt or Mobile Alt,
+ *    or `Alt:` line, in the work's row, no words in the frame's Site Copy
+ *    row), the frame says only what
  *    it is, "<name>, on a computer" (`describeUploadedShots`), until her row
  *    says more. Vague and true beats exact and wrong;
  *  - words in Notion are hers and always show, even when they are the code's
