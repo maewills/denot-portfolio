@@ -1056,7 +1056,8 @@
 }
 
 /* What she does, what she did: italic words with a small four-petal mark between */
-.pg-chips {
+.pg-chips,
+.pg-cv-notes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.7rem;
@@ -1064,7 +1065,8 @@
   padding: 0;
   list-style: none;
 }
-.pg-chips li {
+.pg-chips li,
+.pg-cv-notes li {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -1348,42 +1350,42 @@
   font-weight: 500;
   color: var(--color-ink);
 }
-/* Writing and ideas: the line on what she writes, her recent notes as a
-   list, each a Field Note's title (underlined in pumpkin, as Selected work's
-   names are, when it links), and the line on what she is open to */
-.pg-cv-writing .pg-body {
-  font-size: 1rem;
-}
-.pg-cv-notes-label {
-  margin: 1rem 0 0.4rem;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--k-8a3a05);
-}
+/* Writing and ideas, drawn as What I do is (.pg-chips, above): the same italic
+   names and pumpkin mark, then one paragraph. Note titles run long, so a run
+   would wrap with a bare first line; one title a line, each led by the mark,
+   keeps every line even. A title that links is underlined faintly in pumpkin,
+   firmer on hover */
 .pg-cv-notes {
-  display: grid;
+  flex-direction: column;
   gap: 0.45rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  line-height: 1.35;
-  color: var(--color-ink);
+}
+.pg-cv-notes li {
+  align-items: baseline;
+}
+.pg-cv-notes li::before {
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: translateY(0.05em);
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-bullet) center / contain no-repeat;
+  mask: var(--orn-bullet) center / contain no-repeat;
 }
 .pg-cv-notes a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--color-pumpkin);
+  text-decoration-color: color-mix(in srgb, var(--color-pumpkin) 55%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
 }
 @media (hover: hover) {
   .pg-cv-notes a:hover {
     color: var(--k-8a3a05);
+    text-decoration-color: var(--color-pumpkin);
   }
 }
 .pg-cv-closing {
@@ -2347,7 +2349,8 @@
     font-size: 9.5pt;
     line-height: 1.4;
   }
-  .pg-chips {
+  .pg-chips,
+  .pg-cv-notes {
     gap: 3pt;
     margin-bottom: 4pt;
   }
@@ -2356,6 +2359,21 @@
     border: 0.5pt solid #999;
     background: none;
     font-size: 8.5pt;
+  }
+  .pg-cv-notes {
+    gap: 1pt;
+  }
+  .pg-cv-notes li {
+    gap: 4pt;
+    font-size: 9pt;
+  }
+  .pg-cv-notes li::before {
+    width: 6pt;
+    height: 6pt;
+  }
+  .pg-cv-notes a {
+    color: inherit;
+    text-decoration: none;
   }
   .pg-cv-work,
   .pg-cv-skills {
