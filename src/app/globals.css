@@ -78,19 +78,18 @@
      and to JS timing quirks on Android/iOS.  animation-fill-mode: forwards
      keeps the element at opacity:0 after the animation finishes.            */
   .hero-overlay {
-    animation:
-      heroOverlayFade 3s ease-in-out 1.8s forwards,
-      heroNightFoot 1.2s ease-out 1.8s forwards;
+    animation: heroOverlayFade 3s ease-in-out 1.8s forwards;
   }
 }
 
 /* The hero's night (Hero.tsx), which a page starting again in a new season
    falls to stop for stop (seasons.css, .season-night[data-restart]).
-   As it lifts, its foot fades out over the hero's lowest part
-   (--night-foot, 0 to NIGHT_FOOT in Hero.tsx): ended square at the hero's
-   foot, a page scrolled while the night was lifting showed it as a hard
-   line over the paper below. Whole while it holds, so the night it opens on
-   is the one a season change fell to. */
+   Its foot fades out as the page scrolls, and only then (--night-foot, 0 at
+   the top of the page to NIGHT_FOOT of the hero a fifth of a screen down;
+   src/lib/motion/night-foot.ts): ended square at the hero's foot, a page
+   scrolled while the night was lifting showed it as a hard line over the
+   paper below. Whole at the top, so the first screen is the opening as
+   designed, and the night a season change fell to. */
 @property --night-foot {
   syntax: "<percentage>";
   inherits: false;
@@ -1107,7 +1106,9 @@ h2.text-display,
   /* easing is set on the animation property (ease-out): no intermediate
      stops needed; ease-out alone gives a smooth decelerated fade */
 }
-/* its foot feathering as it starts to lift, ahead of the fade (NIGHT_FOOT, Hero.tsx) */
+/* its foot fading out as the page scrolls, with scripting off (NO_SCRIPT_CSS,
+   src/lib/motion/entrance.ts); script plays the same off the scroll itself
+   (NIGHT_FOOT, src/lib/motion/night-foot.ts) */
 @keyframes heroNightFoot {
   from { --night-foot: 0%; }
   to { --night-foot: 40%; }
@@ -1165,7 +1166,6 @@ h2.text-display,
      never came they stayed for good. They go with the clock instead. */
   [data-entrance="motion"] .hero-overlay {
     opacity: calc(1 - var(--enter));
-    --night-foot: calc(var(--enter) * 40%);
   }
   [data-entrance="motion"] .hero-moon {
     animation: hero-moon-set 0.8s ease-out 8s forwards;

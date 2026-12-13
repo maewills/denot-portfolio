@@ -1,7 +1,9 @@
 import { devices, expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 
 import { ENTER_ANYWAY_FADE_MS, ENTER_ANYWAY_MS, NO_SCRIPT_CSS } from "../src/lib/motion/entrance";
-import { animationsDone } from "./support/settle";
+import { nightFootAt } from "../src/lib/motion/night-foot";
+import { animationsDone, runClock } from "./support/settle";
 import { returning } from "./support/visitor";
 
 /**
@@ -268,6 +270,127 @@ test.describe("the home page starting again in a new season", () => {
     const record = await watched(page);
     expect(shownAtFirst(record)).toEqual([]);
     expect(flashes(record)).toEqual([]);
+  });
+});
+
+/**
+ * The night's foot (src/lib/motion/night-foot.ts): the hero's night lifts
+ * whole on the first screen, exactly as the opening was designed, and only a
+ * page scrolled while it lifts fades its foot into the paper below, where it
+ * would otherwise end in a hard line.
+ */
+test.describe("the night's foot", () => {
+  /** The night as it is now: how far its foot has faded, how dark it is, and where the hero ends. */
+  const night = (page: Page) =>
+    page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>(".hero-overlay")!;
+      const style = getComputedStyle(el);
+      return {
+        foot: style.getPropertyValue("--night-foot").trim(),
+        opacity: Number(style.opacity),
+        heroFoot: document.querySelector("#hero")!.getBoundingClientRect().bottom,
+        screen: document.documentElement.clientHeight,
+      };
+    });
+
+  /**
+   * The sharpest step in brightness across the hero's foot (0 to 255): the
+   * most it changes over two rows of pixels, from six above the foot to six
+   * below. A hard line is one big step, however the foot falls between rows;
+   * a fade spreads the same change over many.
+   */
+  async function jumpAtFoot(page: Page): Promise<number> {
+    const { heroFoot } = await night(page);
+    const width = page.viewportSize()!.width;
+    const top = Math.round(heroFoot) - 6;
+    // the left of the page: clear of the lightbulb that sits in its bottom right corner
+    const { data, info } = await sharp(await page.screenshot({ clip: { x: 20, y: top, width: Math.round(width * 0.6), height: 12 }, scale: "css" }))
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const row = (y: number) => {
+      let sum = 0;
+      for (let x = 0; x < info.width; x++) {
+        const i = (y * info.width + x) * info.channels;
+        sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      }
+      return sum / info.width;
+    };
+    const rows = Array.from({ length: info.height }, (_, y) => row(y));
+    return Math.max(...rows.slice(2).map((now, i) => Math.abs(now - rows[i])));
+  }
+
+  const scrollTo = (page: Page, y: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
+
+  /** The foot as it was before it faded: square, a hard edge where the hero ends. */
+  const square = (page: Page) =>
+    page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>(".hero-overlay")!;
+      el.getAnimations().forEach((run) => (run as CSSAnimation).animationName !== "heroOverlayFade" && run.cancel());
+      el.style.setProperty("--night-foot", "0%");
+    });
+
+  /** Holds the touch screen's lift (CSS, on the browser's own clock) part way, once it has begun. */
+  async function holdTheLift(page: Page) {
+    await expect.poll(async () => (await night(page)).opacity, { timeout: 15_000, intervals: [50] }).toBeLessThan(0.97);
+    await page.evaluate(() => document.getAnimations().forEach((run) => (run as CSSAnimation).animationName === "heroOverlayFade" && run.pause()));
+  }
+
+  /** Scrolled while the night lifts: its foot fades with the scroll, and back at the top it is whole again. */
+  async function fadesWithTheScroll(page: Page) {
+    const { screen } = await night(page);
+    for (const y of [20, 60, 140]) {
+      await scrollTo(page, y);
+      await expect.poll(async () => parseFloat((await night(page)).foot), { message: `${y}px` }).toBeCloseTo(parseFloat(nightFootAt(y, screen)), 1);
+      // the night is still there, and no line shows where it ends
+      expect((await night(page)).opacity).toBeGreaterThan(0.2);
+      expect(await jumpAtFoot(page), `${y}px`).toBeLessThan(15);
+    }
+    await scrollTo(page, 0);
+    await expect.poll(async () => (await night(page)).foot).toBe("0%");
+    // and the same moment with a square foot is the line this is all for: the check would see one
+    await scrollTo(page, 60);
+    await square(page);
+    await expect.poll(() => jumpAtFoot(page)).toBeGreaterThan(60);
+  }
+
+  test("on a desktop: whole through the opening on the first screen, fading only as the page scrolls", async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 2000));
+    await returning(page);
+    await page.goto("/");
+    await page.waitForFunction(() => document.fonts.status === "loaded");
+    // the first screen, as the night lifts: its foot never fades
+    for (const ms of [600, 1200, 1200]) {
+      await runClock(page, ms);
+      expect((await night(page)).foot).toBe("0%");
+    }
+    const lifting = await night(page);
+    expect(lifting.opacity).toBeGreaterThan(0.3);
+    expect(lifting.opacity).toBeLessThan(0.95);
+    expect(lifting.heroFoot).toBeGreaterThanOrEqual(lifting.screen);
+    await fadesWithTheScroll(page);
+  });
+
+  test.describe("on a touch phone", () => {
+    test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+
+    test("whole on the first screen as the night lifts, fading only as the page scrolls", async ({ page }) => {
+      await returning(page);
+      await page.goto("/");
+      await holdTheLift(page);
+      expect((await night(page)).foot).toBe("0%");
+      await fadesWithTheScroll(page);
+    });
+  });
+
+  test("with scripting off: the same, played off the scroll by CSS", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await holdTheLift(page);
+    expect((await night(page)).foot).toBe("0%");
+    await fadesWithTheScroll(page);
+    await context.close();
   });
 });
 

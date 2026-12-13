@@ -11,6 +11,8 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { Decorations } from "@/components/season/Decorations";
 import { HERO_LANDSCAPE } from "@/lib/season/scene/scenery";
 import { entrancePlays } from "@/lib/motion/entrance";
+import { featherOnScroll } from "@/lib/motion/night-foot";
+import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { logFor } from "@/lib/log/log";
 
 /**
@@ -32,15 +34,6 @@ const REVEAL_MS = 1000;
  */
 const REVEAL_AT = [2800, 3100, 3400, 3700, 4000, 4300];
 
-/**
- * How far up from the hero's foot its night fades out once it starts to
- * lift (--night-foot, globals.css, which says the same for a touch screen):
- * ended square at the hero's foot, a page scrolled while the night was
- * lifting showed it as a hard line over the paper below. Whole while the
- * night holds, so it opens on the night a change of season fell to.
- */
-export const NIGHT_FOOT = "40%";
-
 /** If the opening has not finished by now (ms), everything is shown anyway. */
 const SAFETY_MS = 8000;
 
@@ -55,8 +48,7 @@ function unclip(el: HTMLElement) {
 /** Everything is simply there: no opening, or one that failed or ran too long. */
 function showAll(night: Part, parts: readonly Part[]) {
   if (night) {
-    night.style.transition = "opacity 1.5s ease-out, --night-foot 1s ease-out";
-    night.style.setProperty("--night-foot", NIGHT_FOOT);
+    night.style.transition = "opacity 1.5s ease-out";
     night.style.opacity = "0";
     night.style.pointerEvents = "none";
   }
@@ -128,15 +120,27 @@ export function Hero({ words }: { words: Words }) {
     ] as const;
     const show = () => showAll(overlayRef.current, parts);
 
+    // The night's foot fades out as the page scrolls, and only then, so a
+    // page scrolled while the night lifts shows no line where the hero ends,
+    // and the first screen is the opening as designed (night-foot.ts). With
+    // reduced motion the night is not drawn at all.
+    const night = overlayRef.current;
+    const unfeather = night && !prefersReducedMotion() ? featherOnScroll(night) : () => {};
+
     // The words wait, unseen from the first paint, for this opening to bring
     // them in (globals.css, "Entrances"), unless motion is unwelcome or
-    // script came too late and CSS has shown them already. With reduced
-    // motion the night is not drawn at all.
+    // script came too late and CSS has shown them already.
     if (!entrancePlays("motion", sectionRef.current)) {
       show();
-      return;
+      return unfeather;
     }
-    if (window.matchMedia("(pointer: coarse)").matches) return revealOnTouch(parts);
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      const stopReveal = revealOnTouch(parts);
+      return () => {
+        stopReveal();
+        unfeather();
+      };
+    }
 
     // GSAP too slow, or WebGL down on a Samsung: the words still arrive.
     const safetyTimer = setTimeout(show, SAFETY_MS);
@@ -144,7 +148,7 @@ export function Hero({ words }: { words: Words }) {
     const playOpening = () => {
       const ctx = gsap.context(() => {
         try {
-          gsap.set(overlayRef.current, { opacity: 1, "--night-foot": "0%" });
+          gsap.set(overlayRef.current, { opacity: 1 });
           gsap.set(preheadRef.current, { opacity: 0, clipPath: "inset(0 100% 0 0)" });
           gsap.set(subheadRef.current, { opacity: 0, y: 24 });
           gsap.set(bodyRef.current, { opacity: 0, y: 28 });
@@ -167,8 +171,6 @@ export function Hero({ words }: { words: Words }) {
           // the night lifts slowly; the prehead wipes in left to right; the
           // title's letters cascade up from below
           tl.to(overlayRef.current, { opacity: 0, duration: 5.5, ease: "power2.inOut" }, 0);
-          // its foot fading out as it starts to lift, so no line shows where the hero ends
-          tl.to(overlayRef.current, { "--night-foot": NIGHT_FOOT, duration: 2, ease: "power2.out" }, 0);
           tl.to(preheadRef.current, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9 }, 0.6);
           tl.to(
             split.chars,
@@ -212,6 +214,7 @@ export function Hero({ words }: { words: Words }) {
       left = true;
       clearTimeout(safetyTimer);
       revert?.();
+      unfeather();
     };
   }, []);
 

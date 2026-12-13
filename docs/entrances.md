@@ -85,21 +85,30 @@ over, its inline style wins and the clock changes nothing. Where it never
 came, the piece fades in. The hero's night (`.hero-overlay`, at
 `1 - --enter`) and moon (`.hero-moon`) lift with the same clock.
 
-**The night's foot.** As the hero's night lifts, its foot fades out over
-the lowest 40% of the hero (`--night-foot`, a registered percentage in the
-night's mask; `NIGHT_FOOT` in `Hero.tsx`): by GSAP on a desktop, in 2 s of
-its 5.5 s lift; by `heroNightFoot` on a touch screen, in 1.2 s from the
-start of the fade; with the clock, and with scripting off, alongside it.
-Ended square at the hero's foot, a page scrolled while the night was
-lifting showed it as a hard line over the paper below. While the night
-holds it is whole, so it is the night a change of season falls to (below).
-(Until 12 December 2026 it was square to the end.) The
+**The night's foot.** The night ends square at the hero's foot, which on
+the first screen is at the bottom of the window or below it, so nothing of
+it shows there; a page scrolled while the night was still lifting brought it
+up over the paper below as a hard line. So the foot fades out as the page
+scrolls, and only then (`src/lib/motion/night-foot.ts`): whole at the top of
+the page, and fading out over the hero's lowest 40% (`NIGHT_FOOT`) once the
+page has scrolled a fifth of the screen (`NIGHT_FOOT_SCROLL`), linear with
+the scroll, which keeps the fade at least twice as tall as the paper the
+scroll has shown under it. It is `--night-foot`, a registered percentage in
+the night's mask (`globals.css`), played off the page's scroll where the
+browser can (`pageScrollTimeline`), set by script each frame where it
+cannot, and with scripting off by `heroNightFoot` on a scroll timeline
+where CSS has one (`NO_SCRIPT_CSS`; elsewhere it stays square). Neither the
+opening nor the clock touches it: the first screen is the opening exactly as
+designed, and the night a change of season falls to (below). (On 12
+December 2026 it faded with the lift, on a clock, which changed the first
+screen; since 13 December only the scroll fades it.) The
 lightbulb's nudge keeps the clock first in its `animation`, so the nudge
 does not stop it (`seasons.css`).
 
 **Scripting off.** `layout.tsx` puts `NO_SCRIPT_CSS` in a `<noscript>` at the
 top of every page: `--enter` is 1 everywhere, and the home page's night and
-moon run the opening's own timings in CSS.
+moon run the opening's own timings in CSS, the night's foot fading with the
+scroll where CSS can play an animation off it.
 
 **Starting again.** `SeasonNight.tsx` sets `data-night="restart"` on `<html>`
 as the dusk begins, and `data-restart` on the night itself. `seasons.css`
