@@ -12,8 +12,9 @@ const CV_FIELDS = fields(["range", "earlier"]);
 const JOB_FIELDS = fields(["title", "organisation", "client", "from", "to", "place"], ["client", "place"]);
 const EARLY_FIELDS = fields(["title", "organisation", "place"], ["place"]);
 const SKILL_FIELDS = fields(["area", "detail"]);
-const EDUCATION_FIELDS = fields(["award", "school", "place"], ["place"]);
+const EDUCATION_FIELDS = fields(["award", "school", "place"], ["school", "place"]);
 const CLOSING_FIELDS = fields(["heading", "body"]);
+const WRITING_FIELDS = fields(["intro", "label", "open"]);
 const CV_WORK_FIELDS = fields(["name", "summary"]);
 
 /* Each entry's slot keys, spelled once (./entry-words.ts). A job's `summary` is its items' key without their number. */
@@ -22,6 +23,7 @@ export const jobKey = (n: number, field: FieldOf<typeof JOB_FIELDS> | "summary")
 export const earlyKey = (n: number, field: FieldOf<typeof EARLY_FIELDS> | "summary") => slotPath("cv", "early", n, field);
 export const skillKey = (n: number, field: FieldOf<typeof SKILL_FIELDS>) => slotPath("cv", "skill", n, field);
 export const educationKey = (n: number, field: FieldOf<typeof EDUCATION_FIELDS>) => slotPath("cv", "education", n, field);
+const writingKey = (field: FieldOf<typeof WRITING_FIELDS>) => slotPath("cv", "writing", field);
 const closingKey = (field: FieldOf<typeof CLOSING_FIELDS>) => slotPath("cv", "closing", field);
 export const cvWorkKey = (n: number, field: FieldOf<typeof CV_WORK_FIELDS>) => slotPath("cv", "work", n, field);
 
@@ -40,6 +42,8 @@ export function writeCvDefaults(out: PageWordsOut): void {
   });
   CV.skills.forEach((skill, i) => writeWords(out, SKILL_FIELDS, (field) => skillKey(i + 1, field), skill));
   CV.education.forEach((q, i) => writeWords(out, EDUCATION_FIELDS, (field) => educationKey(i + 1, field), q));
+  writeWords(out, WRITING_FIELDS, writingKey, CV.writing);
+  writeList(out, slotPath("cv", "writing", "note"), CV.writing.notes);
   writeWords(out, CLOSING_FIELDS, closingKey, CV.closing);
   CV_WORK.forEach((work, i) => writeWords(out, CV_WORK_FIELDS, (field) => cvWorkKey(i + 1, field), work));
 }
@@ -78,6 +82,7 @@ export function cvWithWords(t: Read): CvWords {
     education: entries(t, CV.education.length, (n) => educationKey(n, "award"))
       .map((n) => readWords(EDUCATION_FIELDS, (field) => read(t, educationKey(n, field))))
       .filter((q) => q.award),
+    writing: { ...readWords(WRITING_FIELDS, (field) => t(writingKey(field))), notes: each(t, slotPath("cv", "writing", "note"), CV.writing.notes) },
     closing: readWords(CLOSING_FIELDS, (field) => t(closingKey(field))),
   };
 }

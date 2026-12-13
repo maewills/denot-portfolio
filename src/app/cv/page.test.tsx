@@ -39,8 +39,8 @@ const jobs = (count: number, client: Record<number, string> = {}) =>
   ]).flat();
 
 /** The page as it renders, with these Page rows' bodies over this Site Copy. */
-async function draw(bodies: Record<string, PageBody>, copy: SiteCopy = {}) {
-  content.current = { notes: [], people: [], copy: withPageBodies(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
+async function draw(bodies: Record<string, PageBody>, copy: SiteCopy = {}, notes: SiteContent["notes"] = []) {
+  content.current = { notes, people: [], copy: withPageBodies(copy, bodies), pictures: {}, links: {}, workOrder: {}, workPictures: {}, filed: {}, artPictures: {}, artOff: [] };
   const mod = await import("./page");
   document.body.innerHTML = renderToStaticMarkup(await mod.default());
 }
@@ -115,6 +115,34 @@ describe("the CV page", () => {
     expect(texts(".pg-cv-place")).toEqual(["San Jose, CA"]);
     expect(document.querySelector(".pg-cv-early")!.textContent).not.toMatch(/2008|2011/);
     expect(texts(".pg-body", early[0] as HTMLElement)).toEqual(["Ran the database."]);
+  });
+
+  it("lists her writing under Education, each recent note linked to the Field Note of its title", async () => {
+    const live = { id: "n1", slug: "designing-for-attention-and-curiosity-online", title: "Designing for Attention and Curiosity Online", description: "", date: "2026-10-10", created: "2026-10-10T00:00:00.000Z", lastEdited: "2026-10-10T00:00:00.000Z", tags: [], featured: false, font: "default" as const, fullWidth: false };
+    await draw({}, {}, [live]);
+    const section = document.querySelector('section[aria-labelledby="cv-writing"]')!;
+    expect(section.querySelector("h2")!.textContent).toBe("Writing and ideas");
+    expect(section.previousElementSibling?.getAttribute("aria-labelledby")).toBe("cv-education");
+    expect(texts(".pg-cv-notes-label", section)).toEqual(["Recent field notes"]);
+    const items = [...section.querySelectorAll(".pg-cv-notes li")];
+    expect(items).toHaveLength(4);
+    expect(section.querySelector(".pg-cv-notes")!.getAttribute("aria-labelledby")).toBe("cv-notes");
+    // the one note Notion has is linked; the others, not yet found, are their titles alone
+    const links = [...section.querySelectorAll<HTMLAnchorElement>(".pg-cv-notes a")];
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Designing for Attention and Curiosity Online", "/field-notes/designing-for-attention-and-curiosity-online"]]);
+    expect(texts(".pg-body", section)).toEqual([DEFAULT_COPY["cv.writing.intro"], DEFAULT_COPY["cv.writing.open"]]);
+  });
+
+  it("leaves Writing and ideas off when every line of it is blank", async () => {
+    await draw({}, { "cv.writing.intro": "", "cv.writing.open": "", "cv.writing.note.1": "", "cv.writing.note.2": "", "cv.writing.note.3": "", "cv.writing.note.4": "" });
+    expect(document.querySelector('section[aria-labelledby="cv-writing"]')).toBeNull();
+  });
+
+  it("draws a qualification with no school as its award alone", async () => {
+    await draw({ cv: body(h2("Education"), h3("A certificate"), h3("A degree"), p("School: A college")) });
+    const items = [...document.querySelectorAll(".pg-cv-education li")];
+    expect(items.map((li) => li.textContent)).toEqual(["A certificate", "A degreeA college"]);
+    expect(items[0].querySelector("span")).toBeNull();
   });
 
   it("pencils a job's place after its years", async () => {

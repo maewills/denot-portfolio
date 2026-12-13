@@ -97,6 +97,14 @@ describe("who the site says Megan is", () => {
     const subject = (cvJsonLd(NO_NOTION)[0] as Record<string, unknown>).mainEntity as Record<string, unknown>;
     expect(subject["@id"]).toBe(PERSON_ID);
     expect((subject.alumniOf as { name: string }[]).map((s) => s.name)).toContain("Cornish College of the Arts");
+    // a certification is credited to its awarding body, never as a school she was at
+    expect((subject.alumniOf as { name: string }[]).map((s) => s.name)).not.toContain("Scaled Agile");
+    expect(subject.hasCredential).toContainEqual({
+      "@type": "EducationalOccupationalCredential",
+      name: "Certified SAFe Product Owner / Product Manager",
+      credentialCategory: "certificate",
+      recognizedBy: { "@type": "Organization", name: "Scaled Agile" },
+    });
     const roles = subject.hasOccupation as { startDate: string; endDate?: string }[];
     expect(roles).toHaveLength(CV.experience.length + CV.earlierWork.length);
     // her early work is undated there too
@@ -361,6 +369,11 @@ describe("AI search", () => {
     for (const project of projects) expect(text).toContain(`(https://denot.app/work/${project.id})`);
     for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work/${entry.slug})`);
     expect(text).toContain("### Who is Megan Aileen Williams?");
+    // her writing, a recent note linked when it is one of the notes listed
+    const titled = llmsText({ copy: NO_NOTION }, [{ title: CV.writing.notes[2], path: "/field-notes/attention" }]);
+    expect(titled).toContain(`## Writing and ideas\n\n${CV.writing.intro}\nRecent field notes:\n`);
+    expect(titled).toContain(`- [${CV.writing.notes[2]}](https://denot.app/field-notes/attention)`);
+    expect(titled).toContain(`- ${CV.writing.notes[0]}\n`);
     expect(llmsText({ copy: { "profile.description": "A bio, from Notion." } })).toContain("> A bio, from Notion.");
   });
 });

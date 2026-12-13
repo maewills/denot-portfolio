@@ -7,6 +7,7 @@ import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon } from "@/components/SocialIcon";
 import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
+import { notePathTitled } from "@/lib/field-notes/titled";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { cvWithWords, cvWorkWithWords, introShown } from "@/lib/copy/cv";
 import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
@@ -40,7 +41,7 @@ const workHref = (ref: string) => {
 };
 
 export default async function CvPage() {
-  const { copy, people } = await getSiteContent();
+  const { copy, people, notes } = await getSiteContent();
   const t = wordsFor(copy, CV_SLOTS);
   const cv = cvWithWords(t);
   const [lede, ...profile] = introShown(cv.intro);
@@ -226,11 +227,39 @@ export default async function CvPage() {
             {cv.education.map((q) => (
               <li key={q.award}>
                 <strong>{q.award}</strong>
-                <span>{[q.school, q.place].filter(Boolean).join(", ")}</span>
+                {q.school || q.place ? <span>{[q.school, q.place].filter(Boolean).join(", ")}</span> : null}
               </li>
             ))}
           </ul>
         </section>
+
+        {cv.writing.intro || cv.writing.notes.length || cv.writing.open ? (
+          <section className="container pg-section pg-cv-row" aria-labelledby="cv-writing">
+            <h2 id="cv-writing" className="pg-cv-label" data-enter="">
+              {t("cv.ui.heading.writing")}
+            </h2>
+            <div className="pg-cv-writing" data-enter="">
+              {cv.writing.intro ? <p className="pg-body">{cv.writing.intro}</p> : null}
+              {cv.writing.notes.length ? (
+                <>
+                  {cv.writing.label ? (
+                    <p className="pg-cv-notes-label" id="cv-notes">
+                      {cv.writing.label}
+                    </p>
+                  ) : null}
+                  {/* each note linked to the Field Note of its title, when there is one */}
+                  <ul className="pg-cv-notes" {...(cv.writing.label ? { "aria-labelledby": "cv-notes" } : {})}>
+                    {cv.writing.notes.map((title) => {
+                      const href = notePathTitled(notes, title);
+                      return <li key={title}>{href ? <Link href={href}>{title}</Link> : title}</li>;
+                    })}
+                  </ul>
+                </>
+              ) : null}
+              {cv.writing.open ? <p className="pg-body">{cv.writing.open}</p> : null}
+            </div>
+          </section>
+        ) : null}
 
         <span className="orn-flourish pg-print-hide" aria-hidden="true" />
 

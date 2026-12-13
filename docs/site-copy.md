@@ -736,7 +736,8 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
 | **Selected work** (or Work, Projects) | A Heading 3 for each piece of work, its name; the paragraph under it, its summary. Matched by name | `cv.work.<n>.name`, `.summary` |
 | **Experience** (or Work experience, Career, Employment) | A Heading 3 for each job, its title, then `Organisation:`, `Client:`, `Dates:` and `Place:` lines and the job's own lines. A Heading 3 whose name starts with **Early** or **Earlier** (such as Early work in the Bay Area), or is the heading's words as the site has them, is the break before her early work: its name the break's heading, its paragraphs the lines under it. Each Heading 3 after it is a piece of early work: its title, then `Organisation:` and `Place:` lines and its own lines, never dates | `cv.job.<n>.title`, `.organisation`, `.client`, `.from`, `.to`, `.place`, `.summary.1`…; `cv.ui.heading.earlier`, `cv.earlier`; `cv.early.<n>.title`, `.organisation`, `.place`, `.summary.1`… |
 | **Skills and tools** (or Skills, Tools) | Each line `Area: detail`, split at the first colon | `cv.skill.<n>.area`, `.detail` |
-| **Education** (or Qualifications) | A Heading 3 for each award, then `School:` and `Place:` lines | `cv.education.<n>.award`, `.school`, `.place` |
+| **Education** (or Qualifications) | A Heading 3 for each award, then `School:` and `Place:` lines, either left out where it has none. A certification's awarding body goes on its `School:` line; an award with Certified, Certificate or Certification in it is told to search engines as a certificate from that body | `cv.education.<n>.award`, `.school`, `.place` |
+| **Writing and ideas** (or Writing, Ideas, Writing and talks, Field notes) | Its first paragraphs: what she writes. A line `Label: Title · Title · Title`: her recent notes, each a Field Note's title (or a line ending in a colon, then a list item for each). The paragraphs after: what she is open to. The part is the body's whole: a line it leaves out is left off | `cv.ui.heading.writing`, `cv.writing.intro`, `.label`, `.note.1`…, `.open` |
 | The last heading, one the CV does not know | The closing: its heading, and the paragraphs under it | `cv.closing.heading`, `cv.closing.body` |
 
 - The CV and the quote on the About page show the opening paragraphs from
@@ -748,14 +749,20 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
   `2021-06`. **Organisation** also reads Organization or Company; a job's
   **Place** (where it was, such as London) also reads Where or Location, and
   shows after its dates.
+- **Her recent notes link themselves.** Each title under Writing and ideas
+  is linked to the live Field Note of that title (its case, spacing and a
+  closing full stop aside). Rename a note in Notion and write the new title
+  here too, or it shows as plain words; a title with no note yet is shown
+  as it is, and becomes a link the minute the note goes live.
 - **Early work is undated, by design.** A `Dates:` or `Client:` line under
   an entry after the break is left out. The early work is the whole list:
   write each piece, as the starting body does. The page draws the break as
   a flourish and a small-capitals heading, then each piece with its place
   pencilled where a job's dates would be.
-- **Client** and **Place** belong to that one entry: leave the line out and
-  the job names no client or place, the qualification no place. Leave out
-  `Organisation:`, `Dates:`, `School:` or a job's lines, and the entry keeps
+- **Client**, **Place** and **School** belong to that one entry: leave the
+  line out and the job names no client or place, the qualification no school
+  or place (as a certification may). Leave out `Organisation:`, `Dates:` or a
+  job's lines, and the entry keeps
   the words the page had at that place in the list; write them for every
   entry, as the starting body does.
 - **The closing** is the body's last heading when the CV does not know it and
@@ -797,6 +804,11 @@ I turned scattered spreadsheets into one clean performer, guardian, ...
 ### BFA Dance
 School: Cornish College of the Arts
 Place: Seattle
+
+## Writing and ideas
+I write about AI, learning, attention, and the ways digital experiences ...
+Recent field notes: Why Learning Experiences Should Be Designed Like ... · Designing for Attention and Curiosity Online
+I am open to editorial commissions, talks, and collaborations in that orbit.
 
 ## Let's make something people want to move through
 If you're working on a digital product, learning experience, website, ...

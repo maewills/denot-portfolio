@@ -112,6 +112,37 @@ describe("CV_PAGE.words", () => {
     expect([lists["cv.job"], lists["cv.early"]]).toEqual([1, 1]);
   });
 
+  it("reads Writing and ideas: its opening, a `Label: A \u00b7 B` line as her notes, and the line after", () => {
+    const { slots, lists } = read(
+      body([], section("Writing and ideas", [line("I write about AI."), line("Recent field notes: First Note \u00b7 Second Note \u00b7 Third"), line("Open to talks.")])),
+    );
+    expect(slots["cv.writing.intro"]).toBe("I write about AI.");
+    expect(slots["cv.writing.label"]).toBe("Recent field notes");
+    expect(lists["cv.writing.note"]).toBe(3);
+    expect([slots["cv.writing.note.1"], slots["cv.writing.note.3"]]).toEqual(["First Note", "Third"]);
+    expect(slots["cv.writing.open"]).toBe("Open to talks.");
+  });
+
+  it("reads her notes as list items under a line ending in a colon, too", () => {
+    const { slots, lists } = read(body([], section("Writing", [line("I write."), line("Notes:"), line("One", true), line("Two", true), line("Open.")])));
+    expect([slots["cv.writing.intro"], slots["cv.writing.label"], slots["cv.writing.open"]]).toEqual(["I write.", "Notes", "Open."]);
+    expect(lists["cv.writing.note"]).toBe(2);
+  });
+
+  it("gives Writing and ideas whole: a line it leaves out is left off, and a colon alone is no list", () => {
+    const { slots, lists } = read(body([], section("Writing and ideas", [line("Note: one thing, said plainly.")])));
+    expect(slots["cv.writing.intro"]).toBe("Note: one thing, said plainly.");
+    expect(slots["cv.writing.open"]).toBe("");
+    expect(lists["cv.writing.note"]).toBeUndefined();
+    // a body with no Writing part leaves the code's
+    expect(read(body([], section("Education", []))).slots["cv.writing.intro"]).toBeUndefined();
+  });
+
+  it("blanks a qualification's school when the body names none, so another's never shows", () => {
+    const { slots } = read(body([], section("Education", [], [entry("A certificate"), entry("A degree", "School: A college")])));
+    expect([slots["cv.education.1.school"], slots["cv.education.2.school"]]).toEqual(["", "A college"]);
+  });
+
   it("reads each skills line as area and detail, the whole list", () => {
     const { slots, lists } = read(body([], section("Skills & tools", [line("Design: Figma", true), line("Writing", true)])));
     expect(lists["cv.skill"]).toBe(2);
@@ -167,6 +198,21 @@ describe("CV_PAGE.blocks", () => {
     expect(texts.slice(early + 1, early + 3)).toEqual([`Organisation: ${code("cv.early.1.organisation")}`, `Place: ${code("cv.early.1.place")}`]);
     expect(texts.slice(earlier, texts.indexOf(code("cv.ui.heading.skills")))).not.toContainEqual(expect.stringMatching(/^Dates:/));
     expect(texts.slice(-2)).toEqual([code("cv.closing.heading"), code("cv.closing.body")]);
+  });
+
+  it("writes Writing and ideas after Education, her notes on one line as she writes them", () => {
+    const at = texts.indexOf(code("cv.ui.heading.writing"));
+    expect(blocks[at].type).toBe("heading_2");
+    expect(at).toBeGreaterThan(texts.indexOf(code("cv.ui.heading.education")));
+    expect(texts.slice(at + 1, at + 4)).toEqual([
+      code("cv.writing.intro"),
+      `${code("cv.writing.label")}: ${[1, 2, 3, 4].map((i) => code(`cv.writing.note.${i}`)).join(" \u00b7 ")}`,
+      code("cv.writing.open"),
+    ]);
+    // and reads back as it was written
+    const back = read(body([], section(texts[at], texts.slice(at + 1, at + 4).map((text) => line(text)))));
+    expect(back.lists["cv.writing.note"]).toBe(4);
+    expect(back.slots["cv.writing.note.4"]).toBe(code("cv.writing.note.4"));
   });
 
   it("writes skills as `Area: detail` bullets after What I do's", () => {

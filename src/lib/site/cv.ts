@@ -38,7 +38,8 @@ export type Skill = {
 
 export type Qualification = {
   award: string;
-  school: string;
+  /** Who awarded it; a certification may name none. */
+  school?: string;
   place?: string;
 };
 
@@ -176,7 +177,22 @@ export const CV = {
     { award: "MSc Digital Marketing", school: "London School of Business and Finance" },
     { award: "Professional Development: Designing for the Internet", school: "UAL: Central Saint Martins" },
     { award: "BFA Dance", school: "Cornish College of the Arts", place: "Seattle" },
+    { award: "Certified SAFe Product Owner / Product Manager", school: "Scaled Agile" },
   ] satisfies Qualification[] as Qualification[],
+  /** What she writes, under Education (its heading is `cv.ui.heading.writing`).
+   *  Each of her recent notes is named by its title, and linked to the Field
+   *  Note of that title when there is one (src/lib/field-notes/titled.ts). */
+  writing: {
+    intro: "I write about AI, learning, attention, and the ways digital experiences shape what people choose.",
+    label: "Recent field notes",
+    notes: [
+      "Why Learning Experiences Should Be Designed Like Real World Spaces",
+      "Artificial Intelligence, Access, and Human Agency",
+      "Designing for Attention and Curiosity Online",
+      "What Enterprise Learning Taught Me About Designing for Real People",
+    ],
+    open: "I am open to editorial commissions, talks, and collaborations in that orbit.",
+  },
   closing: {
     heading: "Let’s make something people want to move through",
     body: "If you’re working on a digital product, learning experience, website, AI-assisted tool, or communication system, I’m interested in the details that make it useful, legible, and worth returning to.",

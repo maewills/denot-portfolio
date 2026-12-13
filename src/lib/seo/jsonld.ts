@@ -81,6 +81,10 @@ export function isoDate(text: string): string {
   return at && month >= 0 ? `${at[2]}-${String(month + 1).padStart(2, "0")}` : text;
 }
 
+/** A certification rather than a degree or a course: its awarding body is an
+ *  organisation, not a school she is an alumna of. */
+const isCertificate = (award: string) => /\bcertifi(ed|cate|cation)\b/i.test(award);
+
 /** Whether a job's end is a date (it ended) rather than "present". */
 const ended = (to: string) => /^\d{4}(-\d{2})?$/.test(isoDate(to));
 
@@ -124,11 +128,12 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
               ...(job.organisation ? { memberOf: { "@type": "Organization", name: job.organisation } } : {}),
             })),
           ],
-          alumniOf: cv.education.map((q) => ({ "@type": "CollegeOrUniversity", name: q.school })),
+          alumniOf: cv.education.filter((q) => q.school && !isCertificate(q.award)).map((q) => ({ "@type": "CollegeOrUniversity", name: q.school })),
           hasCredential: cv.education.map((q) => ({
             "@type": "EducationalOccupationalCredential",
             name: q.award,
-            recognizedBy: { "@type": "CollegeOrUniversity", name: q.school },
+            ...(isCertificate(q.award) ? { credentialCategory: "certificate" } : {}),
+            ...(q.school ? { recognizedBy: { "@type": isCertificate(q.award) ? "Organization" : "CollegeOrUniversity", name: q.school } } : {}),
           })),
         }),
       },

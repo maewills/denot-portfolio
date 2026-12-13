@@ -14,7 +14,7 @@ import { fieldSet, labelLine, splitLabel } from "./field-lines";
 import { sortSections, type OwnPage, type OwnPart } from "./page-own";
 import { headingKey } from "@/lib/text-key";
 
-type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education";
+type CvPart = "profile" | "what" | "work" | "experience" | "skills" | "education" | "writing";
 
 const CV_PARTS: OwnPart<CvPart>[] = [
   { part: "profile", slot: "cv.ui.heading.profile", also: ["Profile", "Intro", "Introduction", "About me"] },
@@ -23,7 +23,13 @@ const CV_PARTS: OwnPart<CvPart>[] = [
   { part: "experience", slot: "cv.ui.heading.experience", also: ["Experience", "Work experience", "Career", "Employment"] },
   { part: "skills", slot: "cv.ui.heading.skills", also: ["Skills and tools", "Skills", "Tools", "Skills & tools"] },
   { part: "education", slot: "cv.ui.heading.education", also: ["Education", "Qualifications"] },
+  { part: "writing", slot: "cv.ui.heading.writing", also: ["Writing and ideas", "Writing", "Ideas", "Writing and talks", "Field notes"] },
 ];
+
+/** A line that lists her notes: a label, a colon, and two or more titles
+ *  set apart by a middle dot, a bullet or a bar ("Recent field notes: A · B"). */
+const NOTES_LINE = /^([^:]{1,60}):\s*(.+?\s[\u00b7\u2022|]\s.+)$/;
+const NOTE_SPLIT = /\s+[\u00b7\u2022|]\s+/;
 
 /** A job's fields, by the labels a body may give them. */
 const JOB_FIELDS = fieldSet({
@@ -79,6 +85,9 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *    `Organisation:` and `Place:` lines, its other lines its own, no dates;
  *  - Skills and tools: each line `Area: detail`, the whole list;
  *  - Education: each Heading 3 an award, with `School:` and `Place:` lines, the whole list;
+ *  - Writing and ideas: its first lines `cv.writing.intro`; a line `Label: A · B`
+ *    (or a line ending in a colon, then list items) her notes, `cv.writing.label`
+ *    and `cv.writing.note.*`, the whole list; the lines after, `cv.writing.open`;
  *  - and the closing: a last heading the CV does not know, after its own
  *    parts, is the closing's heading (`cv.closing.heading`), its lines the
  *    closing's words.
@@ -169,16 +178,49 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   education.forEach((entry, i) => {
     const k = (field: Parameters<typeof educationKey>[1]) => educationKey(i + 1, field);
     put(k("award"), entry.name, entry);
+    let school: PageLine | undefined;
     let place: PageLine | undefined;
     for (const line of entry.lines) {
       const field = SCHOOL_FIELDS.read(line.text);
-      if (field?.[0] === "school") put(k("school"), field[1], line);
+      if (field?.[0] === "school") school = { ...line, text: field[1] };
       else if (field?.[0] === "place") place = { ...line, text: field[1] };
     }
-    // as a client: the place only this qualification names
+    // as a client: the school and place only this qualification names (a
+    // certification may name neither)
+    set(k("school"), school?.text ?? "", school ?? [entry, ...entry.lines]);
     set(k("place"), place?.text ?? "", place ?? [entry, ...entry.lines]);
   });
   count(slotPath("cv", "education"), education.length, education.flatMap((entry) => [entry, ...entry.lines]));
+
+  const writing = known.writing ? linesOf(known.writing) : [];
+  if (known.writing) {
+    const at = writing.findIndex((line) => !line.item && NOTES_LINE.test(line.text));
+    const firstItem = writing.findIndex((line) => line.item);
+    let before: PageLine[] = [];
+    let after: PageLine[] = [];
+    let label: PageLine | undefined;
+    let notes: Said[] = [];
+    if (at >= 0) {
+      const [, name, titles] = NOTES_LINE.exec(writing[at].text)!;
+      label = { ...writing[at], text: name.trim() };
+      notes = titles.split(NOTE_SPLIT).map((text) => ({ ...writing[at], text: text.trim() }));
+      before = writing.slice(0, at);
+      after = writing.slice(at + 1);
+    } else if (firstItem >= 0) {
+      const lead = writing[firstItem - 1];
+      const leads = lead && !lead.item && /:\s*$/.test(lead.text);
+      if (leads) label = { ...lead, text: lead.text.replace(/:\s*$/, "").trim() };
+      before = writing.slice(0, leads ? firstItem - 1 : firstItem);
+      notes = writing.filter((line) => line.item);
+      after = writing.slice(writing.findLastIndex((line) => line.item) + 1);
+    } else before = writing;
+    const words = (lines: PageLine[]) => lines.filter((line) => !line.item);
+    // the part is the body's whole: a line it leaves out is left off the page
+    set("cv.writing.intro", paragraphs(words(before)), words(before).length ? words(before) : known.writing);
+    if (label) put("cv.writing.label", label.text, label);
+    list(slotPath("cv", "writing", "note"), notes);
+    set("cv.writing.open", paragraphs(words(after)), words(after).length ? words(after) : known.writing);
+  }
 
   if (closing) {
     put("cv.closing.heading", closing.name, closing);
@@ -219,7 +261,11 @@ function cvBlocks(t: T): NewBlock[] {
     h2(t("cv.ui.heading.skills")),
     ...cv.skills.map((skill) => li(labelLine(skill.area, skill.detail))),
     h2(t("cv.ui.heading.education")),
-    ...cv.education.flatMap((q) => [h3(q.award), SCHOOL_FIELDS.line("school", q.school), ...(q.place ? [SCHOOL_FIELDS.line("place", q.place)] : [])]),
+    ...cv.education.flatMap((q) => [h3(q.award), ...(q.school ? [SCHOOL_FIELDS.line("school", q.school)] : []), ...(q.place ? [SCHOOL_FIELDS.line("place", q.place)] : [])]),
+    h2(t("cv.ui.heading.writing")),
+    p(cv.writing.intro),
+    ...(cv.writing.notes.length ? [p(`${cv.writing.label}: ${cv.writing.notes.join(" \u00b7 ")}`)] : []),
+    p(cv.writing.open),
     h2(cv.closing.heading),
     p(cv.closing.body),
   ];

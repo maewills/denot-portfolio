@@ -388,7 +388,7 @@ describe("a CV body", () => {
     // a part with nothing under it, or no list items, gives no list
     expect(read("cv", [h2("Experience"), h2("Skills and tools"), h2("What I do"), p("A range, alone.")])).toEqual({ slots: { "cv.range": "A range, alone." }, lists: {}, edited: {} });
     const words = read("cv", [h2("Experience"), h3("A job with no lines"), h2("Education"), h3("An award"), p("No school line")]);
-    expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.job.1.place": "", "cv.education.1.award": "An award", "cv.education.1.place": "" });
+    expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.job.1.place": "", "cv.education.1.award": "An award", "cv.education.1.school": "", "cv.education.1.place": "" });
     expect(words.lists).toEqual({ "cv.job": 1, "cv.education": 1 });
   });
 
@@ -560,7 +560,7 @@ describe("pageBodyBlocks", () => {
     // the CV reads as the CV does, part by part
     const cv = pageBodyBlocks("cv", makeT(DEFAULT_COPY));
     const headings = cv.filter((b) => b.type === "heading_2").map((b) => (b.heading_2 as { rich_text: { text: { content: string } }[] }).rich_text[0].text.content);
-    expect(headings).toEqual(["Profile", "What I do", "Selected work", "Experience", "Skills and tools", "Education", code("cv.closing.heading")]);
+    expect(headings).toEqual(["Profile", "What I do", "Selected work", "Experience", "Skills and tools", "Education", "Writing and ideas", code("cv.closing.heading")]);
   });
 
   it("writes a page's words as they are now, its parts named as Site Copy names them, and reads them back", () => {

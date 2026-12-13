@@ -1306,6 +1306,44 @@
   font-weight: 500;
   color: var(--color-ink);
 }
+/* Writing and ideas: the line on what she writes, her recent notes as a
+   list, each a Field Note's title (underlined in pumpkin, as Selected work's
+   names are, when it links), and the line on what she is open to */
+.pg-cv-writing .pg-body {
+  font-size: 1rem;
+}
+.pg-cv-notes-label {
+  margin: 1rem 0 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--k-8a3a05);
+}
+.pg-cv-notes {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.pg-cv-notes a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-pumpkin);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .pg-cv-notes a:hover {
+    color: var(--k-8a3a05);
+  }
+}
 .pg-cv-closing {
   position: relative;
   padding: clamp(2.2rem, 4vw, 3.2rem);
