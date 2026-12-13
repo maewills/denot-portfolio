@@ -50,8 +50,9 @@ vi.mock("@/components/season/Decorations", () => ({ Decorations: () => null }));
 import postcss from "postcss";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { NIGHT_FOOT } from "@/lib/motion/night-foot";
 import { keyframes, media, property, rule, stylesheet } from "@/test/css";
-import { Hero, NIGHT_FOOT } from "./Hero";
+import { Hero } from "./Hero";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -74,9 +75,27 @@ function render(node: React.ReactElement) {
 /** The fonts arrive when the test says so. */
 let fontsArrive: () => void;
 
-function setScreen(touch: boolean) {
-  window.matchMedia = ((query: string) => ({ matches: touch && query.includes("coarse") })) as typeof window.matchMedia;
+function setScreen(touch: boolean, { reduced = false } = {}) {
+  window.matchMedia = ((query: string) => ({ matches: (touch && query.includes("coarse")) || (reduced && query.includes("reduce")) })) as typeof window.matchMedia;
 }
+
+/** The frames asked for, not yet drawn. */
+let frames: FrameRequestCallback[] = [];
+const drawFrames = () => {
+  const due = frames;
+  frames = [];
+  due.forEach((draw) => draw(0));
+};
+
+/** The page scrolled to `y`, a 900px screen tall, its frame drawn. */
+function scrollTo(y: number) {
+  Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+  window.dispatchEvent(new Event("scroll"));
+  drawFrames();
+}
+
+const nightIn = (root: HTMLElement) => root.querySelector<HTMLElement>(".hero-overlay")!;
+const footOf = (root: HTMLElement) => nightIn(root).style.getPropertyValue("--night-foot");
 
 /** The six pieces the opening brings in, in reading order. */
 const pieces = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>("[data-enter]")];
@@ -86,6 +105,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   g.plays = true;
   setScreen(false);
+  frames = [];
+  vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) => frames.push(draw));
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  Object.defineProperty(document.documentElement, "clientHeight", { value: 900, configurable: true });
   Object.defineProperty(document, "fonts", {
     configurable: true,
     value: { ready: new Promise<void>((resolve) => (fontsArrive = resolve)) },
@@ -97,6 +121,7 @@ afterEach(() => {
   root = undefined;
   document.body.innerHTML = "";
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("the hero's opening", () => {
@@ -106,8 +131,8 @@ describe("the hero's opening", () => {
     expect(pieces(container)).toHaveLength(6);
     for (const el of pieces(container)) expect(el.style.opacity).toBe("1");
     expect(container.querySelector<HTMLElement>(".hero-overlay")?.style.opacity).toBe("0");
-    // its foot fading out as it goes, so no line shows where the hero ends
-    expect(container.querySelector<HTMLElement>(".hero-overlay")?.style.getPropertyValue("--night-foot")).toBe(NIGHT_FOOT);
+    // lifted whole: its foot is the scroll's alone, and the page is at the top
+    expect(footOf(container)).toBe("0%");
     expect(g.context).not.toHaveBeenCalled();
   });
 
@@ -150,20 +175,49 @@ describe("the hero's opening", () => {
     expect(g.killAll).not.toHaveBeenCalled();
   });
 
-  it("feathers the night's foot as it starts to lift, from whole, on a pointer screen", async () => {
+  it("lifts the night whole on a pointer screen: the opening never touches its foot, so the first screen is as designed", async () => {
     const { gsap } = await import("@/lib/gsap");
     const overlay = (target: unknown) => (target as Element | null)?.classList?.contains("hero-overlay");
-    render(<Hero words={DEFAULT_COPY} />);
+    const { container } = render(<Hero words={DEFAULT_COPY} />);
     fontsArrive();
-    await vi.advanceTimersByTimeAsync(0);
-    const set = vi.mocked(gsap.set).mock.calls.find(([target]) => overlay(target));
-    expect(set?.[1]).toMatchObject({ opacity: 1, "--night-foot": "0%" });
-    const tweens = vi.mocked(gsap.timeline().to).mock.calls.filter(([target]) => overlay(target)).map(([, vars]) => vars as unknown as Record<string, unknown>);
-    const fade = tweens.find((vars) => "opacity" in vars)!;
-    const foot = tweens.find((vars) => "--night-foot" in vars)!;
-    expect(foot["--night-foot"]).toBe(NIGHT_FOOT);
-    // feathered well before the night has gone, so a page scrolled meanwhile shows no line
-    expect(foot.duration as number).toBeLessThan((fade.duration as number) / 2);
+    await vi.advanceTimersByTimeAsync(10_000);
+    const set = vi.mocked(gsap.set).mock.calls.filter(([target]) => overlay(target)).map(([, vars]) => vars);
+    const tweens = vi.mocked(gsap.timeline().to).mock.calls.filter(([target]) => overlay(target)).map(([, vars]) => vars);
+    expect(set).toEqual([{ opacity: 1 }]);
+    expect(tweens).toEqual([{ opacity: 0, duration: 5.5, ease: "power2.inOut" }]);
+    // the opening over, the page never scrolled: whole to the end
+    expect(footOf(container)).toBe("0%");
+  });
+
+  it.each([
+    ["a pointer screen", false],
+    ["a touch screen", true],
+  ])("fades the night's foot out as the page scrolls while it lifts, on %s, and only then", async (_, touch) => {
+    setScreen(touch);
+    const { container, unmount } = render(<Hero words={DEFAULT_COPY} />);
+    fontsArrive();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(footOf(container)).toBe("0%");
+    scrollTo(90);
+    expect(footOf(container)).toBe(`${NIGHT_FOOT / 2}%`);
+    scrollTo(400);
+    expect(footOf(container)).toBe(`${NIGHT_FOOT}%`);
+    // back at the top, the night is the opening's again
+    scrollTo(0);
+    expect(footOf(container)).toBe("0%");
+    // and nothing listens once the hero has gone
+    const night = nightIn(container);
+    unmount();
+    scrollTo(90);
+    expect(night.style.getPropertyValue("--night-foot")).toBe("");
+  });
+
+  it("leaves the foot alone with reduced motion, where no night is drawn", () => {
+    setScreen(false, { reduced: true });
+    g.plays = false;
+    const { container } = render(<Hero words={DEFAULT_COPY} />);
+    scrollTo(90);
+    expect(footOf(container)).toBe("");
   });
 
   it("never starts when the page is left before the fonts arrive", async () => {
@@ -184,23 +238,24 @@ describe("the hero's opening", () => {
 describe("the night's foot in the stylesheet", () => {
   const sheet = stylesheet("src/app/globals.css");
 
-  it("is whole until the night lifts, then fades out over NIGHT_FOOT of the hero, on a touch screen too", () => {
+  it("is whole unless the page has scrolled: the mask follows --night-foot, which starts at 0", () => {
     const night = rule(sheet, ".hero-overlay");
     expect(night["mask-image"]).toBe("linear-gradient(to bottom, #000 calc(100% - var(--night-foot)), transparent)");
     expect(night["-webkit-mask-image"]).toBe(night["mask-image"]);
     // a number that animates, from 0: whole as the page opens, as the night a season change fell to is
     expect(property(sheet, "--night-foot")).toEqual({ syntax: '"<percentage>"', inherits: "false", "initial-value": "0%" });
+    // the steps scripting off plays off the scroll (entrance.test.ts)
     expect(keyframes(sheet, "heroNightFoot")).toEqual([
       { at: "from", declarations: { "--night-foot": "0%" } },
-      { at: "to", declarations: { "--night-foot": NIGHT_FOOT } },
+      { at: "to", declarations: { "--night-foot": `${NIGHT_FOOT}%` } },
     ]);
-    // on a touch screen it starts with the fade and is done well before it
-    const touch = rule(media(sheet, "(pointer: coarse)"), ".hero-overlay").animation;
-    const [fade, feather] = postcss.list.comma(touch);
-    expect(fade).toMatch(/^heroOverlayFade 3s .* 1\.8s forwards$/);
-    expect(feather).toMatch(/^heroNightFoot 1\.2s .* 1\.8s forwards$/);
-    // and with the clock, if script never came, it goes with the night
-    expect(rule(media(sheet, "(prefers-reduced-motion: no-preference)"), '[data-entrance="motion"] .hero-overlay')["--night-foot"]).toBe(`calc(var(--enter) * ${NIGHT_FOOT})`);
+  });
+
+  it("is never faded on a clock: not with the touch screen's lift, nor with the clock that lifts it should script never come", () => {
+    const touch = postcss.list.comma(rule(media(sheet, "(pointer: coarse)"), ".hero-overlay").animation);
+    expect(touch).toHaveLength(1);
+    expect(touch[0]).toMatch(/^heroOverlayFade 3s .* 1\.8s forwards$/);
+    expect(rule(media(sheet, "(prefers-reduced-motion: no-preference)"), '[data-entrance="motion"] .hero-overlay')).toEqual({ opacity: "calc(1 - var(--enter))" });
   });
 });
 

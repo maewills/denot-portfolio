@@ -2,7 +2,7 @@
 /** The stylesheet reader the tests share (css.ts): it reads what CSS says, whatever its layout. */
 import { describe, expect, it } from "vitest";
 
-import { allRules, canonical, css, declared, keyframes, layer, media, property, rule, rules, section, styleOf, stylesheet, unlayered, uses } from "./css";
+import { allRules, canonical, css, declared, keyframes, layer, media, property, rule, rules, section, styleOf, stylesheet, supports, unlayered, uses } from "./css";
 
 const sheet = css(`
   /* a comment */
@@ -95,6 +95,21 @@ describe("media", () => {
     expect(rule(phone, ".a, .b")).toEqual({ color: "green" });
     expect(rule(phone, ".d")).toEqual({ "font-family": "var(--font-hand)" });
     expect(() => media(sheet, "(min-width: 768px)")).toThrow("no @media (min-width: 768px)");
+  });
+});
+
+describe("supports", () => {
+  it("gathers every block with the condition, whatever its spacing, and leaves it out of the sheet's own rules", () => {
+    const sheet = css(`
+      .a { color: red }
+      @supports (animation-timeline: scroll()) { .a { animation-timeline: scroll(root block) } }
+      @supports   (animation-timeline:  scroll()) { .b { animation-range: 0px 20vh } }
+    `);
+    const scrolling = supports(sheet, "(animation-timeline: scroll())");
+    expect(rule(scrolling, ".a")).toEqual({ "animation-timeline": "scroll(root block)" });
+    expect(rule(scrolling, ".b")).toEqual({ "animation-range": "0px 20vh" });
+    expect(rule(sheet, ".a")).toEqual({ color: "red" });
+    expect(() => supports(sheet, "(display: grid)")).toThrow("no @supports (display: grid)");
   });
 });
 

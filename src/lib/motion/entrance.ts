@@ -19,6 +19,7 @@
  */
 
 import { madeHere, type Markup } from "@/lib/html/markup";
+import { NIGHT_FOOT_SCROLL } from "@/lib/motion/night-foot";
 
 export const ENTRANCE = {
   /** The hero's opening and the nav: wherever motion is welcome. */
@@ -48,12 +49,20 @@ export const ENTER_PROPERTY = "--enter";
  * opening finishes as script would have finished it (Hero.tsx, MoonMinimal.tsx):
  * the night holds, then lifts, and the moon shows, then sets. The night is
  * held from the first frame (`both`): without script, --enter is 1 at once, so
- * its own rule would have it already lifted. `!important`, as the stylesheet
- * may come after this, and its own animations for both must give way.
+ * its own rule would have it already lifted. Where the browser can play an
+ * animation off the scroll, the night's foot fades out as the page scrolls,
+ * as script would have it (night-foot.ts); elsewhere it stays square, never
+ * fading on a clock, which would change the first screen. `!important`, as
+ * the stylesheet may come after this, and its own animations for both must
+ * give way.
  */
 export const NO_SCRIPT_CSS: Markup = madeHere(
   `[data-entrance]{${ENTER_PROPERTY}:1!important}` +
-  ".hero-overlay{animation:heroOverlayFade 3s ease-in-out 1.8s both,heroNightFoot 1.2s ease-out 1.8s both!important}" +
+  ".hero-overlay{animation:heroOverlayFade 3s ease-in-out 1.8s both!important}" +
+  "@supports (animation-timeline:scroll()){.hero-overlay{" +
+  "animation:heroOverlayFade 3s ease-in-out 1.8s both,heroNightFoot linear both!important;" +
+  "animation-timeline:auto,scroll(root block)!important;" +
+  `animation-range:normal,0px ${Math.round(NIGHT_FOOT_SCROLL * 100)}vh!important}}` +
   ".hero-moon{animation:hero-moon-set 2s cubic-bezier(0.4,0,0.6,1) 1.5s forwards!important}",
 );
 

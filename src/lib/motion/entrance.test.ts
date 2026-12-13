@@ -16,7 +16,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MoonMinimal } from "@/components/home/MoonMinimal";
 import { DUSK_MS } from "@/lib/season/store";
-import { css, keyframes, media, property, styleOf, stylesheet } from "@/test/css";
+import { NIGHT_FOOT, NIGHT_FOOT_SCROLL } from "@/lib/motion/night-foot";
+import { css, keyframes, media, property, styleOf, stylesheet, supports } from "@/test/css";
 import { sourceFiles } from "@/test/files";
 import { ENTER_ANYWAY_FADE_MS, ENTER_ANYWAY_MS, ENTER_PROPERTY, ENTRANCE, NO_SCRIPT_CSS, entrancePlays, type EntranceKind } from "./entrance";
 
@@ -56,8 +57,8 @@ describe("the stylesheet hides exactly what script brings in", () => {
 
   it("lifts the hero's night and sets its moon with the clock, should script never come", () => {
     const block = media(globals, ENTRANCE.motion);
-    // the night's foot fading out with it, so no line shows where the hero ends (Hero.tsx, NIGHT_FOOT)
-    expect(styleOf(block, '[data-entrance="motion"] .hero-overlay')).toEqual({ opacity: "calc(1 - var(--enter))", "--night-foot": "calc(var(--enter) * 40%)" });
+    // whole as it lifts: its foot is the scroll's alone (night-foot.ts), never the clock's
+    expect(styleOf(block, '[data-entrance="motion"] .hero-overlay')).toEqual({ opacity: "calc(1 - var(--enter))" });
     expect(styleOf(block, '[data-entrance="motion"] .hero-moon')).toEqual({
       animation: CLOCK.replace("enter-anyway", "hero-moon-set"),
     });
@@ -129,21 +130,31 @@ describe("with scripting off", () => {
 
   it("finishes the home page's opening as script would: the night holds from the first frame, then lifts; the moon sets", () => {
     // `both`: --enter is 1 at once, so without its first keyframe held through
-    // the delay the night would be lifted from the start, then fall and lift
-    // and its foot feathers as it lifts, from whole (Hero.tsx, NIGHT_FOOT)
-    expect(styleOf(noScript, ".hero-overlay")).toEqual({
-      animation: "heroOverlayFade 3s ease-in-out 1.8s both,heroNightFoot 1.2s ease-out 1.8s both !important",
-    });
-    expect(keyframes(globals, "heroNightFoot")).toEqual([
-      { at: "from", declarations: { "--night-foot": "0%" } },
-      { at: "to", declarations: { "--night-foot": "40%" } },
-    ]);
+    // the delay the night would be lifted from the start, then fall and lift;
+    // and lifted whole, its foot never faded on a clock
+    expect(styleOf(noScript, ".hero-overlay")).toEqual({ animation: "heroOverlayFade 3s ease-in-out 1.8s both !important" });
     expect(styleOf(noScript, ".hero-moon").animation).toMatch(/^hero-moon-set .* forwards !important$/);
     expect(keyframes(globals, "heroOverlayFade")).toEqual([
       { at: "0%", declarations: { opacity: "1" } },
       { at: "100%", declarations: { opacity: "0" } },
     ]);
     expect(keyframes(globals, "hero-moon-set")).not.toEqual([]);
+  });
+
+  it("fades the night's foot out as the page scrolls, as script would, where the browser can play it off the scroll", () => {
+    const scrolling = styleOf(supports(noScript, "(animation-timeline:scroll())"), ".hero-overlay");
+    // the lift exactly as without, and beside it the foot, off the page's scroll
+    expect(scrolling).toEqual({
+      animation: "heroOverlayFade 3s ease-in-out 1.8s both,heroNightFoot linear both !important",
+      "animation-timeline": "auto,scroll(root block) !important",
+      "animation-range": `normal,0px ${NIGHT_FOOT_SCROLL * 100}vh !important`,
+    });
+    // after the shorthand, which would put both back on the clock
+    expect(Object.keys(scrolling)).toEqual(["animation", "animation-timeline", "animation-range"]);
+    expect(keyframes(globals, "heroNightFoot")).toEqual([
+      { at: "from", declarations: { "--night-foot": "0%" } },
+      { at: "to", declarations: { "--night-foot": `${NIGHT_FOOT}%` } },
+    ]);
   });
 });
 
