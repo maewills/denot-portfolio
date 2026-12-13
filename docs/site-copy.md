@@ -1150,8 +1150,10 @@ Pictures are set on the rows of the work and the art themselves, in the
 | **Mobile Image** | The picture in the phone's frame | The same pictures cut for a phone: the file at the same place in the list. Empty: the Desktop Image on every screen |
 | **Desktop Alt** | What the computer's picture shows, for people who can't see it | What each picture shows, a line a file ([Art](#art)) |
 | **Mobile Alt** | The same for the phone's picture | The same for a Mobile Image with no Desktop Alt line |
-| **Picture words** | Notion's own check, which the site does not read: **Needs words: computer, phone** names a picture with no words, **Check the words** means **Pictures checked** is unticked, **Described** means neither | The same, by picture: **Needs words: picture 2** |
-| **Pictures checked** | Tick it once the words say what the pictures show now; an automation unticks it when a picture changes | The same |
+| **Picture words** | Notion's own check, which the site does not read: **Needs words: computer, phone** names a picture with no words, **Check the words** means **Pictures checked** is unticked or a picture was replaced after it was ticked, **Described** means none of these | The same, by picture: **Needs words: picture 2** |
+| **Pictures checked** | Tick it once the words say what the pictures show now; after replacing a picture, untick it and tick it again | The same |
+| **Picture files** | Hidden. A formula naming the uploads in **Desktop Image** and **Mobile Image**; a replaced picture gets a new name | The same |
+| **Pictures as checked** | Hidden. **Picture files** as it stood when **Pictures checked** was last ticked, written by an automation | The same |
 
 A row is read when **Published** is ticked and **Hidden** is not, and is tied
 to its work or chapter by its **Slug**. An Art row with **Published**
@@ -1163,28 +1165,44 @@ width it is shown, as WebP.
 
 A picture's words go stale the moment its file is replaced: the new
 screenshot shows something else, and the old words still say what the last
-one showed. Three things in the 🎃db catch that, none of them read by the
-site:
+one showed. Five properties in the 🎃db catch that, none of them read by
+the site:
 
 - **Picture words**, a formula on every Work and Art row. It reads the
   row's pictures, its **Desktop Alt** and **Mobile Alt**, and its **Text**'s
   `Alt:` lines as the site does (a paragraph a picture, `Credit:` and `Link:`
   lines set aside; on a Work row a bare `Alt:` is no words, on an Art row it
   marks decoration) and says **Needs words** with the pictures that have
-  none, **Check the words** while **Pictures checked** is unticked, or
-  **Described**. Other rows, and rows with no pictures, show nothing.
+  none, **Check the words: a picture may have changed** while **Pictures
+  checked** is unticked, **Check the words: a picture was replaced after
+  they were checked** when **Picture files** no longer matches **Pictures
+  as checked**, or **Described**. Other rows, and rows with no pictures,
+  show nothing.
 - **Pictures checked**, a tick: yours to set once you have looked at the
   pictures and the words say what they show now.
-- An automation (the database's **⚡** menu, **Automations**) that unticks
-  **Pictures checked** whenever **Desktop Image** or **Mobile Image** is
-  edited, so a new picture always comes back to be checked. Notion's API
-  can't make automations; it is set up by hand: **New automation**, trigger
-  **Property edited**, **Desktop Image**, add a second trigger for **Mobile
-  Image**, action **Edit property**, **Pictures checked**, unchecked.
+- **Picture files**, a hidden formula: every upload in **Desktop Image** and
+  **Mobile Image** by the name Notion gives it
+  (`computer:attachment:<id>:<file>|phone:…`). Notion names each upload
+  afresh, so replacing a picture changes it even when the file keeps its
+  name.
+- **Pictures as checked**, hidden text: a copy of **Picture files** taken
+  when **Pictures checked** is ticked, so **Picture words** can tell that a
+  picture was replaced after the words were checked.
+- An automation (the database's **⚡** menu, **Automations**) that takes
+  that copy. Notion won't start an automation from a file property, so it
+  can't watch **Desktop Image** or **Mobile Image** itself, and its API
+  can't make automations: it is set up by hand. **New automation**, trigger
+  **Pictures checked** set to **Checked**, action **Edit property**,
+  **Pictures as checked**, set to a custom formula: **Trigger page**, then
+  **Picture files**.
+
+So after replacing a picture: write its words, then untick **Pictures
+checked** and tick it again. The tick takes a fresh copy and the row reads
+**Described**.
 
 The **Pictures to describe** view lists the published, unhidden Work and Art
 rows whose **Picture words** says **Needs** or **Check**: a row leaves it
-when its words are written and its tick is set.
+when its words are written and its tick is set after its last new picture.
 
 Notion's formulas refuse a quantifier inside a quantified group (`(a+)?`),
 and one written that way can be accepted and then match nothing, so every
