@@ -334,6 +334,11 @@ describe("the Work page", () => {
     }
   });
 
+  it("words each line of the CV's selected work as whole sentences, in her order", () => {
+    for (const work of CV_WORK) expect(work.summary, work.ref).toMatch(/^[A-Z].*\.$/);
+    expect(CV_WORK.map((work) => work.ref).slice(-3)).toEqual(["sea-buddies", "oracle-cards", "world-zombie-day-london"]);
+  });
+
   it("lists the case studies, then the other work, as hers", () => {
     const [collection] = workIndexJsonLd(NO_NOTION) as Record<string, unknown>[];
     expect(collection.author).toEqual({ "@id": PERSON_ID });

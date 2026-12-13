@@ -152,24 +152,24 @@ export const CV = {
   skills: [
     {
       area: "Product and UX design",
-      detail: "User research, journey mapping, usability testing, design systems, Figma, and inclusive UX.",
+      detail: "Discovery, user research, journey mapping, information architecture, prototyping, usability testing, design systems, inclusive and accessible UX, Figma.",
     },
     {
       area: "Learning and enablement",
       detail:
-        "Instructional design, LMS platforms including Exceed and Cornerstone, workshops, train-the-trainer programmes, and communities of practice.",
+        "Instructional design, LMS platforms including Exceed and Cornerstone, curriculum and assessment, learner journeys, gamification, workshops, train-the-trainer programmes, and communities of practice.",
     },
     {
       area: "Analytics and experimentation",
       detail: "GA4, Looker Studio, PostHog, event taxonomy, A/B testing, and drop-off analysis.",
     },
     {
-      area: "AI-assisted product building",
-      detail: "Claude, Claude Code, Hermes, agentic workflows, human-in-the-loop design, responsible AI, and AI ethics.",
+      area: "AI practice and coding",
+      detail: "Claude, Claude Code, Hermes, agentic workflows, MCP integrations, reusable skills, human-in-the-loop design, responsible AI, and AI ethics.",
     },
     {
       area: "Web and product development",
-      detail: "Next.js, React, TypeScript, HTML, CSS, Notion, and shipping products for iOS, Android, and web.",
+      detail: "Next.js, React, TypeScript, Supabase, Vercel, GitHub, HTML, CSS, Notion, and shipping products for iOS, Android, and web.",
     },
     {
       area: "Lifecycle and marketing technology",

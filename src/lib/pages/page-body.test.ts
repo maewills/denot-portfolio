@@ -13,6 +13,7 @@ import type { ReadBlock } from "@/lib/notion/blocks";
 import { PAGE_SLUGS, pageBodyBlocks, pageSlots, pageWords, readPageBody, pageSaysAnything, type PageSlug } from "./page-body";
 import { datesOf } from "./page-cv";
 import { matchByName } from "./page-lines";
+import { CV_WORK } from "@/lib/site/portfolio";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
@@ -285,8 +286,8 @@ describe("a CV body", () => {
       "cv.do.1": "Product design",
       "cv.do.2": "Web design",
       "cv.range": "I move between strategy and code.",
-      "cv.work.8.name": "Sea-Buddies",
-      "cv.work.8.summary": "An aquarium to decorate.",
+      "cv.work.7.name": "Sea-Buddies",
+      "cv.work.7.summary": "An aquarium to decorate.",
       "cv.earlier": "I danced.",
       "cv.job.1.title": "Founder",
       "cv.job.1.organisation": "Denot",
@@ -371,8 +372,8 @@ describe("a CV body", () => {
       ],
       { "cv.work.1.name": "Retail, from Site Copy" },
     );
-    expect(words.slots["cv.work.8.name"]).toBe("sea-buddies");
-    expect(words.slots["cv.work.8.summary"]).toBe("Moved up.");
+    expect(words.slots["cv.work.7.name"]).toBe("sea-buddies");
+    expect(words.slots["cv.work.7.summary"]).toBe("Moved up.");
     expect(words.slots["cv.work.1.summary"]).toBe("Found by its row.");
     expect(words.slots["cv.work.3.name"]).toBe("Waymo, renamed in place");
     expect(words.slots["cv.work.4.name"]).toBe("Nothing at all");
@@ -381,6 +382,19 @@ describe("a CV body", () => {
     expect(Object.values(words.slots)).not.toContain("Lost.");
     // a linked list is never given whole: the works it does not name keep their words
     expect(words.lists).toEqual({});
+  });
+
+  it("keeps each work's words on its own work when Site Copy rows still name them in an older order", () => {
+    // the rows were seeded when the Oracle came seventh and Sea-Buddies eighth
+    const words = read(
+      "cv",
+      [h2("Selected work"), h3("Sea-Buddies"), p("A tank."), h3("The Sailor's Oracle"), p("A deck.")],
+      { "cv.work.7.name": "The Sailor's Oracle", "cv.work.8.name": "Sea-Buddies" },
+    );
+    expect(CV_WORK[6].ref).toBe("sea-buddies");
+    expect(CV_WORK[7].ref).toBe("oracle-cards");
+    expect(words.slots["cv.work.7.summary"]).toBe("A tank.");
+    expect(words.slots["cv.work.8.summary"]).toBe("A deck.");
   });
 
   it("leaves a part, an entry's field or an entry's lines it leaves out as they were, so it never blanks the page", () => {
