@@ -151,6 +151,7 @@ export default async function CvPage() {
                       text={[
                         job.client ? fillIn(t("cv.ui.client"), { client: job.client }) : "",
                         job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to,
+                        job.place ?? "",
                       ]
                         .filter(Boolean)
                         .join(" · ")}

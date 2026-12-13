@@ -290,12 +290,14 @@ describe("a CV body", () => {
       "cv.earlier": "I danced.",
       "cv.job.1.title": "Founder",
       "cv.job.1.organisation": "Denot",
+      "cv.job.1.place": "",
       "cv.job.1.client": "",
       "cv.job.1.from": "2024",
       "cv.job.1.to": "present",
       "cv.job.1.summary.1": "I run the studio.",
       "cv.job.2.title": "Designer",
       "cv.job.2.organisation": "Quadmark",
+      "cv.job.2.place": "",
       "cv.job.2.client": "Google",
       "cv.job.2.from": "2021",
       "cv.job.2.to": "2024",
@@ -385,7 +387,7 @@ describe("a CV body", () => {
     // a part with nothing under it, or no list items, gives no list
     expect(read("cv", [h2("Experience"), h2("Skills and tools"), h2("What I do"), p("A range, alone.")])).toEqual({ slots: { "cv.range": "A range, alone." }, lists: {}, edited: {} });
     const words = read("cv", [h2("Experience"), h3("A job with no lines"), h2("Education"), h3("An award"), p("No school line")]);
-    expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.education.1.award": "An award", "cv.education.1.place": "" });
+    expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.job.1.place": "", "cv.education.1.award": "An award", "cv.education.1.place": "" });
     expect(words.lists).toEqual({ "cv.job": 1, "cv.education": 1 });
   });
 

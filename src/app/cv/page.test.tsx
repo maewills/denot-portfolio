@@ -88,6 +88,11 @@ describe("the CV page", () => {
     expect(document.querySelector(".pg-cv-jobs")?.textContent).not.toContain(DEFAULT_COPY["cv.job.3.client"]);
   });
 
+  it("pencils a job's place after its years", async () => {
+    await draw({ cv: body(h2("Experience"), h3("Designer"), p("Organisation: Acme"), p("Client: Google"), p("Dates: Jun 2021 to Feb 2026"), p("Place: London"), h3("Founder"), p("Dates: 2026 to present")) });
+    expect(texts(".pg-cv-dates")).toEqual(["Client: Google · Jun 2021 to Feb 2026 · London", "2026 to present"]);
+  });
+
   it("draws fewer jobs than the code has; one left without a field keeps that place's, one past the code's goes without", async () => {
     await draw({ cv: body(h2("Experience"), h3("Only job"), p("Dates: 2020")) });
     expect(texts(".pg-cv-jobs > li h3")).toEqual([`Only job, ${DEFAULT_COPY["cv.job.1.organisation"]}`]);

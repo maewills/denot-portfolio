@@ -71,6 +71,19 @@ export function profilePageJsonLd(copy: SiteCopy) {
 
 const isYear = (text: string) => /^\d{4}$/.test(text);
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** A CV date as schema.org wants it (ISO 8601): "2026" stays, "Mar 2026" or
+ *  "March 2026" becomes "2026-03". Anything else is left as written. */
+export function isoDate(text: string): string {
+  const at = /^([a-z]+)\.?\s+(\d{4})$/i.exec(text.trim());
+  const month = at ? MONTHS.indexOf(at[1].slice(0, 3).toLowerCase()) : -1;
+  return at && month >= 0 ? `${at[2]}-${String(month + 1).padStart(2, "0")}` : text;
+}
+
+/** Whether a job's end is a date (it ended) rather than "present". */
+const ended = (to: string) => /^\d{4}(-\d{2})?$/.test(isoDate(to));
+
 /** The CV page: the same person, with her employers and education attached. */
 export function cvJsonLd(copy: SiteCopy, portrait?: string) {
   const t = copyReader(copy);
@@ -92,13 +105,13 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
           ...(portrait ? { image: portrait } : {}),
           worksFor: [
             { "@id": ORGANIZATION_ID },
-            ...cv.experience.filter((job) => job.organisation && !isYear(job.to)).map((job) => ({ "@type": "Organization", name: job.organisation })),
+            ...cv.experience.filter((job) => job.organisation && !ended(job.to)).map((job) => ({ "@type": "Organization", name: job.organisation })),
           ],
           hasOccupation: cv.experience.map((job) => ({
             "@type": "Role",
             roleName: job.title,
-            startDate: job.from,
-            ...(isYear(job.to) ? { endDate: job.to } : {}),
+            startDate: isoDate(job.from),
+            ...(ended(job.to) ? { endDate: isoDate(job.to) } : {}),
             hasOccupation: { "@type": "Occupation", name: job.title },
             ...(job.organisation ? { memberOf: { "@type": "Organization", name: job.organisation } } : {}),
           })),

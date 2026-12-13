@@ -1078,7 +1078,7 @@ test.describe("with JavaScript off", { tag: "@smoke" }, () => {
   test("the CV and the link-in-bio page still read in full", async ({ page }) => {
     await page.goto("/cv");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Megan Aileen Williams");
-    await expect(page.getByText("Digital Experience Designer and Enablement Lead")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Experience Design and Enablement, Quadmark" })).toBeVisible();
     await expect(page.getByText("BFA Dance")).toBeVisible();
     await page.goto("/links");
     await expect(page.locator(".bio-link").first()).toBeVisible();

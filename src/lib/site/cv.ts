@@ -5,16 +5,16 @@
  * Every word is the fallback for a Site Copy slot (`cv.*`,
  * src/lib/copy/cv.ts): a ticked row in Notion replaces it.
  *
- * Two rules, both hers:
- *  - Client and employer work is described in words, never figures: no
- *    percentages, scores, head-counts or reach. (Checked by site.test.ts.)
- *  - Education carries no years.
+ * One rule, hers: education carries no years. (Client and employer work
+ * may carry its figures since December 2026, her call.)
  */
 export type Job = {
   title: string;
   organisation: string;
   /** Who the work was for, when it was done through someone else. */
   client?: string;
+  /** Where it was done, such as a city. */
+  place?: string;
   from: string;
   /** A year, or "present". */
   to: string;
@@ -56,41 +56,48 @@ export const CV = {
   range: "I’m comfortable moving between strategy, research, interaction design, content, visual direction, implementation, and measurement.",
   experience: [
     {
-      title: "Founder and Director",
-      organisation: "The Dead Good Club CIC",
-      from: "2026",
-      to: "present",
-      founded: true,
-      summary: [
-        "I lead the brand, web, product, and experience design for a project focused on AI ethics, media literacy, and attention health.",
-      ],
-    },
-    {
       title: "Founder and Product Designer",
       organisation: "Starboard Manifest",
-      from: "2026",
+      from: "Mar 2026",
       to: "present",
       founded: true,
-      summary: ["I designed, built, and shipped an iOS, Android, and web vision-board app independently in six months."],
-    },
-    {
-      title: "Digital Experience Designer and Enablement Lead",
-      organisation: "Quadmark",
-      client: "Google",
-      from: "2021",
-      to: "2026",
       summary: [
-        "I worked across Waymo, Chromebook, Made by Google, and Google Retail Training.",
-        "My work covered digital journeys, learning systems, content, enablement, and communication at global scale.",
+        "Designed, built, and launched a vision-board app for iOS, Android and the web.",
+        "I shaped the experience from the first idea through to how people return to their boards over time. I directed the AI-assisted development starting with a detailed PRD and branding decisions; testing and reviewing the results as the app took shape. The onboarding, daily loop, and communications are all designed around how people return to their own ideas over time.",
       ],
     },
     {
-      title: "Digital Product Designer and Transformation Lead",
-      organisation: "Digital Strategy Consulting and Digital Training Academy",
-      from: "2011",
-      to: "2021",
+      title: "Founder",
+      organisation: "The Dead Good Club",
+      from: "2026",
+      to: "present",
+      founded: true,
       summary: [
-        "I worked with organisations including Mastercard, Unilever, Coca-Cola, Diageo, and PwC, on learning and transformation programmes that ran internationally.",
+        "Brand, product, web and experience design for a community and periodical on AI ethics, digital media literacy and attention health.",
+        "I designed and built the site around late-1960s and early-1970s magazine layout, so it reads as an editorial world. I made its interactive tools, including an illustrated essay, crossword puzzles, and games. I run the club’s campaigns, Ghost Mode and Mobile Free Mondays, and the resource library.",
+      ],
+    },
+    {
+      title: "Experience Design and Enablement",
+      organisation: "Quadmark",
+      client: "Google",
+      from: "Jun 2021",
+      to: "Feb 2026",
+      place: "London",
+      summary: [
+        "Learning systems, digital journeys and communications across Waymo, Chromebook, Made by Google and Google Retail Training.",
+        "I rebuilt the annual retail certification as a non-linear path where experienced staff could test out of what they already knew, and rewrote every assessment question against its supporting content, lifting engagement 22% and certification completions 17%. I also built Waymo’s five-phase communications framework, reshaped Learn Chromebook’s learner journey into one connected experience, grew the Ambassador programme, and set up the AI workflows and human-review practice the team used in localisation, QA, and personalisation.",
+      ],
+    },
+    {
+      title: "Elearning and EdTech Product Designer",
+      organisation: "Digital Strategy Consulting and Digital Training Academy",
+      from: "Nov 2011",
+      to: "Jun 2021",
+      place: "London",
+      summary: [
+        "Digital learning, products and transformation programmes for Mastercard, Unilever, Coca-Cola, Diageo and PwC, reaching more than 40,000 people across 30+ countries.",
+        "I combined stakeholder and learner research with learning strategy, curriculum, content, platform experience and communications, designed and maintained the CRM architecture, and built the integrations between learning platforms, and 3rd party tools that took the manual handling out of learner journeys. I delivered online and blended programmes and workshops for international teams, and used behavioural data and assessment to improve what was already in the field.",
       ],
     },
     {

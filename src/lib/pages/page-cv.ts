@@ -30,6 +30,7 @@ const JOB_FIELDS = fieldSet({
   organisation: ["Organisation", "Organization", "Company", "Employer"],
   client: ["Client"],
   dates: ["Dates", "Years"],
+  place: ["Place", "Where", "Location"],
 });
 
 /** A qualification's fields. */
@@ -102,12 +103,14 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     const k = (field: Parameters<typeof jobKey>[1]) => jobKey(i + 1, field);
     put(k("title"), job.name, job);
     let client: PageLine | undefined;
+    let place: PageLine | undefined;
     const lines: Said[] = [];
     for (const line of job.lines) {
       const field = JOB_FIELDS.read(line.text);
       if (!field) lines.push(line);
       else if (field[0] === "organisation") put(k("organisation"), field[1], line);
       else if (field[0] === "client") client = { ...line, text: field[1] };
+      else if (field[0] === "place") place = { ...line, text: field[1] };
       else {
         const { from, to } = datesOf(field[1]);
         put(k("from"), from, line);
@@ -117,6 +120,8 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     // a job names a client only when the body says so: the code's client for
     // this place in the list may be another job's
     set(k("client"), client?.text ?? "", client ?? [job, ...job.lines]);
+    // and a place, likewise
+    set(k("place"), place?.text ?? "", place ?? [job, ...job.lines]);
     list(k("summary"), lines);
   });
   count(slotPath("cv", "job"), jobs.length, jobs.flatMap((job) => [job, ...job.lines]));
@@ -169,6 +174,7 @@ function cvBlocks(t: T): NewBlock[] {
       ...(job.organisation ? [JOB_FIELDS.line("organisation", job.organisation)] : []),
       ...(job.client ? [JOB_FIELDS.line("client", job.client)] : []),
       JOB_FIELDS.line("dates", [job.from, job.to].filter(Boolean).join(" to ")),
+      ...(job.place ? [JOB_FIELDS.line("place", job.place)] : []),
       ...job.summary.map(p),
     ]),
     h3(EARLIER_NAMES[0]),

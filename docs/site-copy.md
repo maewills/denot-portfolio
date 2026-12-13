@@ -340,10 +340,10 @@ page on a phone and on a wide screen:
   assistants quote. Keep it one sentence, in the third person, starting with
   her full name.
 - **Client work (`portfolio.entry.google-retail-training.*`,
-  `…waymo-learning-journeys.*`, `…learn-chromebook.*`, and the CV's jobs)
-  carries no figures**: no percentages, scores, head-counts or reach. The
-  site's tests check the code's words; they cannot check Notion's, so keep
-  to it there too.
+  `…waymo-learning-journeys.*` and `…learn-chromebook.*`) carries no
+  figures**: no percentages, scores, head-counts or reach. The site's tests
+  check the code's words; they cannot check Notion's, so keep to it there
+  too. The CV's jobs may carry figures (her call, December 2026).
 - **Only `hello@denot.app`** belongs in any slot. Never a personal address
   or a phone number.
 - **`terms.updated` and `privacy.updated`** are the dates the pages say they
@@ -734,7 +734,7 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
 | (the words before the first heading), and **Profile** (or Intro, Introduction, About me) | The opening paragraphs | `cv.intro.1`… |
 | **What I do** (or What I can do, Services) | List items: what she does, one each. A paragraph: the line under them | `cv.do.1`…, `cv.range` |
 | **Selected work** (or Work, Projects) | A Heading 3 for each piece of work, its name; the paragraph under it, its summary. Matched by name | `cv.work.<n>.name`, `.summary` |
-| **Experience** (or Work experience, Career, Employment) | A Heading 3 for each job, its title, then `Organisation:`, `Client:` and `Dates:` lines and the job's own lines. A Heading 3 called **Earlier** (or Earlier in my career) holds the line about her earlier career | `cv.job.<n>.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…, and `cv.earlier` |
+| **Experience** (or Work experience, Career, Employment) | A Heading 3 for each job, its title, then `Organisation:`, `Client:`, `Dates:` and `Place:` lines and the job's own lines. A Heading 3 called **Earlier** (or Earlier in my career) holds the line about her earlier career | `cv.job.<n>.title`, `.organisation`, `.client`, `.from`, `.to`, `.place`, `.summary.1`…, and `cv.earlier` |
 | **Skills and tools** (or Skills, Tools) | Each line `Area: detail`, split at the first colon | `cv.skill.<n>.area`, `.detail` |
 | **Education** (or Qualifications) | A Heading 3 for each award, then `School:` and `Place:` lines | `cv.education.<n>.award`, `.school`, `.place` |
 | The last heading, one the CV does not know | The closing: its heading, and the paragraphs under it | `cv.closing.heading`, `cv.closing.body` |
@@ -743,10 +743,13 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
   the second on (a single paragraph is shown as it is). The first, the line
   that introduces her by name, is kept with them.
 - **Dates** takes `2021 to 2026`, `2021–2026`, `2021 - 2026` or
-  `2026 to present`; one year alone is when the job began. **Organisation**
-  also reads Organization or Company.
+  `2026 to present`, with or without a month (`Jun 2021 to Feb 2026`); one
+  date alone is when the job began. Search engines are told a month as
+  `2021-06`. **Organisation** also reads Organization or Company; a job's
+  **Place** (where it was, such as London) also reads Where or Location, and
+  shows after its dates.
 - **Client** and **Place** belong to that one entry: leave the line out and
-  the job names no client, the qualification no place. Leave out
+  the job names no client or place, the qualification no place. Leave out
   `Organisation:`, `Dates:`, `School:` or a job's lines, and the entry keeps
   the words the page had at that place in the list; write them for every
   entry, as the starting body does.

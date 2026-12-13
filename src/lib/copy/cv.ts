@@ -9,7 +9,7 @@ import { itemsOf, slotPath } from "./reader";
 import { each, entries, fields, read, readWords, writeList, writeWords, type FieldOf, type PageWordsOut, type Read } from "./entry-words";
 
 const CV_FIELDS = fields(["range", "earlier"]);
-const JOB_FIELDS = fields(["title", "organisation", "client", "from", "to"], ["client"]);
+const JOB_FIELDS = fields(["title", "organisation", "client", "from", "to", "place"], ["client", "place"]);
 const SKILL_FIELDS = fields(["area", "detail"]);
 const EDUCATION_FIELDS = fields(["award", "school", "place"], ["place"]);
 const CLOSING_FIELDS = fields(["heading", "body"]);
@@ -42,7 +42,7 @@ export function writeCvDefaults(out: PageWordsOut): void {
  * The CV, with its words from `t`. Its jobs, skills and qualifications are as
  * many as the reader has (a Page row's body can add or remove them,
  * src/lib/pages/page-words.ts); one whose title, area or award is blank is
- * left out whole, and a job or a qualification shows a client or a place only
+ * left out whole, and a job shows a client or a place, and a qualification a place, only
  * when it has one.
  */
 export function cvWithWords(t: Read): CvWords {

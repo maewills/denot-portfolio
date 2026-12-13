@@ -54,9 +54,9 @@ test.describe("a Page row's body set in Notion", { tag: "@smoke" }, () => {
     await expect(jobs.first().locator("h3")).toHaveText(`${CV.job.title}, ${CV.job.organisation}`);
     await expect(jobs.first().locator(".pg-cv-dates")).toHaveText(CV.job.dates);
     await expect(jobs.first()).toContainText(CV.job.line);
-    await expect(jobs.nth(1).locator("h3")).toHaveText("Founder and Director, The Dead Good Club CIC");
+    await expect(jobs.nth(1).locator("h3")).toHaveText("Founder and Product Designer, Starboard Manifest");
     // a client stays with its own job, now the fourth
-    await expect(jobs.nth(3).locator("h3")).toHaveText("Digital Experience Designer and Enablement Lead, Quadmark");
+    await expect(jobs.nth(3).locator("h3")).toHaveText("Experience Design and Enablement, Quadmark");
     await expect(jobs.nth(3).locator(".pg-cv-dates")).toContainText("Google");
     for (const i of [0, 1, 2, 4, 5]) await expect(jobs.nth(i).locator(".pg-cv-dates")).not.toContainText("Google");
 

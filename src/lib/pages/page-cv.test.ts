@@ -68,6 +68,14 @@ describe("CV_PAGE.words", () => {
     expect(read(body([], section("Experience", [], [entry("Designer")]))).slots["cv.job.1.client"]).toBe("");
   });
 
+  it("reads a job's place from a Place or Location line, and blanks it when the body names none", () => {
+    const { slots } = read(body([], section("Experience", [], [entry("Designer", "Dates: Jun 2021 to Feb 2026", "Place: London", "Did things."), entry("Intern", "Location: Leeds"), entry("Founder")])));
+    expect([slots["cv.job.1.from"], slots["cv.job.1.to"], slots["cv.job.1.place"]]).toEqual(["Jun 2021", "Feb 2026", "London"]);
+    expect(slots["cv.job.1.summary.1"]).toBe("Did things.");
+    expect(slots["cv.job.2.place"]).toBe("Leeds");
+    expect(slots["cv.job.3.place"]).toBe("");
+  });
+
   it("reads an Earlier entry as the earlier career, never as a job", () => {
     const { slots, lists } = read(body([], section("Experience", [], [entry("Before that", "Ballet."), entry("Designer")])));
     expect(slots["cv.earlier"]).toBe("Ballet.");
@@ -112,6 +120,14 @@ describe("CV_PAGE.blocks", () => {
     expect(blocks[at].type).toBe("heading_3");
     expect(texts[at + 1]).toBe(`Organisation: ${code("cv.job.1.organisation")}`);
     expect(texts.slice(at + 1, at + 4)).toContain(`Dates: ${code("cv.job.1.from")} to ${code("cv.job.1.to")}`);
+  });
+
+  it("writes a job's place under its Dates, only for a job that has one", () => {
+    const at = texts.indexOf(code("cv.job.3.title"));
+    const dates = texts.indexOf(`Dates: ${code("cv.job.3.from")} to ${code("cv.job.3.to")}`, at);
+    expect(texts[dates + 1]).toBe(`Place: ${code("cv.job.3.place")}`);
+    const first = texts.indexOf(code("cv.job.1.title"));
+    expect(texts.slice(first, texts.indexOf(code("cv.job.2.title")))).not.toContainEqual(expect.stringMatching(/^Place:/));
   });
 
   it("writes the earlier career under an Earlier entry, and the closing as the last part", () => {

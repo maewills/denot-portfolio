@@ -26,7 +26,7 @@ import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
 import { shotAlt } from "@/lib/site/shots";
 import { CV } from "@/lib/site/cv";
-import { artJsonLd, cvJsonLd, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
+import { artJsonLd, cvJsonLd, isoDate, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "./llms";
 import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "@/lib/site/person";
@@ -101,7 +101,19 @@ describe("who the site says Megan is", () => {
     expect(roles).toHaveLength(CV.experience.length);
     // a job still held has no end date
     expect(roles[0].endDate).toBeUndefined();
-    expect(roles[2]).toMatchObject({ startDate: "2021", endDate: "2026" });
+    expect(roles[2]).toMatchObject({ startDate: "2021-06", endDate: "2026-02" });
+    // a month and year ("Mar 2026") is told as ISO 8601
+    expect(roles[0].startDate).toBe("2026-03");
+    for (const role of roles) expect(role.startDate).toMatch(/^\d{4}(-\d{2})?$/);
+  });
+
+  it("writes a CV date as ISO 8601, leaving what it cannot read", () => {
+    expect(isoDate("2026")).toBe("2026");
+    expect(isoDate("Mar 2026")).toBe("2026-03");
+    expect(isoDate("March 2026")).toBe("2026-03");
+    expect(isoDate("sept. 2019")).toBe("2019-09");
+    expect(isoDate("present")).toBe("present");
+    expect(isoDate("Spring 2026")).toBe("Spring 2026");
   });
 
   it("gives each page its own title, her bio on About, and a share picture whatever Notion holds", () => {
@@ -288,11 +300,6 @@ describe("client work is low key", () => {
     }
   });
 
-  it("carries no figures in the CV's jobs for employers and clients", () => {
-    for (const job of CV.experience.filter((j) => !j.founded)) {
-      expect(job.summary.join(" "), job.organisation).not.toMatch(FIGURE);
-    }
-  });
 });
 
 describe("the Work page", () => {

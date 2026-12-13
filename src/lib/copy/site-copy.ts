@@ -599,9 +599,9 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // with fewer items blanks the rest (src/lib/pages/page-words.ts), and so does
   // a ticked Site Copy row left blank. A job, a skill, a qualification or a
   // question with no title, area, award or question is left out whole; a job
-  // or a qualification may go without its client or its place
+  // may go without its client or its place, a qualification its place
   ...Object.keys(pagesCopyDefaults()).filter((key) =>
-    /^(cv\.intro\.\d+|cv\.job\.\d+\.(title|client|summary\.\d+)|cv\.skill\.\d+\.area|cv\.education\.\d+\.(award|place)|profile\.facet\.\d+\.body\.\d+|profile\.question\.\d+\.q)$/.test(key),
+    /^(cv\.intro\.\d+|cv\.job\.\d+\.(title|client|place|summary\.\d+)|cv\.skill\.\d+\.area|cv\.education\.\d+\.(award|place)|profile\.facet\.\d+\.body\.\d+|profile\.question\.\d+\.q)$/.test(key),
   ),
   ...Object.keys(projectCopyDefaults()).filter((key) => /^book\.project\.[^.]+\.((decision|outcome|note|stack)\.\d+|proof\.(figure|caption))$/.test(key)),
   // the lists a Page row's body gives whole on the other pages: an Art
