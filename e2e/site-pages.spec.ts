@@ -1000,6 +1000,75 @@ test.describe("Denot's mark", { tag: "@smoke" }, () => {
   });
 });
 
+test.describe("pencilled words", () => {
+  /** An element's colour beside what a colour token resolves to under it, in its season. */
+  const colours = (target: ReturnType<Page["locator"]>) =>
+    target.evaluateAll((all) => {
+      const probe = (el: Element, value: string) => {
+        const span = el.appendChild(document.createElement("span"));
+        span.style.color = value;
+        const colour = getComputedStyle(span).color;
+        span.remove();
+        return colour;
+      };
+      return all.map((el) => ({ colour: getComputedStyle(el).color, pencil: probe(el, "var(--color-pencil)"), ash: probe(el, "var(--color-ash)") }));
+    });
+
+  test("the CV's dates are pencilled in as each job comes into view: the pencil's colour and grain, heard whole, printed whole", async ({ page }) => {
+    await page.goto("/cv");
+    await hydrated(page);
+    const dates = page.locator(".pg-cv-dates");
+    const last = dates.last().locator(".handwritten");
+    // waiting, covered, until it is seen
+    await expect(last).toHaveAttribute("data-write", "waiting");
+    // every one in the pencil's colour, which is the season's ash, in every season, through the pencil's grain
+    for (const season of ["autumn", "winter", "spring", "summer"]) {
+      await page.evaluate((s) => (document.documentElement.dataset.season = s), season);
+      for (const { colour, pencil, ash } of await colours(dates.locator(".handwritten"))) {
+        expect(colour, season).toBe(pencil);
+        expect(pencil, season).toBe(ash);
+      }
+    }
+    expect(await last.evaluate((el) => getComputedStyle(el).filter)).toBe('url("#orn-pencil")');
+    // on paper every letter is down, though the pencil has not reached it, and crisp
+    await page.emulateMedia({ media: "print" });
+    expect(await last.locator(".hw-letter").evaluateAll((all) => [...new Set(all.map((l) => getComputedStyle(l).clipPath))])).toEqual(["none"]);
+    expect(await last.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
+    await page.emulateMedia({ media: "screen" });
+    // seen, it is written in
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toHaveAttribute("data-write", "written");
+    // heard as the words they are, never letter by letter
+    const words = (await last.locator(".sr-only").textContent())!;
+    expect(words).toMatch(/\d{4}/);
+    await expect(dates.last()).toMatchAriaSnapshot(`- paragraph: "${words}"`);
+    // and a word is never broken over two lines, on the narrowest phone
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const word of await dates.locator(".hw-word").all()) {
+      const tops = await word.locator(".hw-letter").evaluateAll((all) => new Set(all.map((l) => Math.round(l.getBoundingClientRect().top))).size);
+      expect(tops).toBe(1);
+    }
+  });
+
+  test("the home page's pencil is one colour: the name inside the cover, the slip's dates and its signature", async ({ page }) => {
+    await page.goto("/");
+    await hydrated(page);
+    const pencil = page.locator(".flyleaf .hand, .slip .pencil-date, .slip .slip-signature");
+    // a date beside each of the slip's rows
+    const rows = await page.locator(".slip .slip-link").count();
+    await expect(pencil).toHaveCount(2 + rows + 1);
+    for (const { colour, pencil: token, ash } of await colours(pencil)) {
+      expect(colour).toBe(token);
+      expect(token).toBe(ash);
+    }
+    // the slip's dates are written in, one after another down the slip, once seen
+    const slip = page.locator(".slip").first();
+    await slip.scrollIntoViewIfNeeded();
+    await expect(slip.locator(".pencil-date").last()).toHaveAttribute("data-write", "written");
+    expect(await slip.locator(".pencil-date").evaluateAll((all) => all.map((el) => getComputedStyle(el).filter))).toEqual(Array(rows).fill('url("#orn-pencil")'));
+  });
+});
+
 test.describe("with JavaScript off", { tag: "@smoke" }, () => {
   test.use({ javaScriptEnabled: false });
 

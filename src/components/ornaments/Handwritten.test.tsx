@@ -1,10 +1,16 @@
-// @vitest-environment node
+/**
+ * Pencil that writes itself (Handwritten.tsx): every pencilled word on the
+ * site, in the handwriting face and in pencilled capitals.
+ */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Handwritten, writingTimes } from "./Handwritten";
+import { Handwritten, writingTimes, writtenWords } from "./Handwritten";
 
 const textOf = (html: string) => html.replace(/<[^>]+>/g, "");
+const parse = (html: string) => new DOMParser().parseFromString(html, "text/html").body.firstElementChild as HTMLElement;
 
 describe("Handwritten", () => {
   it("is plainly there before it has mounted: every letter, in order, nothing hidden", () => {
@@ -14,13 +20,41 @@ describe("Handwritten", () => {
     expect(html).toContain('class="handwritten hand"');
   });
 
-  it("gives each letter its own start, later than the one before, and leaves spaces as spaces", () => {
+  it("gives each letter its own start, later than the one before, and draws no space", () => {
     const html = renderToStaticMarkup(<Handwritten text="London W" />);
     const starts = [...html.matchAll(/--hw-at:(\d+)ms/g)].map((m) => Number(m[1]));
     expect(starts).toHaveLength(7);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
     expect(new Set(starts).size).toBe(7);
-    expect(html).toContain("</span> <span");
+    // the space is the pause between W and the n before it, not a letter
+    expect(starts.at(-1)! - starts.at(-2)!).toBe(85 + 120);
+  });
+
+  it("is read once and whole: the words as text, the letters drawn beside them unheard", () => {
+    const el = parse(renderToStaticMarkup(<Handwritten text="Client: Google · 2021 to 2026" className="pencil-caps" />));
+    // a screen reader, a search engine and a copy get the words, as written
+    expect(el.textContent).toBe("Client: Google · 2021 to 2026");
+    expect(el.querySelector(".sr-only")!.textContent).toBe("Client: Google · 2021 to 2026");
+    // what is seen is drawn from each letter's data, in order, and is not read
+    const drawn = el.querySelector('[aria-hidden="true"]')!;
+    expect(drawn.textContent).toBe("");
+    expect([...drawn.querySelectorAll(".hw-letter")].map((l) => l.getAttribute("data-letter")).join("")).toBe("Client:Google·2021to2026");
+  });
+
+  it("keeps each word whole on its line, and may break the line only between words", () => {
+    const el = parse(renderToStaticMarkup(<Handwritten text="2011 to 2021" />));
+    const drawn = el.querySelector('[aria-hidden="true"]')!;
+    expect([...drawn.children].map((c) => c.tagName === "WBR" ? "|" : c.className)).toEqual(["hw-word", "|", "hw-word", "|", "hw-word"]);
+    expect([...drawn.querySelectorAll(".hw-word")].map((w) => [...w.children].map((l) => l.getAttribute("data-letter")).join(""))).toEqual(["2011", "to", "2021"]);
+  });
+
+  it("parts words at spaces, a run of them as one, and draws none at either end", () => {
+    const text = "  M.  Williams ";
+    const words = writtenWords(text, writingTimes(text).starts);
+    expect(words.map((word) => word.map(({ letter }) => letter).join(""))).toEqual(["M.", "Williams"]);
+    expect(words[1][0].at).toBe(writingTimes(text).starts[6]);
+    expect(writtenWords("", [])).toEqual([]);
+    expect(writtenWords("   ", writingTimes("   ").starts)).toEqual([]);
   });
 
   it("writes at a hand's pace, and pauses longer at a space", () => {
@@ -41,5 +75,62 @@ describe("Handwritten", () => {
 
   it("can be held back, for handwriting that follows something else", () => {
     expect(renderToStaticMarkup(<Handwritten text="MW" delay={3200} />)).toContain("--hw-wait:3200ms");
+  });
+});
+
+describe("Handwritten, once it has mounted", () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  let seen: ((entries: Partial<IntersectionObserverEntry>[]) => void)[] = [];
+  let thresholds: (number | number[] | undefined)[] = [];
+  let reduced = false;
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    seen = [];
+    thresholds = [];
+    reduced = false;
+    vi.stubGlobal("requestAnimationFrame", (step: FrameRequestCallback) => (step(0), 1));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void, options?: IntersectionObserverInit) {
+          seen.push(callback);
+          thresholds.push(options?.threshold);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    window.matchMedia = ((query: string) => ({ matches: reduced && query.includes("reduce") })) as unknown as typeof window.matchMedia;
+    container = document.body.appendChild(document.createElement("div"));
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  });
+
+  const mark = () => container.querySelector<HTMLElement>(".handwritten")!;
+  const mount = () => act(() => root.render(<Handwritten text="2021 to 2026" className="pencil-caps" />));
+
+  it("waits covered until half of it is seen, then writes, once, and is read whole throughout", () => {
+    mount();
+    expect(mark().dataset.write).toBe("waiting");
+    expect(thresholds).toEqual([0.5]);
+    act(() => seen[0]([{ isIntersecting: false }]));
+    expect(mark().dataset.write).toBe("waiting");
+    act(() => seen[0]([{ isIntersecting: true }]));
+    expect(mark().dataset.write).toBe("written");
+    expect(mark().textContent).toBe("2021 to 2026");
+  });
+
+  it("is simply there for a reader who asks for less motion", () => {
+    reduced = true;
+    mount();
+    expect(mark().dataset.write).toBe("plain");
+    expect(seen).toEqual([]);
   });
 });

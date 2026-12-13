@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { JsonLd } from "@/components/JsonLd";
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { SocialIcon } from "@/components/SocialIcon";
 import { findProject, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
@@ -24,6 +25,10 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "cv", CV_PATH, "profile");
 }
+
+/** How long a job's dates wait to be pencilled in: until the job has
+ *  mostly risen into place (Reveal, a second's rise), so the pencil is seen. */
+const DATES_WAIT = 350;
 
 /** An address as a CV prints it: no scheme, no "www", no trailing slash. */
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
@@ -140,12 +145,16 @@ export default async function CvPage() {
                     {job.organisation ? <span>{job.organisation}</span> : null}
                   </h3>
                   <p className="pg-cv-dates">
-                    {[
-                      job.client ? fillIn(t("cv.ui.client"), { client: job.client }) : "",
-                      job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    <Handwritten
+                      className="pencil-caps"
+                      delay={DATES_WAIT}
+                      text={[
+                        job.client ? fillIn(t("cv.ui.client"), { client: job.client }) : "",
+                        job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    />
                   </p>
                   {job.summary.map((line) => (
                     <p key={line} className="pg-body">

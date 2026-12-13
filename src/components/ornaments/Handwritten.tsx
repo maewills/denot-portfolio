@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 
 /** How fast the pencil moves: the gap between letters, the time one takes to
@@ -23,16 +23,35 @@ export function writingTimes(text: string, pace = 1): { starts: number[]; stroke
   return { starts, stroke, total: text ? at - letterMs + stroke : 0 };
 }
 
+/** The words the pencil writes, each a run of letters with the moment each
+ *  starts. Spaces part the words and are not drawn; a run of them is one. */
+export function writtenWords(text: string, starts: readonly number[]): { letter: string; at: number }[][] {
+  const words: { letter: string; at: number }[][] = [[]];
+  [...text].forEach((letter, i) => {
+    if (letter !== " ") words[words.length - 1].push({ letter, at: starts[i] });
+    else if (words[words.length - 1].length) words.push([]);
+  });
+  return words.filter((word) => word.length);
+}
+
 /**
- * Pencil handwriting that writes itself: each letter is uncovered left to
- * right in turn when the words scroll into view, once, and any pencil line
- * under them is drawn after the last letter (globals.css, ".handwritten").
+ * Pencil that writes itself: each letter is uncovered left to right in turn
+ * when the words scroll into view, once, and any pencil line under them is
+ * drawn after the last letter (globals.css, ".handwritten"). Every pencilled
+ * word on the site is written this way, in the handwriting face or in
+ * pencilled capitals (.pencil-caps), and in the one pencil colour.
+ *
+ * The words are in the page once, as text, for a screen reader, a search
+ * engine and a copy: a reader hears "2021 to 2026", never "2, 0, 2, 1".
+ * What the eye sees is drawn beside them, letter by letter, from data
+ * attributes (each letter's box has to be uncovered on its own), and kept
+ * from the reader; each word stays whole on its line.
  *
  * The words are Site Copy, so this works on whatever they say. Until the
- * component has mounted, with scripting off, or with motion reduced, the
- * words are simply there. `delay` holds the pencil back (milliseconds), for
- * handwriting that follows something else; `pace` slows it, for a short mark
- * that would otherwise be written before it is noticed.
+ * component has mounted, with scripting off, with motion reduced, or on
+ * paper, the words are simply there. `delay` holds the pencil back
+ * (milliseconds), for handwriting that follows something else; `pace` slows
+ * it, for a short mark that would otherwise be written before it is noticed.
  */
 export function Handwritten({
   text,
@@ -79,15 +98,19 @@ export function Handwritten({
       data-write={state}
       style={{ ...style, "--hw-wait": `${delay}ms`, "--hw-total": `${total}ms`, "--hw-stroke": `${stroke}ms` } as CSSProperties}
     >
-      {[...text].map((letter, i) =>
-        letter === " " ? (
-          " "
-        ) : (
-          <span key={i} className="hw-letter" style={{ "--hw-at": `${starts[i]}ms` } as CSSProperties}>
-            {letter}
-          </span>
-        ),
-      )}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {writtenWords(text, starts).map((word, w) => (
+          <Fragment key={w}>
+            {w ? <wbr /> : null}
+            <span className="hw-word">
+              {word.map(({ letter, at }, i) => (
+                <span key={i} className="hw-letter" data-letter={letter} style={{ "--hw-at": `${at}ms` } as CSSProperties} />
+              ))}
+            </span>
+          </Fragment>
+        ))}
+      </span>
     </span>
   );
 }

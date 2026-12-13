@@ -1252,10 +1252,13 @@ h2.text-display,
      print   divides and decorates: the swash, the leaf block, its four-
              petal bullet, the sprig beside quotes, corners
      stamps  say whose it is: the bookplate, the Lending Section, slip dates
-     pencil  is a previous reader: underlines, arrows, a name, a signature
+     pencil  is a previous reader: underlines, arrows, a name, a signature,
+             and dates written small in capitals
    The printed drawings are masks, so they take any ink (background-color).
-   Pencil is drawn in graphite brown with the paper's tooth showing through.
-   Stamp ink is roughened by the filters in components/ornaments/Ornaments.tsx.
+   Pencil is drawn in the one pencil colour (--color-pencil, the season's
+   ash) with the paper's tooth showing through, and every word in it writes
+   itself in (components/ornaments/Handwritten.tsx). Stamp ink and the
+   pencil's grain are the filters in components/ornaments/Ornaments.tsx.
    Keep to one purple stamp in any one screen. */
 
 :root {
@@ -1278,6 +1281,9 @@ h2.text-display,
     radial-gradient(circle at 0 100%, transparent 9px, #000 9.5px) 0 100% / 51% 51% no-repeat,
     radial-gradient(circle at 100% 100%, transparent 9px, #000 9.5px) 100% 100% / 51% 51% no-repeat;
   --color-stamp: var(--k-a8430a);
+  /* Every pencilled word, in the handwriting face or in capitals, is this
+     one colour: the season's ash, which holds 4.5:1 on its paper */
+  --color-pencil: var(--color-ash);
   --color-slip: var(--k-f7edd3);
   --color-slip-line: rgb(var(--k-26-15-2) / 0.78);
 }
@@ -1367,16 +1373,51 @@ h2.text-display,
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--color-ash);
+  color: var(--color-pencil);
 }
 
-/* Handwriting that writes itself (components/ornaments/Handwritten.tsx).
+/* Pencilled capitals: a date or a short line written small, in the pencil's
+   colour, with the paper's tooth showing through (orn-pencil). They are
+   read, so the grain is finer and lighter than the stamps' ink, which runs
+   dry in patches: through it they read darker than the stamp ink they
+   replaced. Each place sets their size, tracking and tilt. */
+.pencil-caps {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-pencil);
+  filter: url(#orn-pencil);
+}
+/* A date pencilled on a library slip, at the tilt each row is written at */
+.pencil-date {
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(var(--tilt, -2deg));
+}
+
+/* Pencil that writes itself (components/ornaments/Handwritten.tsx).
+   The words are in the page once, as text read but not seen (.sr-only);
+   what is seen is each letter drawn from its data-letter, a word at a time,
+   kept whole on its line, a space after it.
    Waiting: each letter is covered, and any pencil line under the words is
    undrawn. Written: the letters are uncovered left to right in turn, then the
    line is drawn. "plain" (not yet mounted, scripting off, motion reduced)
    changes nothing, so the words are simply there. */
+.handwritten .hw-word {
+  white-space: nowrap;
+}
+.handwritten .hw-word:not(:last-child)::after {
+  content: "\00a0";
+}
 .handwritten .hw-letter {
   display: inline-block;
+}
+.handwritten .hw-letter::before {
+  content: attr(data-letter);
 }
 .handwritten[data-write="waiting"] {
   --hw-line: 0%;
@@ -1393,6 +1434,21 @@ h2.text-display,
 .handwritten[data-write="written"] .hw-letter {
   clip-path: inset(-30% -15% -30% -15%);
   transition: clip-path var(--hw-stroke, 0.15s) linear calc(var(--hw-wait, 0ms) + var(--hw-at, 0ms));
+}
+/* On paper there is no pencil to watch: every letter and line is down,
+   whether or not it had been scrolled to, and the capitals print crisp */
+@media print {
+  .handwritten[data-write] {
+    --hw-line: 100%;
+    transition: none;
+  }
+  .handwritten[data-write] .hw-letter {
+    clip-path: none;
+    transition: none;
+  }
+  .pencil-caps {
+    filter: none;
+  }
 }
 
 /* The name and price pencilled inside the cover */
@@ -1428,18 +1484,6 @@ h2.text-display,
 .stamp-purple {
   color: var(--color-purple);
 }
-.stamp-black {
-  color: var(--color-ink);
-}
-.stamp-faded {
-  opacity: 0.55;
-}
-.stamp-tilt {
-  transform: rotate(1.5deg);
-}
-.stamp-flat {
-  transform: none;
-}
 .stamp-box {
   padding: 0.6em 0.8em 0.5em;
   border: 2px solid currentColor;
@@ -1447,11 +1491,6 @@ h2.text-display,
 .stamp-owner {
   text-align: center;
   transform: rotate(3deg);
-}
-.stamp-date {
-  letter-spacing: 0.12em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 .bookplate {
   display: block;
@@ -2823,7 +2862,7 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
   font-family: var(--font-hand);
   font-size: 3rem;
   line-height: 1;
-  color: var(--color-ash);
+  color: var(--color-pencil);
   transform: rotate(-4deg);
   background: var(--orn-pencil-line) left bottom / var(--hw-line, 100%) 0.7rem no-repeat;
 }

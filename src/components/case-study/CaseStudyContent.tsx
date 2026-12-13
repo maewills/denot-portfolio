@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { roman } from "@/components/work-parts/roman";
 import { SocialIcon } from "@/components/SocialIcon";
 import { GITHUB_SPONSORS, isInvolved, isSponsored } from "@/lib/site/sponsor";
@@ -98,7 +100,7 @@ export function CaseStudyContent({
       <StudyCard name={project.name}>
         <SlipRow term={t("study.kind")}>{project.tagline}</SlipRow>
         <SlipRow term={t("study.year")}>
-          <span className="stamp stamp-date stamp-tilt">{project.year}</span>
+          <Handwritten text={project.year} className="pencil-caps pencil-date" style={{ "--tilt": "1.5deg" } as CSSProperties} />
         </SlipRow>
         <SlipRow term={t("study.role")}>{project.role}</SlipRow>
         <SlipRow term={t("study.stack")}>{project.stack.join(" · ")}</SlipRow>

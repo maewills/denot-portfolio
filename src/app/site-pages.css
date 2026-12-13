@@ -236,7 +236,7 @@
   font-family: var(--font-hand);
   font-size: 3.1rem;
   line-height: 0.8;
-  color: var(--color-ash);
+  color: var(--color-pencil);
   transform: rotate(-6deg);
 }
 .pg-ps-line {
@@ -1227,18 +1227,14 @@
   font-style: italic;
   font-weight: 400;
 }
-/* Dates as a borrowing record: stamped. They are read, not only seen, so
-   their ink is a shade deeper than the stamps' and holds 4.5:1 through the
-   stamp's worn edge (WCAG 1.4.3). */
+/* Dates as a borrowing record, pencilled in under each job and written as
+   they come into view (.pencil-caps, Handwritten): the pencil's colour,
+   which holds 4.5:1 on the paper, through its light grain (WCAG 1.4.3) */
 .pg-cv-dates {
   display: inline-block;
   margin: 0 0 0.5rem;
   font-size: 0.74rem;
-  font-weight: 700;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--k-8a3a05);
-  filter: url(#orn-ink);
   transform: rotate(-1.2deg);
 }
 .pg-cv-skills {

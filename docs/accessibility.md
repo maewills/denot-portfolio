@@ -127,8 +127,17 @@ a shade deeper is used:
 | "Make a mark" over the hero's leaves (`Hero.tsx`) | `--k-5e4426` | the picture behind |
 | The Intro's struck words (`globals.css`, `.intro-struck`) | `--k-6b5030` | the pencil stroke runs behind them |
 | "Scroll…" under the hero (`Hero.tsx`) | `--k-6b5030` | unheard, but an instruction, so read |
-| The CV's dates (`site-pages.css`, `.pg-cv-dates`) | `--k-8a3a05` | read through the stamp's worn edge |
 | A Field Notes tag's count (`globals.css`, `.fn-tag-count`) | its tag's own, at full strength | faded, it fell short |
+
+Every pencilled word is one colour, `--color-pencil`, which is the season's
+ash: the handwriting, and the pencilled capitals (the CV's dates, a case
+study's year, the dates on the "Write to" slip). The capitals are read, so
+they are drawn through the pencil's grain (`orn-pencil`), finer and lighter
+than the stamps' ink, with no blots: measured in Chromium, the CV's dates
+read darker through it than they did in the deeper rust stamp ink. Their
+words are in the page once, as text (Handwritten.tsx), so a screen reader
+reads "2021 to 2026", never a letter at a time, and on paper every letter
+prints, whether or not the pencil had reached it.
 
 The About band on the home page is a window onto a picture fixed to the
 screen, so its words pass over every part of it as the page scrolls. Its
@@ -270,9 +279,9 @@ Text that is pure decoration has no contrast minimum (WCAG 1.4.3,
 "Incidental"). Each of these is unheard (`aria-hidden`) and drawn as a
 picture is, worn or faded on purpose:
 
-- the library stamps: the date stamps on the "Write to" slip and the
-  ownership stamp ("Denot Studio, Lending Section, London"). The spec
-  leaves them out of its scan (`DECORATION`);
+- the library's ownership stamp ("Denot Studio, Lending Section,
+  London"). The spec leaves it out of its scan (`DECORATION`); the
+  pencilled dates on the "Write to" slip beside it are checked;
 - the postmarks and seals round the edge of a page, with their curved
   words;
 - the handwriting on the flyleaf ("M Williams, London, £3.50");

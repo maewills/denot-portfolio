@@ -76,6 +76,12 @@ describe("the CV page", () => {
     const items = [...document.querySelectorAll(".pg-cv-jobs > li")];
     expect(items.map((item) => item.querySelector("h3")?.textContent)).toEqual(["Job 1, Org 1", "Job 2, Org 2", "Job 3, Org 3", "Job 4, Org 4", "Job 5, Org 5", "Job 6, Org 6"]);
     expect(texts(".pg-cv-dates")).toEqual(["2000 to 2001", "Client: A client · 2001 to 2002", "2002 to 2003", "2003 to 2004", "2004 to 2005", "2005 to 2006"]);
+    // each pencilled in, written as its job rises into place, and read whole
+    for (const dates of document.querySelectorAll(".pg-cv-dates")) {
+      const pencil = dates.querySelector<HTMLElement>(":scope > .handwritten.pencil-caps")!;
+      expect(pencil.style.getPropertyValue("--hw-wait")).toBe("350ms");
+      expect(pencil.querySelector(".sr-only")!.textContent).toBe(dates.textContent);
+    }
     expect(texts(".pg-body", items[5])).toEqual(["Line of job 6."]);
     expect(document.body.textContent).toContain("Before all that.");
     // the code's client for its third job never moves onto the body's third
