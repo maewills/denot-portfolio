@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { Postscript } from "@/components/Postscript";
 import { roman } from "@/components/work-parts/roman";
-import { Paragraphs } from "@/components/work-parts/Paragraphs";
+import { Paragraphs } from "@/components/Paragraphs";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductShot } from "@/components/work-parts/ProductShot";
 import { workUrl } from "@/lib/site/projects";
@@ -185,7 +185,7 @@ export default async function WorkPage() {
             <h2 id={theme.id} className="pg-h2">
               {theme.title}
             </h2>
-            <p className="pg-body">{theme.intro}</p>
+            <Paragraphs className="pg-body" text={theme.intro} />
           </div>
           <div className="pg-folios">
             {plates.map((item) =>

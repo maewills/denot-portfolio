@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/chrome/PageFrame";
+import { Paragraphs } from "@/components/Paragraphs";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { workUrl } from "@/lib/site/projects";
@@ -30,7 +31,7 @@ function SponsorCard({ project, more, children }: { project: Project; more: stri
     <li id={project.id} className="pg-sponsor" data-enter="">
       <p className="pg-card-kind">{project.tagline}</p>
       <h3 className="pg-card-name">{project.name}</h3>
-      <p className="pg-body">{project.hook}</p>
+      <Paragraphs className="pg-body" text={project.hook} />
       <p className="pg-sponsor-actions">
         {children}
         <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
@@ -85,9 +86,7 @@ export default async function SponsorPage() {
           <h2 id="coffee" className="pg-h2" data-enter="">
             {t("support.ui.coffee.heading")}
           </h2>
-          <p className="pg-body" data-enter="">
-            {t("support.ui.coffee.intro")}
-          </p>
+          <Paragraphs className="pg-body" data-enter="" text={t("support.ui.coffee.intro")} />
           <ul className="pg-sponsor-ways" aria-label={t("support.ui.ways")} data-enter="">
             {ways.map(({ way, url, label }, i) => {
               const className = i === 0 ? "btn btn-primary pg-sponsor-way" : "btn btn-secondary pg-sponsor-way";
@@ -125,9 +124,7 @@ export default async function SponsorPage() {
         <h2 id="sponsor" className="pg-h2" data-enter="">
           {t("support.ui.sponsor.heading")}
         </h2>
-        <p className="pg-body" data-enter="">
-          {t("support.ui.sponsor.intro")}
-        </p>
+        <Paragraphs className="pg-body" data-enter="" text={t("support.ui.sponsor.intro")} />
         <ul className="pg-sponsors">
           {sponsored.map((project) => (
             <SponsorCard key={project.id} project={project} more={more(project)}>
@@ -153,9 +150,7 @@ export default async function SponsorPage() {
           <h2 id="involved" className="pg-h2" data-enter="">
             {t("support.ui.involved.heading")}
           </h2>
-          <p className="pg-body" data-enter="">
-            {t("support.ui.involved.intro")}
-          </p>
+          <Paragraphs className="pg-body" data-enter="" text={t("support.ui.involved.intro")} />
           <ul className="pg-sponsors">
             {involved.map(({ project, url, label }) => (
               <SponsorCard key={project.id} project={project} more={more(project)}>

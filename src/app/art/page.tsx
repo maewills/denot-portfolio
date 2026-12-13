@@ -9,6 +9,7 @@ import { ArtPlate } from "@/components/art/ArtPlate";
 import { ArtTrack } from "@/components/art/ArtTrack";
 import { ArtVideo } from "@/components/art/ArtVideo";
 import { PageFrame } from "@/components/chrome/PageFrame";
+import { Paragraphs } from "@/components/Paragraphs";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
 import { parseUrl } from "@/lib/site-url";
@@ -118,7 +119,7 @@ export default async function ArtPage() {
               <h2 id="drawings" className="pg-h2">
                 {t("art.ui.drawings.heading")}
               </h2>
-              <p className="pg-body">{t("art.ui.drawings.intro")}</p>
+              <Paragraphs className="pg-body" text={t("art.ui.drawings.intro")} />
             </div>
             {/* each in a carved wooden frame of its own (src/lib/frames/wall.ts) */}
             <ul className="pg-gallery">

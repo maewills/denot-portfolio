@@ -6,6 +6,7 @@ import { PageFrame } from "@/components/chrome/PageFrame";
 import { Postscript } from "@/components/Postscript";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
+import { Lines, Paragraphs } from "@/components/Paragraphs";
 import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
@@ -13,7 +14,7 @@ import { cvWithWords, introShown } from "@/lib/copy/cv";
 import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { wordsFor } from "@/lib/copy/slots";
 import { ABOUT_SLOTS } from "@/lib/copy/surfaces";
-import { fillIn } from "@/lib/copy/reader";
+import { fillIn, paragraphsOf } from "@/lib/copy/reader";
 import { projectKey } from "@/lib/copy/projects";
 import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
@@ -47,6 +48,8 @@ export default async function AboutPage() {
   // Where to find her, between the two botanical corners: her address, then
   // the profiles she posts on (the `primary` ones), each with what is there.
   const contacts = profilesWithWords(t).filter((profile) => profile.primary);
+  // a paragraph for each blank line typed in Notion: the description's first is the lede
+  const [lede, ...more] = paragraphsOf(person.description);
   return (
     <PageFrame location="about">
       <div className="pg-about">
@@ -100,12 +103,19 @@ export default async function AboutPage() {
           <h2 id="bio" className="pg-h2" data-enter="">
             {t("profile.ui.short")}
           </h2>
-          <p className="pg-lede" data-enter="">
-            {person.description}
-          </p>
+          {lede ? (
+            <p className="pg-lede" data-enter="">
+              <Lines text={lede} />
+            </p>
+          ) : null}
+          {more.map((paragraph, i) => (
+            <p key={i} className="pg-body" data-enter="">
+              <Lines text={paragraph} />
+            </p>
+          ))}
           <blockquote className="pg-quote sprig-quote" data-enter="">
-            {introShown(cvWithWords(t).intro).map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+            {introShown(cvWithWords(t).intro).map((paragraph, i) => (
+              <Paragraphs key={i} text={paragraph} />
             ))}
           </blockquote>
           <p className="pg-actions" data-enter="">
@@ -152,10 +162,8 @@ export default async function AboutPage() {
               </p>
               <h2 className="pg-facet-role">{facet.role}</h2>
               <h3 className="pg-facet-heading">{facet.heading}</h3>
-              {facet.body.map((paragraph) => (
-                <p key={paragraph} className="pg-body">
-                  {paragraph}
-                </p>
+              {facet.body.map((paragraph, i) => (
+                <Paragraphs key={i} className="pg-body" text={paragraph} />
               ))}
               {facet.href ? (
                 <Link href={facet.href} className="pg-more-link pencil-arrow">
