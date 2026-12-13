@@ -186,6 +186,13 @@ export function media(scope: Container, condition: string): Root {
   return postcss.root({ nodes: blocks.flatMap((block) => block.nodes?.map((node) => node.clone()) ?? []) });
 }
 
+/** All of every `@supports <condition>` block in `scope`, as one sheet. Throws if there is none. */
+export function supports(scope: Container, condition: string): Root {
+  const blocks = atRules(scope, "supports", condition);
+  if (!blocks.length) throw new Error(`no @supports ${condition}`);
+  return postcss.root({ nodes: blocks.flatMap((block) => block.nodes?.map((node) => node.clone()) ?? []) });
+}
+
 /** All of every `@layer <name> { }` block in `scope`, as one sheet. Throws if there is none. */
 export function layer(scope: Container, name: string): Root {
   const blocks = atRules(scope, "layer", name).filter((block) => block.nodes);
