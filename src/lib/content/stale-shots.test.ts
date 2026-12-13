@@ -77,6 +77,20 @@ describe("the pictures described as the file they replaced", () => {
     ]);
     expect(load.mock.calls.map(([url]) => url).sort()).toEqual([addressOf("gone.png"), addressOf("learning-journey.png"), addressOf("starboard-again.jpg")]);
   });
+
+  it("name a file that arrives but is no picture to be looked at, and go on to the rest", async () => {
+    const files: Record<string, () => Promise<Buffer>> = {
+      [addressOf("learning-journey.png")]: async () => workFile(waymo.phone!.src),
+      [addressOf("starboard-again.jpg")]: async () => Buffer.from("<html>Access denied</html>"),
+      [addressOf("gone.png")]: async () => workFile(seaBuddies.desktop!.src),
+    };
+    const stale = await staleShots({} as NotionClient, "source-1", schema, { load: (url) => files[url]() });
+    expect(stale).toEqual([
+      { key: "portfolio.entry.waymo-learning-journeys.shot.desktop", words: waymo.desktop!.alt },
+      { key: "book.project.starboard.shot.desktop", words: starboard.desktop!.alt, unchecked: true },
+      { key: "book.project.sea-buddies.shot.phone", words: seaBuddies.phone!.alt },
+    ]);
+  });
 });
 
 describe("how far apart two pictures look", () => {

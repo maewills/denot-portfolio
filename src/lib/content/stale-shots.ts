@@ -86,11 +86,12 @@ export async function staleShots(
   const out: StaleShot[] = [];
   for (const { key, words, uploaded, file } of shotsInCodeWords({ ...copy, ...workCopy(workWords, copy) }, shotFrames({ workPictures, pictures }))) {
     const url = addressOf(rows, uploaded);
+    // A file that can't be fetched, read or decoded as a picture is named
+    // to be looked at; it never stops the report.
     const apart = url
-      ? await Promise.all([load(url), readFile(path.join(root, "public", file.src))]).then(
-          ([theirs, ours]) => lookApart(theirs, ours),
-          () => undefined,
-        )
+      ? await Promise.all([load(url), readFile(path.join(root, "public", file.src))])
+          .then(([theirs, ours]) => lookApart(theirs, ours))
+          .catch(() => undefined)
       : undefined;
     if (apart === undefined) out.push({ key, words, unchecked: true });
     else if (apart > SAME_PICTURE) out.push({ key, words });
