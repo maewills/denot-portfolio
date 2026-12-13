@@ -12,6 +12,7 @@ import {
   banner,
   essentialOnly,
   gaDisabled,
+  needsGoogleTag,
   postHogStorage,
   stopLinkNavigation,
   toGoogle,
@@ -120,6 +121,7 @@ for (const { choice, button, stored, smoke } of [
   { choice: "essential", button: "Essential Only", stored: ["essential", "false"], smoke: false },
 ]) {
   test(`${button}, tapped before the page's script runs, is kept and acted on once it does`, { tag: smoke ? "@smoke" : [] }, async ({ page }) => {
+    if (choice === "all") await needsGoogleTag(page);
     const rec = await AnalyticsRecorder.attach(page);
     let release!: () => void;
     const released = new Promise<void>((resolve) => (release = resolve));
@@ -152,6 +154,7 @@ for (const { choice, button, stored, smoke } of [
 }
 
 test("Accept All starts PostHog (first-party proxy) and GA4", { tag: "@smoke" }, async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -178,6 +181,7 @@ test("Accept All starts PostHog (first-party proxy) and GA4", { tag: "@smoke" },
 });
 
 test("remembers consent on the next visit", async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -193,6 +197,7 @@ test("remembers consent on the next visit", async ({ page }) => {
 });
 
 test("tracks Say hello and Portfolio clicks in both tools", async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -215,6 +220,7 @@ test("tracks Say hello and Portfolio clicks in both tools", async ({ page }) => 
 });
 
 test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art page as social_clicked", async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   // the new tab a click opens is stood in for: nothing reaches YouTube, Bandcamp or Etsy
   await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|bandcamp\.com|etsy\.com)\//, (route) =>
@@ -262,6 +268,7 @@ test("Essential Only sends nothing, now or on later visits", { tag: "@smoke" }, 
 });
 
 test("Cookie settings withdraws consent and removes cookies and storage, now and on later visits", { tag: "@smoke" }, async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();
   await page.goto("/");
@@ -309,6 +316,7 @@ test("Cookie settings withdraws consent and removes cookies and storage, now and
 });
 
 test("once consent is withdrawn the Google tag reaches Google no more, not even with reports on itself", { tag: "@smoke" }, async ({ page }) => {
+  await needsGoogleTag(page);
   // gtag.js reports on itself to googletagmanager.com (/a as it handles an
   // event, /td on a timer and as the page goes), on one page load in two
   // hundred, by its own draw: ga-disable, which stops GA4's hits, does not
@@ -339,6 +347,7 @@ test("once consent is withdrawn the Google tag reaches Google no more, not even 
 });
 
 test("withdrawing consent in one tab stops analytics in other open tabs", async ({ page, context }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -374,6 +383,7 @@ test("withdrawing consent in one tab stops analytics in other open tabs", async 
 });
 
 test("accepting again on a later visit counts that page view", async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/");
   await acceptAll(page);
@@ -475,6 +485,7 @@ test.describe("a page that was reloaded says how it came about (page_reloaded)",
   }
 
   test("the browser's own reload, no key pressed: the page that loads says it was the browser's, in both tools", async ({ page }) => {
+    await needsGoogleTag(page);
     const rec = await accepted(page);
     expect(rec.posthogEvent("page_reloaded")).toBeUndefined(); // a first load says nothing
     // As Chromium's reload button does it, or an extension, or the developer
