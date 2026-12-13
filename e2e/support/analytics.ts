@@ -1,4 +1,4 @@
-import { expect, type Page, type Request } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { gunzipSync } from "node:zlib";
 import { GA4_MEASUREMENT_ID } from "../../src/lib/analytics/config";
 import { isPostHogStorageKey } from "../../src/lib/analytics/posthog-storage";
@@ -170,6 +170,52 @@ export class AnalyticsRecorder {
       return true;
     });
   }
+}
+
+/** Google's tag, as the site loads it (src/lib/analytics/ga.ts). */
+export const GOOGLE_TAG_URL = `https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`;
+
+let googleTag: Promise<string | null> | undefined;
+let warned = false;
+
+/**
+ * Whether this browser can load Google's tag: null if it can, else what
+ * stopped it. Asked once per worker, from a context of its own, so the test's
+ * page and its recorder hear nothing of it.
+ */
+function googleTagBlocked(page: Page): Promise<string | null> {
+  return (googleTag ??= (async () => {
+    const browser = page.context().browser();
+    if (!browser) return null;
+    const context = await browser.newContext();
+    try {
+      const res = await (await context.newPage()).goto(GOOGLE_TAG_URL, { timeout: 15_000 });
+      return res?.ok() ? null : `it answered ${res?.status() ?? "nothing"}`;
+    } catch (error) {
+      return String((error as Error).message ?? error).split("\n")[0];
+    } finally {
+      await context.close();
+    }
+  })());
+}
+
+/**
+ * For a test that waits on a GA4 hit: GA4's hits come only from Google's
+ * real tag (gtag.js, loaded from www.googletagmanager.com; only the hits are
+ * answered locally), so a machine whose network does not reach Google (a
+ * sandbox, a firewall, offline) could never pass it, and would only time out
+ * waiting for a page_view. There the test is skipped, saying why. In CI and
+ * live runs, which must reach Google, it fails at once instead, so a lost
+ * route to Google never passes for a green run.
+ */
+export async function needsGoogleTag(page: Page) {
+  const blocked = await googleTagBlocked(page);
+  if (!blocked) return;
+  const why = `this machine cannot load Google's tag (${GOOGLE_TAG_URL}: ${blocked}), and GA4's hits come only from it`;
+  if (process.env.CI || LIVE) throw new Error(why);
+  if (!warned) console.warn(`[e2e] GA4 tests skipped: ${why}.`);
+  warned = true;
+  test.skip(true, why);
 }
 
 /** sessionStorage: how many GA4 requests a going page did not send (unless LIVE). */

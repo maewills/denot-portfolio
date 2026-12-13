@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { FLICK_WITHIN_MS } from "../src/components/folio/flip-math";
-import { AnalyticsRecorder, acceptAll } from "./support/analytics";
+import { AnalyticsRecorder, acceptAll, needsGoogleTag } from "./support/analytics";
 import { holdStill } from "./support/settle";
 import { returning } from "./support/visitor";
 
@@ -541,6 +541,7 @@ test.describe("Selected Work on a wide screen", () => {
   });
 
   test("turning a page and opening a study are tracked", async ({ page }) => {
+    await needsGoogleTag(page);
     const rec = await AnalyticsRecorder.attach(page);
     await page.goto("/");
     await acceptAll(page);

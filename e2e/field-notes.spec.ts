@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { AnalyticsRecorder, acceptAll } from "./support/analytics";
+import { AnalyticsRecorder, acceptAll, needsGoogleTag } from "./support/analytics";
 import { STAND_IN_REVALIDATION_SECRET } from "./support/revalidation";
 import { animationsDone, risen } from "./support/settle";
 import { returning } from "./support/visitor";
@@ -300,6 +300,7 @@ test.describe("getting there", { tag: "@smoke" }, () => {
 });
 
 test("opening a note counts field_note_opened, after Accept All", async ({ page }) => {
+  await needsGoogleTag(page);
   const rec = await AnalyticsRecorder.attach(page);
   await page.goto("/field-notes/haunting-the-grid");
   await acceptAll(page);

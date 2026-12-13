@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { AnalyticsRecorder, acceptAll, stopLinkNavigation } from "./support/analytics";
+import { AnalyticsRecorder, acceptAll, stopLinkNavigation, needsGoogleTag } from "./support/analytics";
 import { frames, hydrated, scrollRest } from "./support/settle";
 
 /**
@@ -259,6 +259,7 @@ test.describe("the sponsor page", () => {
   });
 
   test("sponsoring REPO THEM is counted as support_clicked, with its project", async ({ page }) => {
+    await needsGoogleTag(page);
     const rec = await AnalyticsRecorder.attach(page);
     await page.goto("/sponsor");
     await acceptAll(page);
