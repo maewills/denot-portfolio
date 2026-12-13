@@ -69,7 +69,10 @@ checking every page for accessibility in all four seasons on a phone and a
 laptop. A draft pull request runs the unit tests alone. One that changes
 only the docs runs both, since the unit tests read the docs (their links,
 the README's pictures, the security policy). The suite needs no secrets: it
-builds against the stand-in Notion and PostHog. When it fails, what failed
+builds against the stand-in Notion and PostHog. It does need to reach
+Google's tag (www.googletagmanager.com), which GA4's hits come from: on a
+machine that cannot, the tests that wait on a GA4 hit are skipped, saying
+why, and in CI they fail (docs/analytics.md, "Tests"). When it fails, what failed
 is kept as the run's `e2e-results` artifact for a week.
 
 On GitHub, a ruleset keeps `main` to pull requests whose two checks pass

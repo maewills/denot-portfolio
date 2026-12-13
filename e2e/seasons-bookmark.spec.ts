@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from "@playwright/test";
 import { ACTION_GAP_MS, STAY_MS } from "../src/lib/season/bookmark-stay";
 import { READ_MS } from "../src/lib/season/storage";
-import { AnalyticsRecorder, LIVE, acceptAll, banner } from "./support/analytics";
+import { AnalyticsRecorder, LIVE, acceptAll, banner, needsGoogleTag } from "./support/analytics";
 import { animationsDone, frames, hydrated, jumpBy, runClock, runPast, scrollRest } from "./support/settle";
 import { html, bookmark, navControls, pick, bulb, startsAgain, watchBookmark, noBookmark, bookmarkAnimated, turnButton } from "./support/seasons";
 
@@ -604,6 +604,7 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
 
 test.describe("analytics", () => {
   test("season_changed and decorations_toggled are sent only after consent", async ({ page }) => {
+    await needsGoogleTag(page);
     const rec = await AnalyticsRecorder.attach(page);
     await page.addInitScript(() => {
       try {
