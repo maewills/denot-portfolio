@@ -21,6 +21,7 @@ import type { MediaRef } from "@/lib/notion/types";
 import { DEVICES, type Device, type WorkShots } from "@/lib/site/shots";
 import { entryPrefix } from "@/lib/copy/portfolio";
 import { projectPrefix } from "@/lib/copy/projects";
+import type { UploadedFrames } from "./shot-words";
 
 /** A frame's Site Copy row, as projectKey and entryKey write it (a case
  *  study's `book.project.<id>.shot.<device>`, other work's
@@ -36,23 +37,29 @@ function shotSlotOf(key: string): { id: string; device: Device } | undefined {
   return undefined;
 }
 
-/** Every picture of the work set in Notion, by the work's id and screen. */
-export function workShots({ workPictures, pictures }: Pick<SiteContent, "workPictures" | "pictures">): WorkShots {
-  const found = new Map<string, Partial<Record<Device, MediaRef>>>();
+/** Every picture of the work set in Notion, as Notion refers to it, by the
+ *  work's id and screen: the work's own row first, then the frame's Site
+ *  Copy row. What the frames show, and what their words must describe
+ *  (./shot-words.ts). */
+export function shotFrames({ workPictures, pictures }: Pick<SiteContent, "workPictures" | "pictures">): UploadedFrames {
+  const found: UploadedFrames = {};
   const put = (id: string, device: Device, ref: MediaRef | undefined) => {
     if (!ref) return;
-    const frames = found.get(id) ?? {};
     // the first found wins: the work's own row is read first
-    frames[device] ??= ref;
-    found.set(id, frames);
+    (found[id] ??= {})[device] ??= ref;
   };
   for (const [id, row] of Object.entries(workPictures)) for (const device of DEVICES) put(id, device, row[device]);
   for (const [key, ref] of Object.entries(pictures)) {
     const slot = shotSlotOf(key);
     if (slot) put(slot.id, slot.device, ref);
   }
+  return found;
+}
+
+/** Every picture of the work set in Notion, by the work's id and screen. */
+export function workShots(content: Pick<SiteContent, "workPictures" | "pictures">): WorkShots {
   const out: WorkShots = {};
-  for (const [id, frames] of found) {
+  for (const [id, frames] of Object.entries(shotFrames(content))) {
     out[id] = {};
     for (const device of DEVICES) {
       const ref = frames[device];

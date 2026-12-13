@@ -364,7 +364,17 @@ chapter whose Art row is unticked too: its words wait in its row. It also report
 - rows whose Title names no slot (a typo, or a slot the site no longer has);
 - slots with more than one row;
 - Site Copy rows on a slot a Work or Art row fills: the site shows that row's
-  words, so these show nowhere and can be deleted.
+  words, so these show nowhere and can be deleted;
+- pictures described as the file they replaced: a work's frame whose picture
+  was uploaded in Notion and is not the code's file, while its words in
+  Notion are still the code's words for that file. Each such picture is
+  compared with the code's file (shrunk to 32 by 32 in grey, their mean
+  difference over 10 of 255: a re-upload of the same screenshot comes within
+  about 5), so the code's own screenshots uploaded again, rightly in its
+  words, are not named. One whose picture can't be read is named to be
+  looked at. Describe the new picture in the work's row (its Text's `Alt:`
+  line); the site shows her words whatever they are
+  (`src/lib/content/stale-shots.ts`).
 
 ```bash
 NOTION_SEED_TOKEN=ntn_… NOTION_DATABASE_ID=… npm run notion:seed-copy -- --dry-run
@@ -1128,10 +1138,17 @@ all keeps its drawing.
 **Alt text.** Whichever picture shows, the work's row says what it shows, for
 people who can't see it, in its **Text**
 ([A piece of work's own row](#a-piece-of-works-own-row)): upload a new
-picture, reword its `Alt:` line. A frame its row does not describe takes
-its slot's words (`book.project.<id>.shot.desktop`,
-`portfolio.entry.<slug>.shot.phone`…): the slot's Site Copy row if it has one,
-else the code's, which until written say "<name>, on a computer".
+picture, reword its `Alt:` line, describing the picture in Notion, never
+copying the code's words for its own file. A frame its row does not describe
+takes its slot's Site Copy row (`book.project.<id>.shot.desktop`,
+`portfolio.entry.<slug>.shot.phone`…). With neither, a frame showing the
+code's file has the code's words for it, and a frame showing a picture
+uploaded in Notion says only what it is, "<name>, on a computer" or "<name>,
+on a phone", the name as her row gives it: the code's words describe its own
+file, which no longer shows there (`src/lib/content/shot-words.ts`). Words
+written in Notion always show; `npm run notion:seed-copy -- --dry-run` names
+any that still describe the file their picture replaced
+([Seeding the database](#seeding-the-database)).
 
 The row's Text also names whose pictures they are when they are not Megan's
 own (`Credit: Images: Waymo`) and gives the words of the link to the live

@@ -41,7 +41,9 @@ test.describe("pictures of the work set in Notion", { tag: "@smoke" }, () => {
     // Notion's pictures stand in the frames, in place of the code's screenshots
     expect((await loaded(desktop)).src).toMatch(fromNotion("work-desktop.jpg"));
     expect((await loaded(phone)).src).toMatch(fromNotion("work-phone.jpg"));
-    // each keeps its frame's words: the code's until its slot is reworded in Notion
+    // each keeps its frame's words: the stand-in's seeded Site Copy rows, in the code's
+    // words until reworded; words in Notion stand, whatever picture shows
+    // (src/lib/content/shot-words.ts; one with no words at all: src/lib/content/store.test.ts)
     await expect(desktop).toHaveAttribute("alt", /^Google Retail Training's home page/);
     await expect(phone).toHaveAttribute("alt", "A certification pathway in Google Retail Training on a phone");
     // sent at the width the frame is drawn, not as uploaded

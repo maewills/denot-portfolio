@@ -118,6 +118,24 @@ describe("getSiteContent", () => {
     expect((await getSiteContent()).filed).toEqual({ "learn-chromebook": "small-worlds" });
   });
 
+  it("describes a picture uploaded to a Work row by what it is, never by the code's words for the file it replaced, until her row says more", async () => {
+    const uploaded = (base: ReturnType<typeof row>, prop: string) => ({
+      ...base,
+      properties: { ...base.properties, [prop]: { type: "files", files: [{ name: "new.png", type: "file", file: { url: "https://files.example/new.png", expiry_time: "2026-12-08T01:00:00.000Z" } }] } },
+    });
+    client.queryRows.mockResolvedValue([
+      uploaded(row("w1", "Work", "Learn Chromebook", "", "learn-chromebook"), "Desktop Image"),
+      uploaded(row("w2", "Work", "Waymo University", "Alt: A slide headed Framework for a learning journey", "waymo-learning-journeys"), "Desktop Image"),
+    ]);
+    client.listChildren.mockResolvedValue({ results: [], has_more: false, next_cursor: null });
+    const { getSiteContent } = store;
+    const { copy } = await getSiteContent();
+    expect(copy["portfolio.entry.learn-chromebook.shot.desktop"]).toBe("Learn Chromebook, on a computer");
+    // her words stand; the frames still showing the code's files keep its words
+    expect(copy["portfolio.entry.waymo-learning-journeys.shot.desktop"]).toBe("A slide headed Framework for a learning journey");
+    expect(copy).not.toHaveProperty("portfolio.entry.learn-chromebook.shot.phone");
+  });
+
   it("shows her Site Copy edits made after a Page row's body was written, and her body edits made after those, line by line", async () => {
     const WRITTEN = "2026-12-04T10:21:00.000Z"; // a body written for her from the site's words
     const HERS = "2026-12-05T18:01:00.000Z"; // her edits to the Site Copy rows
