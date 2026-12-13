@@ -198,7 +198,10 @@ The first sketch, at midnight.
 
 The `Alt:` line is read to screen readers and is not shown. The rest of the
 caption appears under the picture. A caption of just `Alt:` marks a picture as
-decoration, which screen readers skip.
+decoration, which screen readers skip. A caption with no `Alt:` line is the
+picture's description, read once from under it, and a picture with no caption
+is skipped as decoration: describe it in an `Alt:` line, unless the words
+beside it already say what it shows.
 
 Every picture and file comes to the reader from denot.app itself
 (`/media/…`), never from Notion's file host. Notion's own file addresses expire

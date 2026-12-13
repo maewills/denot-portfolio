@@ -1112,7 +1112,7 @@ newest edit, until you edit that line in the page.
 ## Pictures of the work and the art
 
 Pictures are set on the rows of the work and the art themselves, in the
-**🎃db** database, in two properties under **Work and art**:
+**🎃db** database, in these properties under **Work and art**:
 
 | Property | On a **Work** row | On an **Art** row |
 |---|---|---|
@@ -1120,12 +1120,51 @@ Pictures are set on the rows of the work and the art themselves, in the
 | **Mobile Image** | The picture in the phone's frame | The same pictures cut for a phone: the file at the same place in the list. Empty: the Desktop Image on every screen |
 | **Desktop Alt** | What the computer's picture shows, for people who can't see it | What each picture shows, a line a file ([Art](#art)) |
 | **Mobile Alt** | The same for the phone's picture | The same for a Mobile Image with no Desktop Alt line |
+| **Picture words** | Notion's own check, which the site does not read: **Needs words: computer, phone** names a picture with no words, **Check the words** means **Pictures checked** is unticked, **Described** means neither | The same, by picture: **Needs words: picture 2** |
+| **Pictures checked** | Tick it once the words say what the pictures show now; an automation unticks it when a picture changes | The same |
 
 A row is read when **Published** is ticked and **Hidden** is not, and is tied
 to its work or chapter by its **Slug**. An Art row with **Published**
 unticked takes its chapter off the Art page (see [Art](#art)). Changes show
 within a minute, with no deploy. Upload pictures as large as you like: the site sends each at the
 width it is shown, as WebP.
+
+### Keeping pictures described
+
+A picture's words go stale the moment its file is replaced: the new
+screenshot shows something else, and the old words still say what the last
+one showed. Three things in the 🎃db catch that, none of them read by the
+site:
+
+- **Picture words**, a formula on every Work and Art row. It reads the
+  row's pictures, its **Desktop Alt** and **Mobile Alt**, and its **Text**'s
+  `Alt:` lines as the site does (a paragraph a picture, `Credit:` and `Link:`
+  lines set aside; on a Work row a bare `Alt:` is no words, on an Art row it
+  marks decoration) and says **Needs words** with the pictures that have
+  none, **Check the words** while **Pictures checked** is unticked, or
+  **Described**. Other rows, and rows with no pictures, show nothing.
+- **Pictures checked**, a tick: yours to set once you have looked at the
+  pictures and the words say what they show now.
+- An automation (the database's **⚡** menu, **Automations**) that unticks
+  **Pictures checked** whenever **Desktop Image** or **Mobile Image** is
+  edited, so a new picture always comes back to be checked. Notion's API
+  can't make automations; it is set up by hand: **New automation**, trigger
+  **Property edited**, **Desktop Image**, add a second trigger for **Mobile
+  Image**, action **Edit property**, **Pictures checked**, unchecked.
+
+The **Pictures to describe** view lists the published, unhidden Work and Art
+rows whose **Picture words** says **Needs** or **Check**: a row leaves it
+when its words are written and its tick is set.
+
+Notion's formulas refuse a quantifier inside a quantified group (`(a+)?`),
+and one written that way can be accepted and then match nothing, so every
+row reads as needing words. So the formula squeezes each run of spaces to one first and reads
+`alt( text)? ?:`, never `alt(\s+text)?\s*:` as the code does.
+
+Notion's own **Alt text** setting on an image (its **⋯** menu) is not in its
+API, so the site never sees it: words written there reach no one. Write them
+in **Desktop Alt** and **Mobile Alt**, or in a body picture's caption as an
+`Alt:` line ([Pictures and alt text](field-notes.md#pictures-and-alt-text)).
 
 ### Work
 
@@ -1150,9 +1189,10 @@ people who can't see it, in its **Desktop Alt** and **Mobile Alt**, else its
 Text's `Alt:` lines
 ([A piece of work's own row](#a-piece-of-works-own-row)): upload a new
 picture, describe it there, never copying the code's words for its own file.
-The 🎃db's **Pictures described** column says, for each Work and Art row,
-whether every picture it holds has words, and its **Pictures to describe**
-view lists the rows that need them. A frame its row does not describe
+The row's **Picture words** says whether every picture has words, and the
+🎃db's **Pictures to describe** view lists the published rows still to
+describe or to check ([Keeping pictures described](#keeping-pictures-described)).
+A frame its row does not describe
 takes its slot's Site Copy row (`book.project.<id>.shot.desktop`,
 `portfolio.entry.<slug>.shot.phone`…). With neither, a frame showing the
 code's file has the code's words for it, and a frame showing a picture
