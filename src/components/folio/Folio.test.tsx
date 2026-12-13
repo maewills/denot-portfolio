@@ -1,6 +1,7 @@
 /**
  * The Selected Work book, with turns made instant (reduced motion), so what
- * is checked is where each control takes the reader, not the animation.
+ * is checked is where each control takes the reader, not the animation. The
+ * corner lift, which only motion draws, is checked with motion on.
  */
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -8,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 const track = vi.hoisted(() => vi.fn());
+const motion = vi.hoisted(() => ({ reduced: true }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
 vi.mock("next/image", () => ({
@@ -21,7 +23,7 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-vi.mock("@/lib/browser/use-reduced-motion", () => ({ useReducedMotion: () => true }));
+vi.mock("@/lib/browser/use-reduced-motion", () => ({ useReducedMotion: () => motion.reduced }));
 vi.mock("@/lib/analytics", () => ({ EVENTS: { workPageTurned: "work_page_turned" }, track }));
 
 import { projects } from "@/lib/site/projects";
@@ -296,5 +298,65 @@ describe("Folio", () => {
     nav.pathname = "/work/deadgoodclub";
     await render();
     expect(at()).toBe(projects.findIndex((p) => p.id === "deadgoodclub"));
+  });
+});
+
+describe("Folio, as it comes into view with motion", () => {
+  /** The book's case study links that can be pressed: none while the page is a picture of itself. */
+  const studyLinks = () => host.querySelectorAll("a[data-study]").length;
+
+  /** The book drawn afresh with motion on, seen at once, and the corner lift's moment come. */
+  async function lifted() {
+    await act(() => root.unmount());
+    root = createRoot(host);
+    await render();
+    book().getBoundingClientRect = () => ({ left: 0, width: 1000 }) as DOMRect;
+    await act(() => void vi.advanceTimersByTime(700));
+  }
+
+  let resting = 0;
+  beforeEach(() => {
+    resting = studyLinks();
+    motion.reduced = false;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+    // in view as soon as it is watched
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(private readonly reached: (entries: { isIntersecting: boolean }[]) => void) {}
+        observe() {
+          this.reached([{ isIntersecting: true }]);
+        }
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    motion.reduced = true;
+  });
+
+  it("lifts the first page's corner, its links plain words while it does", async () => {
+    expect(resting).toBeGreaterThan(0);
+    await lifted();
+    expect(studyLinks()).toBe(0);
+  });
+
+  it("has its case study links back the moment the keyboard comes into the book", async () => {
+    await lifted();
+    await act(() => region().focus());
+    expect(studyLinks()).toBe(resting);
+    expect(at()).toBe(0);
+  });
+
+  it("has them back the moment a pointer comes onto the book, and turns no page for it", async () => {
+    await lifted();
+    await act(() => {
+      book().dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }));
+    });
+    expect(studyLinks()).toBe(resting);
+    expect(at()).toBe(0);
+    expect(track).not.toHaveBeenCalled();
   });
 });

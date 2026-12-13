@@ -57,7 +57,7 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
     [projects]
   );
 
-  const { book, staged, leaf, turn, goTo, peek, bookHandlers } = useFlip({
+  const { book, staged, leaf, turn, goTo, peek, settlePeek, bookHandlers } = useFlip({
     count,
     index,
     setIndex,
@@ -107,6 +107,8 @@ export function Folio({ words, ids, shots }: { words: Words; ids?: readonly stri
         aria-label={t("book.label")}
         tabIndex={0}
         onKeyDown={onKeyDown}
+        // the keyboard in the book ends the corner lift, so its links are there to Tab to
+        onFocus={settlePeek}
         data-track-location="selected-works"
         data-folio-index={index}
       >

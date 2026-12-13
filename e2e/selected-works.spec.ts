@@ -190,6 +190,45 @@ test.describe("Selected Work on a wide screen", () => {
     await expectWork(page, 1);
   });
 
+  test("a press on Read the case study while the corner lifts opens the study, rather than turning the page", async ({ page }) => {
+    await returning(page);
+    // Whether the page was in the air when the pointer came onto the book,
+    // noted before the book hears it (listeners on the window, capturing).
+    // React hears the pointer come in from the pointerout of what it left,
+    // which comes before the pointerover of what it reached.
+    await page.addInitScript(() => {
+      const onBook = (node: EventTarget | null) => node instanceof Element && node.closest("[data-folio-index]") !== null;
+      const note = () => {
+        const seen = window as Window & { liftedOnArrival?: boolean };
+        seen.liftedOnArrival ??= Boolean(document.querySelector("[data-folio-index] [inert]"));
+      };
+      window.addEventListener("pointerout", (event) => onBook(event.relatedTarget) && !onBook(event.target) && note(), true);
+      window.addEventListener("pointerover", (event) => onBook(event.target) && note(), true);
+    });
+    await page.goto("/");
+    // Where the way into the study sits on the book at rest, before it comes into view.
+    const href = await study(page).filter({ visible: true }).getAttribute("href");
+    const spot = await page.evaluate(() => {
+      const book = document.querySelector("[data-folio-index] > div")!.getBoundingClientRect();
+      const link = [...document.querySelectorAll<HTMLElement>("[data-folio-index] a")].find(
+        (a) => a.textContent === "Read the case study" && a.checkVisibility(),
+      )!;
+      const box = link.getBoundingClientRect();
+      return { x: box.left - book.left + box.width / 2, y: box.top - book.top + box.height / 2 };
+    });
+    // The pointer is off the book as it comes into view, or the corner never lifts.
+    await page.mouse.move(4, 4);
+    await folio(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForFunction(() => document.querySelector("[data-folio-index] [inert]"), undefined, { polling: "raf", timeout: 10_000 });
+    const box = (await book(page).boundingBox())!;
+    await page.mouse.click(box.x + spot.x, box.y + spot.y);
+
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(panel(page).getByRole("heading", { level: 2, name: WORKS[0] })).toBeVisible();
+    await expect(folio(page)).toHaveAttribute("data-folio-index", "0");
+    expect(await page.evaluate(() => (window as Window & { liftedOnArrival?: boolean }).liftedOnArrival)).toBe(true);
+  });
+
   test("turns with the keyboard and with the controls under the book", async ({ page }) => {
     await openBook(page);
     await folio(page).focus();

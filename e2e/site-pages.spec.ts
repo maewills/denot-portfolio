@@ -1042,11 +1042,14 @@ test.describe("pencilled words", () => {
     const words = (await last.locator(".sr-only").textContent())!;
     expect(words).toMatch(/\d{4}/);
     await expect(dates.last()).toMatchAriaSnapshot(`- paragraph: "${words}"`);
-    // and a word is never broken over two lines, on the narrowest phone
+    // and a word is never broken over two lines, on the narrowest phone: its
+    // letters share one line as laid out (offsetTop), which the dates' tilt
+    // leaves alone, where on screen the tilt moves each letter a fraction of
+    // a pixel from the last
     await page.setViewportSize({ width: 320, height: 640 });
     for (const word of await dates.locator(".hw-word").all()) {
-      const tops = await word.locator(".hw-letter").evaluateAll((all) => new Set(all.map((l) => Math.round(l.getBoundingClientRect().top))).size);
-      expect(tops).toBe(1);
+      const lines = await word.locator(".hw-letter").evaluateAll((all) => new Set(all.map((l) => (l as HTMLElement).offsetTop)).size);
+      expect(lines).toBe(1);
     }
   });
 
