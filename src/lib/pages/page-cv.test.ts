@@ -11,7 +11,7 @@ const line = (text: string, item = false): PageLine => ({ text, item });
 const entry = (name: string, ...lines: string[]): PageEntry => ({ name, lines: lines.map((text) => line(text)) });
 const section = (name: string, lines: PageLine[] = [], entries: PageEntry[] = []): PageSection => ({ name, lines, entries });
 const body = (opening: PageLine[], ...sections: PageSection[]): PageBody => ({ opening: section("", opening), sections });
-const read = (b: PageBody) => CV_PAGE.words(b, {});
+const read = (b: PageBody, copy: Record<string, string> = {}) => CV_PAGE.words(b, copy);
 const textOf = (b: NewBlock) => (b[b.type] as { rich_text: { text: { content: string } }[] }).rich_text.map((r) => r.text.content).join("");
 const code = (key: string) => (DEFAULT_COPY as Record<string, string>)[key];
 
@@ -76,11 +76,40 @@ describe("CV_PAGE.words", () => {
     expect(slots["cv.job.3.place"]).toBe("");
   });
 
-  it("reads an Earlier entry as the earlier career, never as a job", () => {
-    const { slots, lists } = read(body([], section("Experience", [], [entry("Before that", "Ballet."), entry("Designer")])));
+  it("reads an Earlier entry as the break before her early work, never as a job", () => {
+    const { slots, lists } = read(body([], section("Experience", [], [entry("Designer"), entry("Before that", "Ballet.")])));
     expect(slots["cv.earlier"]).toBe("Ballet.");
+    expect(slots["cv.ui.heading.earlier"]).toBe("Before that");
     expect(lists["cv.job"]).toBe(1);
     expect(slots["cv.job.1.title"]).toBe("Designer");
+    expect(lists["cv.early"]).toBeUndefined();
+  });
+
+  it("reads the entries after the break as her early work: no dates, a place, the whole list", () => {
+    const { slots, lists } = read(
+      body([], section("Experience", [], [
+        entry("Designer", "Dates: 2021 to 2026"),
+        entry("Early work in the Bay Area", "I lived in California.", "And danced."),
+        entry("Specialist", "Organisation: Theatre", "Dates: 2008", "Client: Someone", "Place: San Jose, CA", "Ran the database."),
+        entry("Director", "Organization: Dance Co"),
+      ])),
+    );
+    expect(lists["cv.job"]).toBe(1);
+    expect(slots["cv.ui.heading.earlier"]).toBe("Early work in the Bay Area");
+    expect(slots["cv.earlier"]).toBe("I lived in California.\n\nAnd danced.");
+    expect(lists["cv.early"]).toBe(2);
+    expect(slots).toMatchObject({ "cv.early.1.title": "Specialist", "cv.early.1.organisation": "Theatre", "cv.early.1.place": "San Jose, CA", "cv.early.1.summary.1": "Ran the database." });
+    // undated by design: a Dates or Client line under early work is left out
+    expect(Object.keys(slots).filter((key) => key.startsWith("cv.early.1.") && /from|to|client/.test(key))).toEqual([]);
+    expect(Object.values(slots)).not.toContain("Someone");
+    expect(slots["cv.early.1.summary.2"]).toBeUndefined();
+    expect([slots["cv.early.2.organisation"], slots["cv.early.2.place"]]).toEqual(["Dance Co", ""]);
+  });
+
+  it("knows the break by the heading Site Copy gives it, too", () => {
+    const { slots, lists } = read(body([], section("Experience", [], [entry("Designer"), entry("Bay Area years", "Before London."), entry("Director")])), { "cv.ui.heading.earlier": "Bay Area years" });
+    expect(slots["cv.earlier"]).toBe("Before London.");
+    expect([lists["cv.job"], lists["cv.early"]]).toEqual([1, 1]);
   });
 
   it("reads each skills line as area and detail, the whole list", () => {
@@ -122,18 +151,21 @@ describe("CV_PAGE.blocks", () => {
     expect(texts.slice(at + 1, at + 4)).toContain(`Dates: ${code("cv.job.1.from")} to ${code("cv.job.1.to")}`);
   });
 
-  it("writes a job's place under its Dates, only for a job that has one", () => {
+  it("writes a job's place under its Dates", () => {
     const at = texts.indexOf(code("cv.job.3.title"));
     const dates = texts.indexOf(`Dates: ${code("cv.job.3.from")} to ${code("cv.job.3.to")}`, at);
     expect(texts[dates + 1]).toBe(`Place: ${code("cv.job.3.place")}`);
-    const first = texts.indexOf(code("cv.job.1.title"));
-    expect(texts.slice(first, texts.indexOf(code("cv.job.2.title")))).not.toContainEqual(expect.stringMatching(/^Place:/));
   });
 
-  it("writes the earlier career under an Earlier entry, and the closing as the last part", () => {
-    const earlier = texts.indexOf("Earlier");
+  it("writes the break and her early work after the jobs, undated, and the closing as the last part", () => {
+    const earlier = texts.indexOf(code("cv.ui.heading.earlier"));
     expect(blocks[earlier].type).toBe("heading_3");
+    expect(earlier).toBeGreaterThan(texts.indexOf(code("cv.job.4.title")));
     expect(texts[earlier + 1]).toBe(code("cv.earlier"));
+    const early = texts.indexOf(code("cv.early.1.title"), earlier);
+    expect(blocks[early].type).toBe("heading_3");
+    expect(texts.slice(early + 1, early + 3)).toEqual([`Organisation: ${code("cv.early.1.organisation")}`, `Place: ${code("cv.early.1.place")}`]);
+    expect(texts.slice(earlier, texts.indexOf(code("cv.ui.heading.skills")))).not.toContainEqual(expect.stringMatching(/^Dates:/));
     expect(texts.slice(-2)).toEqual([code("cv.closing.heading"), code("cv.closing.body")]);
   });
 

@@ -88,6 +88,35 @@ describe("the CV page", () => {
     expect(document.querySelector(".pg-cv-jobs")?.textContent).not.toContain(DEFAULT_COPY["cv.job.3.client"]);
   });
 
+  it("draws the break before her early work, then that work with its place and no dates", async () => {
+    await draw({
+      cv: body(
+        h2("Experience"),
+        ...jobs(2),
+        h3("Early work in the Bay Area"),
+        p("Before London, California."),
+        p("And the arts."),
+        h3("Specialist"),
+        p("Organisation: Theatre"),
+        p("Dates: 2008 to 2011"),
+        p("Place: San Jose, CA"),
+        p("Ran the database."),
+        h3("Director"),
+        p("Organisation: Dance Co"),
+      ),
+    });
+    expect(document.querySelectorAll(".pg-cv-jobs > li")).toHaveLength(2);
+    const group = document.querySelector(".pg-cv-break")!;
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.querySelector("h3")!.textContent).toBe("Early work in the Bay Area");
+    expect(texts(".pg-body", group as HTMLElement)).toEqual(["Before London, California.", "And the arts."]);
+    const early = [...document.querySelectorAll(".pg-cv-early > li")];
+    expect(early.map((item) => item.querySelector("h4")?.textContent)).toEqual(["Specialist, Theatre", "Director, Dance Co"]);
+    expect(texts(".pg-cv-place")).toEqual(["San Jose, CA"]);
+    expect(document.querySelector(".pg-cv-early")!.textContent).not.toMatch(/2008|2011/);
+    expect(texts(".pg-body", early[0] as HTMLElement)).toEqual(["Ran the database."]);
+  });
+
   it("pencils a job's place after its years", async () => {
     await draw({ cv: body(h2("Experience"), h3("Designer"), p("Organisation: Acme"), p("Client: Google"), p("Dates: Jun 2021 to Feb 2026"), p("Place: London"), h3("Founder"), p("Dates: 2026 to present")) });
     expect(texts(".pg-cv-dates")).toEqual(["Client: Google · Jun 2021 to Feb 2026 · London", "2026 to present"]);

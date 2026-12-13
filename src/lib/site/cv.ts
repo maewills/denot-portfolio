@@ -23,6 +23,14 @@ export type Job = {
   founded?: boolean;
 };
 
+/** A piece of her early work: undated, by design. */
+export type EarlyJob = {
+  title: string;
+  organisation: string;
+  place?: string;
+  summary: string[];
+};
+
 export type Skill = {
   area: string;
   detail: string;
@@ -60,6 +68,7 @@ export const CV = {
       organisation: "Starboard Manifest",
       from: "Mar 2026",
       to: "present",
+      place: "London, England",
       founded: true,
       summary: [
         "Designed, built, and launched a vision-board app for iOS, Android and the web.",
@@ -71,6 +80,7 @@ export const CV = {
       organisation: "The Dead Good Club",
       from: "2026",
       to: "present",
+      place: "London, England",
       founded: true,
       summary: [
         "Brand, product, web and experience design for a community and periodical on AI ethics, digital media literacy and attention health.",
@@ -83,7 +93,7 @@ export const CV = {
       client: "Google",
       from: "Jun 2021",
       to: "Feb 2026",
-      place: "London",
+      place: "London, England",
       summary: [
         "Learning systems, digital journeys and communications across Waymo, Chromebook, Made by Google and Google Retail Training.",
         "I rebuilt the annual retail certification as a non-linear path where experienced staff could test out of what they already knew, and rewrote every assessment question against its supporting content, lifting engagement 22% and certification completions 17%. I also built Waymo’s five-phase communications framework, reshaped Learn Chromebook’s learner journey into one connected experience, grew the Ambassador programme, and set up the AI workflows and human-review practice the team used in localisation, QA, and personalisation.",
@@ -94,21 +104,46 @@ export const CV = {
       organisation: "Digital Strategy Consulting and Digital Training Academy",
       from: "Nov 2011",
       to: "Jun 2021",
-      place: "London",
+      place: "London, England",
       summary: [
         "Digital learning, products and transformation programmes for Mastercard, Unilever, Coca-Cola, Diageo and PwC, reaching more than 40,000 people across 30+ countries.",
         "I combined stakeholder and learner research with learning strategy, curriculum, content, platform experience and communications, designed and maintained the CRM architecture, and built the integrations between learning platforms, and 3rd party tools that took the manual handling out of learner journeys. I delivered online and blended programmes and workshops for international teams, and used behavioural data and assessment to improve what was already in the field.",
       ],
     },
-    {
-      title: "CRM and Digital Experience Manager",
-      organisation: "Children’s Musical Theater",
-      from: "2007",
-      to: "2011",
-      summary: ["I managed the subscriber email programme, and grew both engagement and revenue."],
-    },
   ] satisfies Job[] as Job[],
-  earlier: "Earlier in my career, I worked as a ballet dancer, dance teacher, and Assistant Director of a modern dance company.",
+  /** The line that opens her undated early work (its heading is
+   *  `cv.ui.heading.earlier`). */
+  earlier:
+    "Before moving to London in 2011, I lived and worked in the San Francisco Bay Area, California. My work spanned dance, theatre, and the arts, both on stage and behind the scenes. It’s where I learned to embrace new ideas, work at pace with innovation, and make things happen on small budgets.",
+  /** Her early work, after the dated jobs: no dates or years, by design. */
+  earlierWork: [
+    {
+      title: "CRM and Digital Operations Specialist",
+      organisation: "Children’s Musical Theater",
+      place: "San Jose, CA",
+      summary: [
+        "I turned scattered spreadsheets into one clean performer, guardian, and donor database, led the CRM migration behind it, and helped train the team and roll it out.",
+        "I ran the 50,000-subscriber newsletter programme with segmentation and A/B testing, holding open and click rates above sector benchmarks, that contributed to the rise in revenue and lift in email engagement. I also proposed and managed the pivot that got the stalled website project shipped.",
+      ],
+    },
+    {
+      title: "Marketing and Events Director",
+      organisation: "sjDANCEco",
+      place: "San Jose, CA",
+      summary: [
+        "I managed all of the festival logistics for the annual dance festival in downtown San Jose: while also building a caring partnership with each of the dance troupes participating, achieving meaningful impact for the community as a whole.",
+        "Maintained and developed the registration, scheduling, sponsors, budgets, partnerships, and digital infrastructure. Year round I kept the company’s books, prepared grant applications, ran the administration, and supported the season’s other performances.",
+      ],
+    },
+    {
+      title: "Web and Digital Marketing",
+      organisation: "Institute for Unpopular Culture",
+      place: "San Francisco, CA",
+      summary: [
+        "Web and email marketing for an arts institute and the seminal punk label CD Presents. I designed and deployed the HTML newsletters for both organisations, maintained the websites, domains and hosting, and managed the RSS feeds and digital content.",
+      ],
+    },
+  ] satisfies EarlyJob[] as EarlyJob[],
   skills: [
     {
       area: "Product and UX design",

@@ -10,6 +10,7 @@ import { each, entries, fields, read, readWords, writeList, writeWords, type Fie
 
 const CV_FIELDS = fields(["range", "earlier"]);
 const JOB_FIELDS = fields(["title", "organisation", "client", "from", "to", "place"], ["client", "place"]);
+const EARLY_FIELDS = fields(["title", "organisation", "place"], ["place"]);
 const SKILL_FIELDS = fields(["area", "detail"]);
 const EDUCATION_FIELDS = fields(["award", "school", "place"], ["place"]);
 const CLOSING_FIELDS = fields(["heading", "body"]);
@@ -18,6 +19,7 @@ const CV_WORK_FIELDS = fields(["name", "summary"]);
 /* Each entry's slot keys, spelled once (./entry-words.ts). A job's `summary` is its items' key without their number. */
 const cvKey = (field: FieldOf<typeof CV_FIELDS>) => slotPath("cv", field);
 export const jobKey = (n: number, field: FieldOf<typeof JOB_FIELDS> | "summary") => slotPath("cv", "job", n, field);
+export const earlyKey = (n: number, field: FieldOf<typeof EARLY_FIELDS> | "summary") => slotPath("cv", "early", n, field);
 export const skillKey = (n: number, field: FieldOf<typeof SKILL_FIELDS>) => slotPath("cv", "skill", n, field);
 export const educationKey = (n: number, field: FieldOf<typeof EDUCATION_FIELDS>) => slotPath("cv", "education", n, field);
 const closingKey = (field: FieldOf<typeof CLOSING_FIELDS>) => slotPath("cv", "closing", field);
@@ -31,6 +33,10 @@ export function writeCvDefaults(out: PageWordsOut): void {
   CV.experience.forEach((job, i) => {
     writeWords(out, JOB_FIELDS, (field) => jobKey(i + 1, field), job);
     writeList(out, jobKey(i + 1, "summary"), job.summary);
+  });
+  CV.earlierWork.forEach((job, i) => {
+    writeWords(out, EARLY_FIELDS, (field) => earlyKey(i + 1, field), job);
+    writeList(out, earlyKey(i + 1, "summary"), job.summary);
   });
   CV.skills.forEach((skill, i) => writeWords(out, SKILL_FIELDS, (field) => skillKey(i + 1, field), skill));
   CV.education.forEach((q, i) => writeWords(out, EDUCATION_FIELDS, (field) => educationKey(i + 1, field), q));
@@ -61,6 +67,10 @@ export function cvWithWords(t: Read): CvWords {
           ...(CV.experience[n - 1]?.founded ? { founded: true } : {}),
         },
       ];
+    }),
+    earlierWork: entries(t, CV.earlierWork.length, (n) => earlyKey(n, "title")).flatMap((n) => {
+      const job = readWords(EARLY_FIELDS, (field) => read(t, earlyKey(n, field)));
+      return job.title ? [{ ...job, summary: itemsOf(t, earlyKey(n, "summary"), CV.earlierWork[n - 1]?.summary.length ?? 0) }] : [];
     }),
     skills: entries(t, CV.skills.length, (n) => skillKey(n, "area"))
       .map((n) => readWords(SKILL_FIELDS, (field) => read(t, skillKey(n, field))))

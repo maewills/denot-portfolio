@@ -165,9 +165,42 @@ export default async function CvPage() {
                 </li>
               ))}
             </ol>
-            <p className="pg-body" data-enter="">
-              {cv.earlier}
-            </p>
+            {/* the break before her early work, which carries no dates or years */}
+            <div className="pg-cv-break" aria-labelledby="cv-earlier" role="group">
+              <h3 id="cv-earlier" data-enter="">
+                {t("cv.ui.heading.earlier")}
+              </h3>
+              {cv.earlier
+                .split(/\n{2,}/)
+                .filter(Boolean)
+                .map((paragraph) => (
+                  <p key={paragraph} className="pg-body" data-enter="">
+                    {paragraph}
+                  </p>
+                ))}
+            </div>
+            {cv.earlierWork.length ? (
+              <ul className="pg-cv-early">
+                {cv.earlierWork.map((job) => (
+                  <li key={`${job.title}-${job.organisation}`} data-enter="">
+                    <h4>
+                      {job.organisation ? `${job.title}, ` : job.title}
+                      {job.organisation ? <span>{job.organisation}</span> : null}
+                    </h4>
+                    {job.place ? (
+                      <p className="pg-cv-place">
+                        <Handwritten className="pencil-caps" delay={DATES_WAIT} text={job.place} />
+                      </p>
+                    ) : null}
+                    {job.summary.map((line) => (
+                      <p key={line} className="pg-body">
+                        {line}
+                      </p>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </section>
 

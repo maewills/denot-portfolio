@@ -1180,6 +1180,7 @@
 }
 .pg-cv-work,
 .pg-cv-jobs,
+.pg-cv-early,
 .pg-cv-education {
   margin: 0;
   padding: 0;
@@ -1195,7 +1196,8 @@
   }
 }
 .pg-cv-work h3,
-.pg-cv-jobs h3 {
+.pg-cv-jobs h3,
+.pg-cv-early h4 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
   font-size: 1.5rem;
@@ -1216,21 +1218,54 @@
   }
 }
 .pg-cv-work .pg-body,
-.pg-cv-jobs .pg-body {
+.pg-cv-jobs .pg-body,
+.pg-cv-early .pg-body {
   margin-bottom: 0.4rem;
   font-size: 1rem;
 }
-.pg-cv-jobs li {
+.pg-cv-jobs li,
+.pg-cv-early li {
   margin-bottom: 1.75rem;
 }
-.pg-cv-jobs h3 span {
+.pg-cv-jobs h3 span,
+.pg-cv-early h4 span {
   font-style: italic;
   font-weight: 400;
 }
+/* The break before her early work: a flourish, its heading in the labels'
+   small capitals, and the line that sets the scene; the work under it is
+   undated */
+.pg-cv-break {
+  margin: 0.5rem 0 1.75rem;
+}
+.pg-cv-break::before {
+  content: "";
+  display: block;
+  width: min(12rem, 60%);
+  height: 1.6rem;
+  margin: 0 0 1.25rem;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-flourish) left center / contain no-repeat;
+  mask: var(--orn-flourish) left center / contain no-repeat;
+}
+.pg-cv-break h3 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--k-8a3a05);
+}
+.pg-cv-break .pg-body {
+  font-size: 1rem;
+}
+
 /* Dates as a borrowing record, pencilled in under each job and written as
    they come into view (.pencil-caps, Handwritten): the pencil's colour,
    which holds 4.5:1 on the paper, through its light grain (WCAG 1.4.3) */
-.pg-cv-dates {
+.pg-cv-dates,
+.pg-cv-place {
   display: inline-block;
   margin: 0 0 0.5rem;
   font-size: 0.74rem;

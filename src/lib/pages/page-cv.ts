@@ -4,7 +4,7 @@
  * every Page row's body reads.
  */
 import { CV_WORK } from "@/lib/site/portfolio";
-import { cvWithWords, cvWorkKey, cvWorkWithWords, educationKey, jobKey, skillKey } from "@/lib/copy/cv";
+import { cvWithWords, cvWorkKey, cvWorkWithWords, earlyKey, educationKey, jobKey, skillKey } from "@/lib/copy/cv";
 import type { SiteCopy } from "@/lib/copy/slots";
 import { slotPath } from "@/lib/copy/reader";
 import type { T } from "@/lib/copy/words";
@@ -39,10 +39,16 @@ const SCHOOL_FIELDS = fieldSet({
   place: ["Place", "Where"],
 });
 
-/** The names of the Experience entry that holds the line about her earlier
- *  career; the first is the one it is written with. */
+/** The names of the Experience entry that opens her undated early work (its
+ *  heading, `cv.ui.heading.earlier`, and its line, `cv.earlier`): these, the
+ *  heading's words as the site has them, or any name that starts with Early
+ *  or Earlier ("Early work in the Bay Area"). */
 const EARLIER_NAMES = ["Earlier", "Earlier in my career", "Earlier career", "Before that"] as const;
 const EARLIER = new Set(EARLIER_NAMES.map(headingKey));
+const isEarlier = (name: string, copy: SiteCopy) => {
+  const key = headingKey(name);
+  return EARLIER.has(key) || /^earl(y|ier)\b/.test(key) || namesOf(copy, "cv.ui.heading.earlier").some((known) => headingKey(known) === key);
+};
 
 /** How a Dates line may join its two years, tried in turn. */
 const DATES = [/^(.+?)\s+(?:to|until|till)\s+(.+)$/i, /^(.+?)\s*\u2013\s*(.+)$/, /^(.+?)\s*,\s*(.+)$/, /^(.+?)\s+-\s+(.+)$/, /^(.*\d)-(\S.*)$/];
@@ -65,9 +71,12 @@ export function datesOf(value: string): { from?: string; to?: string } {
  *  - What I do: its list items are `cv.do.*`, a paragraph is `cv.range`;
  *  - Selected work: each Heading 3 a piece of work's name, its lines its summary;
  *  - Experience: each Heading 3 a job's title, with `Organisation:`, `Client:`
- *    and `Dates:` lines, its other lines the job's; an entry called Earlier
- *    (or Earlier in my career) holds `cv.earlier`. The body's jobs are the CV's
- *    whole list, in order: more or fewer than the code's;
+ *    `Dates:` and `Place:` lines, its other lines the job's. The body's jobs
+ *    are the CV's whole list, in order: more or fewer than the code's. An
+ *    entry called Early work... (or Earlier) is the break before her undated
+ *    early work: its name `cv.ui.heading.earlier`, its lines `cv.earlier`, and
+ *    each entry after it a piece of early work (`cv.early.*`): a title, with
+ *    `Organisation:` and `Place:` lines, its other lines its own, no dates;
  *  - Skills and tools: each line `Area: detail`, the whole list;
  *  - Education: each Heading 3 an award, with `School:` and `Place:` lines, the whole list;
  *  - and the closing: a last heading the CV does not know, after its own
@@ -96,9 +105,13 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
   });
 
   const experience = known.experience?.entries ?? [];
-  const earlier = experience.filter((entry) => EARLIER.has(headingKey(entry.name))).flatMap((entry) => entry.lines);
-  put("cv.earlier", paragraphs(earlier), earlier);
-  const jobs = experience.filter((entry) => entry.name && !EARLIER.has(headingKey(entry.name)));
+  const at = experience.findIndex((entry) => entry.name && isEarlier(entry.name, copy));
+  const breaker = at < 0 ? undefined : experience[at];
+  if (breaker) {
+    put("cv.ui.heading.earlier", breaker.name, breaker);
+    put("cv.earlier", paragraphs(breaker.lines), breaker.lines);
+  }
+  const jobs = (at < 0 ? experience : experience.slice(0, at)).filter((entry) => entry.name);
   jobs.forEach((job, i) => {
     const k = (field: Parameters<typeof jobKey>[1]) => jobKey(i + 1, field);
     put(k("title"), job.name, job);
@@ -125,6 +138,24 @@ function cvWords(body: PageBody, copy: SiteCopy): PageWords {
     list(k("summary"), lines);
   });
   count(slotPath("cv", "job"), jobs.length, jobs.flatMap((job) => [job, ...job.lines]));
+
+  // her early work: undated, so a Dates or Client line under one is left out
+  const early = at < 0 ? [] : experience.slice(at + 1).filter((entry) => entry.name);
+  early.forEach((job, i) => {
+    const k = (field: Parameters<typeof earlyKey>[1]) => earlyKey(i + 1, field);
+    put(k("title"), job.name, job);
+    let place: PageLine | undefined;
+    const lines: Said[] = [];
+    for (const line of job.lines) {
+      const field = JOB_FIELDS.read(line.text);
+      if (!field) lines.push(line);
+      else if (field[0] === "organisation") put(k("organisation"), field[1], line);
+      else if (field[0] === "place") place = { ...line, text: field[1] };
+    }
+    set(k("place"), place?.text ?? "", place ?? [job, ...job.lines]);
+    list(k("summary"), lines);
+  });
+  count(slotPath("cv", "early"), early.length, early.flatMap((job) => [job, ...job.lines]));
 
   const skills = linesOf(known.skills);
   skills.forEach((line, i) => {
@@ -177,8 +208,14 @@ function cvBlocks(t: T): NewBlock[] {
       ...(job.place ? [JOB_FIELDS.line("place", job.place)] : []),
       ...job.summary.map(p),
     ]),
-    h3(EARLIER_NAMES[0]),
-    p(cv.earlier),
+    h3(t("cv.ui.heading.earlier")),
+    ...cv.earlier.split(/\n{2,}/).filter(Boolean).map(p),
+    ...cv.earlierWork.flatMap((job) => [
+      h3(job.title),
+      ...(job.organisation ? [JOB_FIELDS.line("organisation", job.organisation)] : []),
+      ...(job.place ? [JOB_FIELDS.line("place", job.place)] : []),
+      ...job.summary.map(p),
+    ]),
     h2(t("cv.ui.heading.skills")),
     ...cv.skills.map((skill) => li(labelLine(skill.area, skill.detail))),
     h2(t("cv.ui.heading.education")),

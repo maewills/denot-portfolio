@@ -307,6 +307,7 @@ describe("a CV body", () => {
       "cv.skill.1.detail": "Figma, research",
       "cv.skill.2.area": "Code",
       "cv.skill.2.detail": "Next.js: and more",
+    "cv.ui.heading.earlier": "Earlier in my career",
       "cv.education.1.award": "BFA Dance",
       "cv.education.1.school": "Cornish College of the Arts",
       "cv.education.1.place": "Seattle",

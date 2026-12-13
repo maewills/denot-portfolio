@@ -452,6 +452,7 @@ const WRITTEN = {
   "cv.ui.heading.what": "What I do",
   "cv.ui.heading.work": "Selected work",
   "cv.ui.heading.experience": "Experience",
+  "cv.ui.heading.earlier": "Early work in the Bay Area",
   "cv.ui.heading.skills": "Skills and tools",
   "cv.ui.heading.education": "Education",
   "cv.ui.client": "Client: {client}",
@@ -601,7 +602,7 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // question with no title, area, award or question is left out whole; a job
   // may go without its client or its place, a qualification its place
   ...Object.keys(pagesCopyDefaults()).filter((key) =>
-    /^(cv\.intro\.\d+|cv\.job\.\d+\.(title|client|place|summary\.\d+)|cv\.skill\.\d+\.area|cv\.education\.\d+\.(award|place)|profile\.facet\.\d+\.body\.\d+|profile\.question\.\d+\.q)$/.test(key),
+    /^(cv\.intro\.\d+|cv\.job\.\d+\.(title|client|place|summary\.\d+)|cv\.early\.\d+\.(title|place|summary\.\d+)|cv\.skill\.\d+\.area|cv\.education\.\d+\.(award|place)|profile\.facet\.\d+\.body\.\d+|profile\.question\.\d+\.q)$/.test(key),
   ),
   ...Object.keys(projectCopyDefaults()).filter((key) => /^book\.project\.[^.]+\.((decision|outcome|note|stack)\.\d+|proof\.(figure|caption))$/.test(key)),
   // the lists a Page row's body gives whole on the other pages: an Art

@@ -107,14 +107,23 @@ export function cvJsonLd(copy: SiteCopy, portrait?: string) {
             { "@id": ORGANIZATION_ID },
             ...cv.experience.filter((job) => job.organisation && !ended(job.to)).map((job) => ({ "@type": "Organization", name: job.organisation })),
           ],
-          hasOccupation: cv.experience.map((job) => ({
-            "@type": "Role",
-            roleName: job.title,
-            startDate: isoDate(job.from),
-            ...(ended(job.to) ? { endDate: isoDate(job.to) } : {}),
-            hasOccupation: { "@type": "Occupation", name: job.title },
-            ...(job.organisation ? { memberOf: { "@type": "Organization", name: job.organisation } } : {}),
-          })),
+          hasOccupation: [
+            ...cv.experience.map((job) => ({
+              "@type": "Role",
+              roleName: job.title,
+              startDate: isoDate(job.from),
+              ...(ended(job.to) ? { endDate: isoDate(job.to) } : {}),
+              hasOccupation: { "@type": "Occupation", name: job.title },
+              ...(job.organisation ? { memberOf: { "@type": "Organization", name: job.organisation } } : {}),
+            })),
+            // her early work: undated on the CV, so undated here
+            ...cv.earlierWork.map((job) => ({
+              "@type": "Role",
+              roleName: job.title,
+              hasOccupation: { "@type": "Occupation", name: job.title },
+              ...(job.organisation ? { memberOf: { "@type": "Organization", name: job.organisation } } : {}),
+            })),
+          ],
           alumniOf: cv.education.map((q) => ({ "@type": "CollegeOrUniversity", name: q.school })),
           hasCredential: cv.education.map((q) => ({
             "@type": "EducationalOccupationalCredential",

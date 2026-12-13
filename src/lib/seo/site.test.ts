@@ -98,13 +98,15 @@ describe("who the site says Megan is", () => {
     expect(subject["@id"]).toBe(PERSON_ID);
     expect((subject.alumniOf as { name: string }[]).map((s) => s.name)).toContain("Cornish College of the Arts");
     const roles = subject.hasOccupation as { startDate: string; endDate?: string }[];
-    expect(roles).toHaveLength(CV.experience.length);
+    expect(roles).toHaveLength(CV.experience.length + CV.earlierWork.length);
+    // her early work is undated there too
+    for (const role of roles.slice(CV.experience.length)) expect(role.startDate).toBeUndefined();
     // a job still held has no end date
     expect(roles[0].endDate).toBeUndefined();
     expect(roles[2]).toMatchObject({ startDate: "2021-06", endDate: "2026-02" });
     // a month and year ("Mar 2026") is told as ISO 8601
     expect(roles[0].startDate).toBe("2026-03");
-    for (const role of roles) expect(role.startDate).toMatch(/^\d{4}(-\d{2})?$/);
+    for (const role of roles.slice(0, CV.experience.length)) expect(role.startDate).toMatch(/^\d{4}(-\d{2})?$/);
   });
 
   it("writes a CV date as ISO 8601, leaving what it cannot read", () => {

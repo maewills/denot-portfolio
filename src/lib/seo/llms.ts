@@ -78,7 +78,12 @@ export function llmsText(
       (job) =>
         `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to}${job.place ? `, ${job.place}` : ""}.`,
     ),
-    `- ${cv.earlier}`,
+    "",
+    `### ${t("cv.ui.heading.earlier")}`,
+    "",
+    cv.earlier,
+    "",
+    ...cv.earlierWork.map((job) => `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.place ? `, ${job.place}` : ""}.`),
     "",
     "## Education",
     "",
