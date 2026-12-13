@@ -340,10 +340,10 @@ page on a phone and on a wide screen:
   assistants quote. Keep it one sentence, in the third person, starting with
   her full name.
 - **Client work (`portfolio.entry.google-retail-training.*`,
-  `…waymo-learning-journeys.*`, `…learn-chromebook.*`, and the CV's jobs)
-  carries no figures**: no percentages, scores, head-counts or reach. The
-  site's tests check the code's words; they cannot check Notion's, so keep
-  to it there too.
+  `…waymo-learning-journeys.*` and `…learn-chromebook.*`) carries no
+  figures**: no percentages, scores, head-counts or reach. The site's tests
+  check the code's words; they cannot check Notion's, so keep to it there
+  too. The CV's jobs may carry figures (her call, December 2026).
 - **Only `hello@denot.app`** belongs in any slot. Never a personal address
   or a phone number.
 - **`terms.updated` and `privacy.updated`** are the dates the pages say they
@@ -439,7 +439,7 @@ them out to the pixel as before.
 | `src/lib/media/bandcamp.ts`, `src/lib/content/bandcamp-tracks.ts`, `src/components/art/ArtTrack.tsx` | Knowing a track on Bandcamp and reading its page for its number, name and cover; fetching that page on the server, kept a day, and the cover passed through the media route; the track in its frame, its player loaded only when pressed |
 | `src/lib/pages/body-blocks.ts` | The blocks a Page or Work row's body is read in (a heading, a line, its words and its opening bold) and a page's words are written as |
 | `src/lib/pages/page-body.ts` | Reading a Page row's page into its page's slots (`readPageBody`, `pageWords`), and writing a page's words as a body (`pageBodyBlocks`, `npm run notion:page-body`) |
-| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest, and `page-lines.ts` holds what both kinds share (the body's lines and sections, the words a body fills, and the helpers that name a part and match its entries). Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its Earlier entry and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings with one matcher (`matchByName`, `page-lines.ts`) by different rules (a heading neither knows, a part written twice, a divider, a bold label), each rule an option of the matcher's where it is a matching rule, which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
+| `src/lib/pages/page-cv.ts`, `page-about.ts`, `page-links.ts`, `page-own.ts` | The CV, About and Links pages' own readers and writers, and what they share; `outlined-pages.ts` and `page-outline.ts` declare and read the rest, and `page-lines.ts` holds what both kinds share (the body's lines and sections, the words a body fills, and the helpers that name a part and match its entries). Both kinds stay: the outline says what a page holds as data, and a page whose body needs more than its pieces (the CV's dates, its break before her early work and its closing, About's opening fields and profile handles, Links' buttons by name) keeps a reader of its own. The two sort a body's headings with one matcher (`matchByName`, `page-lines.ts`) by different rules (a heading neither knows, a part written twice, a divider, a bold label), each rule an option of the matcher's where it is a matching rule, which `page-own.ts` lists, as [How the page is read](#how-the-page-is-read) says for a divider |
 | `src/lib/pages/field-lines.ts` | Every page's labelled lines, read and written one way: `Label: value`, a bold label, "Area: detail", and a page's own fields from one table (`fieldSet`), so a line is written with a label it is read back by |
 | `src/lib/pages/page-words.ts` | The Page rows' words laid over their page's slots |
 | `src/lib/content/work-pictures.ts`, `src/lib/site/shots.ts` | Which picture fills each frame of the work: the Work row's, a shot slot's, or the code's file |
@@ -753,20 +753,35 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
 | (the words before the first heading), and **Profile** (or Intro, Introduction, About me) | The opening paragraphs | `cv.intro.1`… |
 | **What I do** (or What I can do, Services) | List items: what she does, one each. A paragraph: the line under them | `cv.do.1`…, `cv.range` |
 | **Selected work** (or Work, Projects) | A Heading 3 for each piece of work, its name; the paragraph under it, its summary. Matched by name | `cv.work.<n>.name`, `.summary` |
-| **Experience** (or Work experience, Career, Employment) | A Heading 3 for each job, its title, then `Organisation:`, `Client:` and `Dates:` lines and the job's own lines. A Heading 3 called **Earlier** (or Earlier in my career) holds the line about her earlier career | `cv.job.<n>.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…, and `cv.earlier` |
+| **Experience** (or Work experience, Career, Employment) | A Heading 3 for each job, its title, then `Organisation:`, `Client:`, `Dates:` and `Place:` lines and the job's own lines. A Heading 3 whose name starts with **Early** or **Earlier** (such as Early work in the Bay Area), or is the heading's words as the site has them, is the break before her early work: its name the break's heading, its paragraphs the lines under it. Each Heading 3 after it is a piece of early work: its title, then `Organisation:` and `Place:` lines and its own lines, never dates | `cv.job.<n>.title`, `.organisation`, `.client`, `.from`, `.to`, `.place`, `.summary.1`…; `cv.ui.heading.earlier`, `cv.earlier`; `cv.early.<n>.title`, `.organisation`, `.place`, `.summary.1`… |
 | **Skills and tools** (or Skills, Tools) | Each line `Area: detail`, split at the first colon | `cv.skill.<n>.area`, `.detail` |
-| **Education** (or Qualifications) | A Heading 3 for each award, then `School:` and `Place:` lines | `cv.education.<n>.award`, `.school`, `.place` |
+| **Education** (or Qualifications) | A Heading 3 for each award, then `School:` and `Place:` lines, either left out where it has none. A certification's awarding body goes on its `School:` line; an award with Certified, Certificate or Certification in it is told to search engines as a certificate from that body | `cv.education.<n>.award`, `.school`, `.place` |
+| **Writing and ideas** (or Writing, Ideas, Writing and talks, Field notes) | Its first paragraphs: what she writes. A line `Label: Title · Title · Title`: her recent notes, each a Field Note's title (or a line ending in a colon, then a list item for each). The paragraphs after: what she is open to. The part is the body's whole: a line it leaves out is left off | `cv.ui.heading.writing`, `cv.writing.intro`, `.label`, `.note.1`…, `.open` |
 | The last heading, one the CV does not know | The closing: its heading, and the paragraphs under it | `cv.closing.heading`, `cv.closing.body` |
 
 - The CV and the quote on the About page show the opening paragraphs from
   the second on (a single paragraph is shown as it is). The first, the line
   that introduces her by name, is kept with them.
 - **Dates** takes `2021 to 2026`, `2021–2026`, `2021 - 2026` or
-  `2026 to present`; one year alone is when the job began. **Organisation**
-  also reads Organization or Company.
-- **Client** and **Place** belong to that one entry: leave the line out and
-  the job names no client, the qualification no place. Leave out
-  `Organisation:`, `Dates:`, `School:` or a job's lines, and the entry keeps
+  `2026 to present`, with or without a month (`Jun 2021 to Feb 2026`); one
+  date alone is when the job began. Search engines are told a month as
+  `2021-06`. **Organisation** also reads Organization or Company; a job's
+  **Place** (where it was, such as London) also reads Where or Location, and
+  shows after its dates.
+- **Her recent notes link themselves.** Each title under Writing and ideas
+  is linked to the live Field Note of that title (its case, spacing and a
+  closing full stop aside). Rename a note in Notion and write the new title
+  here too, or it shows as plain words; a title with no note yet is shown
+  as it is, and becomes a link the minute the note goes live.
+- **Early work is undated, by design.** A `Dates:` or `Client:` line under
+  an entry after the break is left out. The early work is the whole list:
+  write each piece, as the starting body does. The page draws the break as
+  a flourish and a small-capitals heading, then each piece with its place
+  pencilled where a job's dates would be.
+- **Client**, **Place** and **School** belong to that one entry: leave the
+  line out and the job names no client or place, the qualification no school
+  or place (as a certification may). Leave out `Organisation:`, `Dates:` or a
+  job's lines, and the entry keeps
   the words the page had at that place in the list; write them for every
   entry, as the starting body does.
 - **The closing** is the body's last heading when the CV does not know it and
@@ -792,13 +807,18 @@ I'm comfortable moving between strategy, research, interaction design, ...
 I rebuilt the engagement architecture and certification pathways for Google Retail Training.
 
 ## Experience
-### Digital Experience Designer and Enablement Lead
+### Experience Design and Enablement
 Organisation: Quadmark
 Client: Google
-Dates: 2021 to 2026
-I worked across Waymo, Chromebook, Made by Google, and Google Retail Training.
-### Earlier
-Earlier in my career, I worked as a ballet dancer, dance teacher, and ...
+Dates: Jun 2021 to Feb 2026
+Place: London, England
+Learning systems, digital journeys and communications across Waymo, ...
+### Early work in the Bay Area
+Before moving to London in 2011, I lived and worked in the San Francisco ...
+### CRM and Digital Operations Specialist
+Organisation: Children's Musical Theater
+Place: San Jose, CA
+I turned scattered spreadsheets into one clean performer, guardian, ...
 
 ## Skills and tools
 - Product and UX design: User research, journey mapping, usability testing, ...
@@ -808,7 +828,12 @@ Earlier in my career, I worked as a ballet dancer, dance teacher, and ...
 School: Cornish College of the Arts
 Place: Seattle
 
-## Let's make something people want to move through
+## Writing and ideas
+I write about AI, learning, attention, and the ways digital experiences ...
+Recent field notes: Why Learning Experiences Should Be Designed Like ... · Designing for Attention and Curiosity Online
+I am open to editorial commissions, talks, and collaborations in that orbit.
+
+## Let's turn your idea into a story of its own
 If you're working on a digital product, learning experience, website, ...
 ```
 

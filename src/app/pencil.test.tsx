@@ -56,7 +56,8 @@ describe("every pencilled word", () => {
 
   it("is in the CV's dates, the slip's dates and a case study's year, as well as the handwriting", () => {
     const where = (cls: string) => pencilled.filter(({ classes }) => classes.includes(cls)).map(({ file }) => file).sort();
-    expect(where("pencil-caps")).toEqual(["src/app/cv/page.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/home/LibraryCard.tsx"]);
+    // the CV pencils a job's dates, and an early job's place
+    expect(where("pencil-caps")).toEqual(["src/app/cv/page.tsx", "src/app/cv/page.tsx", "src/components/case-study/CaseStudyContent.tsx", "src/components/home/LibraryCard.tsx"]);
     expect(where("pencil-date")).toEqual(["src/components/case-study/CaseStudyContent.tsx", "src/components/home/LibraryCard.tsx"]);
   });
 });

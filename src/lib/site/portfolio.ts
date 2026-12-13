@@ -248,13 +248,13 @@ export const findEntry = (slug: string) => ENTRIES.find((entry) => entry.slug ==
  * an entry above by its slug. Each has the CV's own short description.
  */
 export const CV_WORK: { ref: string; name: string; summary: string }[] = [
-  { ref: "google-retail-training", name: "Google Retail Training", summary: "I rebuilt the engagement architecture and certification pathways for Google Retail Training." },
-  { ref: "waymo-learning-journeys", name: "Waymo learning journeys", summary: "I designed trigger-based learning journeys that replaced manual training processes with clearer, more responsive dialogue." },
-  { ref: "learn-chromebook", name: "Compute with Google", summary: "I designed the user journey, progress and comms strategy for a learning platform for retail and support staff, formerly Learn Chromebook." },
-  { ref: "starboard", name: "Starboard Daily Vision Board App", summary: "A vision-board and ritual app for iOS, Android, and web. I designed, built, and shipped the product solo in six months." },
-  { ref: "deadgoodclub", name: "The Dead Good Club", summary: "A project exploring AI ethics, media literacy, and attention health. I created the brand, website, Brevo chatbot, Ghost Mode, and live tools including Sea-Buddies and interactive AI-writing crosswords." },
-  { ref: "how-to-puzzle-out-ai-writing", name: "How to Puzzle Out AI Writing", summary: "A set of three interactive crosswords that teach people to recognise common signs of AI-generated writing." },
-  { ref: "oracle-cards", name: "The Sailor's Oracle", summary: "A sixteen-card nautical oracle deck drawn from sailor tattoo lore, part of Starboard." },
-  { ref: "sea-buddies", name: "Sea-Buddies", summary: "An interactive aquarium that people can decorate and play in." },
-  { ref: "world-zombie-day-london", name: "World Zombie Day: London", summary: "A public website for London’s annual charity zombie walk." },
+  { ref: "google-retail-training", name: "Made by Google", summary: "The annual retail certification, rebuilt as a non-linear path with a test-out option and rewrote every assessment question against its supporting content. I developed the flow from awareness to Ambassador." },
+  { ref: "waymo-learning-journeys", name: "Waymo University", summary: "A five-phase communications framework that triggered on enrolment, coupled with reusable guidance so the delivery team could improve and integrate their training systems and delivery." },
+  { ref: "learn-chromebook", name: "Learn Chromebook", summary: "The user journey, progression, and comms strategy for the learning platform, including onboarding, gamification, and community building." },
+  { ref: "starboard", name: "Starboard Manifest", summary: "Designed, built, and shipped the daily vision-board app for iOS, Android and the web using AI-assisted development; helping people build a daily practice around their goals, with customisable reminders and personalisation features." },
+  { ref: "deadgoodclub", name: "The Dead Good Club", summary: "Built the concept, branding, website, and interactive tools for a community and periodical on AI ethics, media literacy and attention health. It draws on late-1960s and early-1970s magazine layout, so it reads as an editorial world rather than a blog." },
+  { ref: "how-to-puzzle-out-ai-writing", name: "AI Writing Tells", summary: "Wrote and built an illustrated essay and three interactive crossword puzzles on spotting patterns in AI-written prose. Building compassion and curiosity was at the heart of the design." },
+  { ref: "sea-buddies", name: "Sea-Buddies", summary: "Made a small underwater world to decorate and play in, built as a newsletter gift and edutainment piece about AI's water use. Meant to spark exploration and nostalgia." },
+  { ref: "oracle-cards", name: "The Sailor's Oracle", summary: "Designed and built a nautical oracle deck of cards based on sailor tattoo lore. Sixteen beautifully illustrated cards to explore or draw at random." },
+  { ref: "world-zombie-day-london", name: "World Zombie Day: London", summary: "Directed London’s annual charity zombie walk, developing branding, the website, logistics, press, and the budget since 2011. The event has been covered by BBC World News, The Guardian, Time Out, BuzzFeed, and Huffington Post." },
 ];

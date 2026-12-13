@@ -13,6 +13,7 @@ import type { ReadBlock } from "@/lib/notion/blocks";
 import { PAGE_SLUGS, pageBodyBlocks, pageSlots, pageWords, readPageBody, pageSaysAnything, type PageSlug } from "./page-body";
 import { datesOf } from "./page-cv";
 import { matchByName } from "./page-lines";
+import { CV_WORK } from "@/lib/site/portfolio";
 
 type Run = { plain_text: string; annotations?: { bold?: boolean } };
 
@@ -285,17 +286,19 @@ describe("a CV body", () => {
       "cv.do.1": "Product design",
       "cv.do.2": "Web design",
       "cv.range": "I move between strategy and code.",
-      "cv.work.8.name": "Sea-Buddies",
-      "cv.work.8.summary": "An aquarium to decorate.",
+      "cv.work.7.name": "Sea-Buddies",
+      "cv.work.7.summary": "An aquarium to decorate.",
       "cv.earlier": "I danced.",
       "cv.job.1.title": "Founder",
       "cv.job.1.organisation": "Denot",
+      "cv.job.1.place": "",
       "cv.job.1.client": "",
       "cv.job.1.from": "2024",
       "cv.job.1.to": "present",
       "cv.job.1.summary.1": "I run the studio.",
       "cv.job.2.title": "Designer",
       "cv.job.2.organisation": "Quadmark",
+      "cv.job.2.place": "",
       "cv.job.2.client": "Google",
       "cv.job.2.from": "2021",
       "cv.job.2.to": "2024",
@@ -305,6 +308,7 @@ describe("a CV body", () => {
       "cv.skill.1.detail": "Figma, research",
       "cv.skill.2.area": "Code",
       "cv.skill.2.detail": "Next.js: and more",
+    "cv.ui.heading.earlier": "Earlier in my career",
       "cv.education.1.award": "BFA Dance",
       "cv.education.1.school": "Cornish College of the Arts",
       "cv.education.1.place": "Seattle",
@@ -368,8 +372,8 @@ describe("a CV body", () => {
       ],
       { "cv.work.1.name": "Retail, from Site Copy" },
     );
-    expect(words.slots["cv.work.8.name"]).toBe("sea-buddies");
-    expect(words.slots["cv.work.8.summary"]).toBe("Moved up.");
+    expect(words.slots["cv.work.7.name"]).toBe("sea-buddies");
+    expect(words.slots["cv.work.7.summary"]).toBe("Moved up.");
     expect(words.slots["cv.work.1.summary"]).toBe("Found by its row.");
     expect(words.slots["cv.work.3.name"]).toBe("Waymo, renamed in place");
     expect(words.slots["cv.work.4.name"]).toBe("Nothing at all");
@@ -380,12 +384,25 @@ describe("a CV body", () => {
     expect(words.lists).toEqual({});
   });
 
+  it("keeps each work's words on its own work when Site Copy rows still name them in an older order", () => {
+    // the rows were seeded when the Oracle came seventh and Sea-Buddies eighth
+    const words = read(
+      "cv",
+      [h2("Selected work"), h3("Sea-Buddies"), p("A tank."), h3("The Sailor's Oracle"), p("A deck.")],
+      { "cv.work.7.name": "The Sailor's Oracle", "cv.work.8.name": "Sea-Buddies" },
+    );
+    expect(CV_WORK[6].ref).toBe("sea-buddies");
+    expect(CV_WORK[7].ref).toBe("oracle-cards");
+    expect(words.slots["cv.work.7.summary"]).toBe("A tank.");
+    expect(words.slots["cv.work.8.summary"]).toBe("A deck.");
+  });
+
   it("leaves a part, an entry's field or an entry's lines it leaves out as they were, so it never blanks the page", () => {
     expect(read("cv", [h2("What I do"), li("only this")])).toEqual({ slots: { "cv.do.1": "only this" }, lists: { "cv.do": 1 }, edited: {} });
     // a part with nothing under it, or no list items, gives no list
     expect(read("cv", [h2("Experience"), h2("Skills and tools"), h2("What I do"), p("A range, alone.")])).toEqual({ slots: { "cv.range": "A range, alone." }, lists: {}, edited: {} });
     const words = read("cv", [h2("Experience"), h3("A job with no lines"), h2("Education"), h3("An award"), p("No school line")]);
-    expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.education.1.award": "An award", "cv.education.1.place": "" });
+    expect(words.slots).toEqual({ "cv.job.1.title": "A job with no lines", "cv.job.1.client": "", "cv.job.1.place": "", "cv.education.1.award": "An award", "cv.education.1.school": "", "cv.education.1.place": "" });
     expect(words.lists).toEqual({ "cv.job": 1, "cv.education": 1 });
   });
 
@@ -557,7 +574,7 @@ describe("pageBodyBlocks", () => {
     // the CV reads as the CV does, part by part
     const cv = pageBodyBlocks("cv", makeT(DEFAULT_COPY));
     const headings = cv.filter((b) => b.type === "heading_2").map((b) => (b.heading_2 as { rich_text: { text: { content: string } }[] }).rich_text[0].text.content);
-    expect(headings).toEqual(["Quote", "Profile", "What I do", "Selected work", "Experience", "Skills and tools", "Education", code("cv.closing.heading")]);
+    expect(headings).toEqual(["Quote", "Profile", "What I do", "Selected work", "Experience", "Skills and tools", "Education", "Writing and ideas", code("cv.closing.heading")]);
   });
 
   it("writes a page's words as they are now, its parts named as Site Copy names them, and reads them back", () => {

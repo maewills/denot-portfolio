@@ -26,7 +26,7 @@ import { copyText } from "@/lib/copy/slots";
 import { DRAWINGS, SECTIONS } from "@/lib/site/art";
 import { shotAlt } from "@/lib/site/shots";
 import { CV } from "@/lib/site/cv";
-import { artJsonLd, cvJsonLd, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
+import { artJsonLd, cvJsonLd, isoDate, personJsonLd, profilePageJsonLd, structuredData, workIndexJsonLd } from "./jsonld";
 import { BIO_LINKS } from "@/lib/site/links";
 import { llmsText } from "./llms";
 import { ORGANIZATION_ID, PERSON, PERSON_ID, PROFILES, SAME_AS } from "@/lib/site/person";
@@ -97,11 +97,33 @@ describe("who the site says Megan is", () => {
     const subject = (cvJsonLd(NO_NOTION)[0] as Record<string, unknown>).mainEntity as Record<string, unknown>;
     expect(subject["@id"]).toBe(PERSON_ID);
     expect((subject.alumniOf as { name: string }[]).map((s) => s.name)).toContain("Cornish College of the Arts");
+    // a certification is credited to its awarding body, never as a school she was at
+    expect((subject.alumniOf as { name: string }[]).map((s) => s.name)).not.toContain("Scaled Agile");
+    expect(subject.hasCredential).toContainEqual({
+      "@type": "EducationalOccupationalCredential",
+      name: "Certified SAFe Product Owner / Product Manager",
+      credentialCategory: "certificate",
+      recognizedBy: { "@type": "Organization", name: "Scaled Agile" },
+    });
     const roles = subject.hasOccupation as { startDate: string; endDate?: string }[];
-    expect(roles).toHaveLength(CV.experience.length);
+    expect(roles).toHaveLength(CV.experience.length + CV.earlierWork.length);
+    // her early work is undated there too
+    for (const role of roles.slice(CV.experience.length)) expect(role.startDate).toBeUndefined();
     // a job still held has no end date
     expect(roles[0].endDate).toBeUndefined();
-    expect(roles[2]).toMatchObject({ startDate: "2021", endDate: "2026" });
+    expect(roles[2]).toMatchObject({ startDate: "2021-06", endDate: "2026-02" });
+    // a month and year ("Mar 2026") is told as ISO 8601
+    expect(roles[0].startDate).toBe("2026-03");
+    for (const role of roles.slice(0, CV.experience.length)) expect(role.startDate).toMatch(/^\d{4}(-\d{2})?$/);
+  });
+
+  it("writes a CV date as ISO 8601, leaving what it cannot read", () => {
+    expect(isoDate("2026")).toBe("2026");
+    expect(isoDate("Mar 2026")).toBe("2026-03");
+    expect(isoDate("March 2026")).toBe("2026-03");
+    expect(isoDate("sept. 2019")).toBe("2019-09");
+    expect(isoDate("present")).toBe("present");
+    expect(isoDate("Spring 2026")).toBe("Spring 2026");
   });
 
   it("gives each page its own title, her bio on About, and a share picture whatever Notion holds", () => {
@@ -288,11 +310,6 @@ describe("client work is low key", () => {
     }
   });
 
-  it("carries no figures in the CV's jobs for employers and clients", () => {
-    for (const job of CV.experience.filter((j) => !j.founded)) {
-      expect(job.summary.join(" "), job.organisation).not.toMatch(FIGURE);
-    }
-  });
 });
 
 describe("the Work page", () => {
@@ -315,6 +332,11 @@ describe("the Work page", () => {
       const known = projects.some((project) => project.id === work.ref) || ENTRIES.some((entry) => entry.slug === work.ref);
       expect(known, work.ref).toBe(true);
     }
+  });
+
+  it("words each line of the CV's selected work as whole sentences, in her order", () => {
+    for (const work of CV_WORK) expect(work.summary, work.ref).toMatch(/^[A-Z].*\.$/);
+    expect(CV_WORK.map((work) => work.ref).slice(-3)).toEqual(["sea-buddies", "oracle-cards", "world-zombie-day-london"]);
   });
 
   it("lists the case studies, then the other work, as hers", () => {
@@ -352,6 +374,11 @@ describe("AI search", () => {
     for (const project of projects) expect(text).toContain(`(https://denot.app/work/${project.id})`);
     for (const entry of ENTRIES) expect(text).toContain(`(https://denot.app/work/${entry.slug})`);
     expect(text).toContain("### Who is Megan Aileen Williams?");
+    // her writing, a recent note linked when it is one of the notes listed
+    const titled = llmsText({ copy: NO_NOTION }, [{ title: CV.writing.notes[2], path: "/field-notes/attention" }]);
+    expect(titled).toContain(`## Writing and ideas\n\n${CV.writing.intro}\nRecent field notes:\n`);
+    expect(titled).toContain(`- [${CV.writing.notes[2]}](https://denot.app/field-notes/attention)`);
+    expect(titled).toContain(`- ${CV.writing.notes[0]}\n`);
     expect(llmsText({ copy: { "profile.description": "A bio, from Notion." } })).toContain("> A bio, from Notion.");
   });
 });

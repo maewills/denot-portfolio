@@ -17,6 +17,7 @@ import { chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn } from "@/lib/s
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { entryUrl } from "@/lib/site/portfolio";
+import { headingKey } from "@/lib/text-key";
 
 /** A link line; its note on the one line, however many paragraphs it has. */
 const link = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}${path})${note ? `: ${note.replace(/\s+/g, " ").trim()}` : ""}`;
@@ -76,13 +77,28 @@ export function llmsText(
     "",
     ...cv.experience.map(
       (job) =>
-        `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to}.`,
+        `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.client ? ` (${fillIn(t("cv.ui.client"), { client: job.client })})` : ""}, ${job.from && job.to ? fillIn(t("cv.ui.dates"), { from: job.from, to: job.to }) : job.from || job.to}${job.place ? `, ${job.place}` : ""}.`,
     ),
-    `- ${cv.earlier}`,
+    "",
+    `### ${t("cv.ui.heading.earlier")}`,
+    "",
+    cv.earlier,
+    "",
+    ...cv.earlierWork.map((job) => `- ${[job.title, job.organisation].filter(Boolean).join(", ")}${job.place ? `, ${job.place}` : ""}.`),
     "",
     "## Education",
     "",
-    ...cv.education.map((q) => `- ${q.award}, ${[q.school, q.place].filter(Boolean).join(", ")}.`),
+    ...cv.education.map((q) => `- ${[q.award, q.school, q.place].filter(Boolean).join(", ")}.`),
+    "",
+    `## ${t("cv.ui.heading.writing")}`,
+    "",
+    ...[cv.writing.intro, cv.writing.notes.length && cv.writing.label ? `${cv.writing.label}:` : ""].filter(Boolean),
+    // each recent note, linked when it is one of the notes listed below
+    ...cv.writing.notes.map((title) => {
+      const listed = notes.find((n) => headingKey(n.title) === headingKey(title));
+      return listed ? link(listed.title, listed.path) : `- ${title}`;
+    }),
+    ...(cv.writing.open ? [cv.writing.open] : []),
     "",
     "## Profiles",
     "",

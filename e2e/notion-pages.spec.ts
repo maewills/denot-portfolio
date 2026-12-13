@@ -48,17 +48,21 @@ test.describe("a Page row's body set in Notion", { tag: "@smoke" }, () => {
     // What I do: the body's two, none of the code's fifteen
     await expect(page.locator("#cv-what + div .pg-chips li")).toHaveText(CV.what);
 
-    // Experience: the body's job first, then the code's five, each where it was
+    // Experience: the body's job first, then the code's four, each where it was
     const jobs = page.locator(".pg-cv-jobs > li");
-    await expect(jobs).toHaveCount(6);
+    await expect(jobs).toHaveCount(5);
     await expect(jobs.first().locator("h3")).toHaveText(`${CV.job.title}, ${CV.job.organisation}`);
     await expect(jobs.first().locator(".pg-cv-dates")).toHaveText(CV.job.dates);
     await expect(jobs.first()).toContainText(CV.job.line);
-    await expect(jobs.nth(1).locator("h3")).toHaveText("Founder and Director, The Dead Good Club CIC");
+    await expect(jobs.nth(1).locator("h3")).toHaveText("Founder and Product Designer, Starboard Manifest");
     // a client stays with its own job, now the fourth
-    await expect(jobs.nth(3).locator("h3")).toHaveText("Digital Experience Designer and Enablement Lead, Quadmark");
+    await expect(jobs.nth(3).locator("h3")).toHaveText("Experience Design and Enablement, Quadmark");
     await expect(jobs.nth(3).locator(".pg-cv-dates")).toContainText("Google");
-    for (const i of [0, 1, 2, 4, 5]) await expect(jobs.nth(i).locator(".pg-cv-dates")).not.toContainText("Google");
+    for (const i of [0, 1, 2, 4]) await expect(jobs.nth(i).locator(".pg-cv-dates")).not.toContainText("Google");
+    // then the break, and her early work, undated
+    await expect(page.locator(".pg-cv-break h3")).toHaveText("Early work in the Bay Area");
+    await expect(page.locator(".pg-cv-early > li")).toHaveCount(3);
+    await expect(page.locator(".pg-cv-early")).not.toContainText(/\b(19|20)\d\d\b/);
 
     // the last heading the CV does not know is its closing
     await expect(page.locator("#cv-closing")).toHaveText(CV.closing.heading);
