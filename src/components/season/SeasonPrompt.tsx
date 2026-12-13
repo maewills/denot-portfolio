@@ -26,11 +26,11 @@ const pickerControl = () =>
 
 /**
  * How the bookmark was put away (season_prompt_closed's `how`): answered
- * by changing season (with its switch or the picker, its clasp) or with
- * Escape, or rolled up because the visitor went on browsing (named for the
- * action that rolled it up).
+ * by changing season (with its switch or the picker, its clasp), with its
+ * close X (`closed`) or with Escape, or rolled up because the visitor went
+ * on browsing (named for the action that rolled it up).
  */
-export type PutAway = "escape" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
+export type PutAway = "escape" | "closed" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
 
 /**
  * One time out, from the moment it is shown until it is put away: how the
@@ -40,7 +40,7 @@ export type PutAway = "escape" | "switched" | "clicked_away" | "scrolled" | "tab
 type Outing = { watch: LeavingWatch; shownAt: number; actions: number };
 
 /** Answered: the keyboard goes back to the picker. */
-const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "switched"]);
+const ANSWERED: ReadonlySet<PutAway> = new Set(["escape", "closed", "switched"]);
 
 /**
  * Left behind with its page: put away for good, with nothing to roll up,
@@ -77,9 +77,9 @@ function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: 
  * its floral corners and swash, and its switch. (Festive is not asked: it
  * is the lightbulb in the corner, an easter egg.)
  *
- * It is not a modal: the page stays usable, and it has no button to put it
- * away. Changing season answers it (below), and Escape puts it away; so
- * does going on browsing without answering it, but not in a hurry: it
+ * It is not a modal: the page stays usable. Changing season answers it
+ * (below); its close X, in the paper's top corner, and Escape put it away
+ * at once, the keyboard going back to the picker; so does going on browsing without answering it, but not in a hurry: it
  * stays out for `STAY_MS` whatever the visitor does, and after that rolls
  * back up into the top of the page on their third action on the page
  * (`ROLL_UP_ON_ACTION`: a scroll, a click elsewhere, Tab out of it), never
@@ -401,6 +401,11 @@ export function SeasonPrompt({ words }: { words: Words }) {
                   <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
                 </div>
               </div>
+              {/* Its close X, pencilled in the paper's top corner. After the
+                  switch in the page, so Tab reaches the question first. */}
+              <button type="button" className="bm-close" aria-label={t("nav.season.prompt.close")} onClick={() => close("closed")}>
+                <i className="bm-cross" aria-hidden="true" />
+              </button>
             </div>
           </div>
           <div ref={rollRef} className="bm-roll" aria-hidden="true" />

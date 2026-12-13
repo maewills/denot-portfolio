@@ -14,7 +14,7 @@ import { html, bookmark, navControls, pick, bulb, startsAgain, watchBookmark, no
 test.describe("the bookmark and the keyboard", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("takes focus itself, rings a switch only when Tab reaches it, and Escape puts it away", async ({ page }) => {
+  test("takes focus itself, rings its switch then its close X only when Tab reaches them, and Escape puts it away", async ({ page }) => {
     await page.clock.install({ time: new Date("2026-12-10T10:00:00Z") });
     await page.addInitScript(() => {
       try {
@@ -37,10 +37,16 @@ test.describe("the bookmark and the keyboard", () => {
     await expect(track).toHaveCSS("outline-style", "solid");
     await expect(track).toHaveCSS("border-radius", "999px");
 
-    // Its switch is all there is to press: no button to put it away.
-    await expect(bookmark(page).getByRole("button")).toHaveCount(0);
+    // Its switch, then its close X: all there is to press.
     await expect(bookmark(page).getByRole("switch")).toHaveCount(1);
+    await expect(bookmark(page).getByRole("button")).toHaveCount(1);
     await expect(bookmark(page)).not.toContainText(/\bdone\b/i);
+    await page.keyboard.press("Tab");
+    const closeX = bookmark(page).getByRole("button", { name: "Close" });
+    await expect(closeX).toBeFocused();
+    // Its ring is the pumpkin ring, as round as its disc.
+    await expect(closeX).toHaveCSS("outline-style", "solid");
+    await expect(closeX).toHaveCSS("border-radius", "999px");
 
     await page.keyboard.press("Escape");
     await expect(bookmark(page)).toHaveCount(0);
@@ -123,6 +129,43 @@ test.describe("the bookmark hangs from the top of the page", () => {
       expect(at.textAlign).toBe("center");
       expect(at.switchBelow).toBeGreaterThanOrEqual(8);
       expect(at.onASprig).toEqual([]);
+    });
+  }
+
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    test(`its close X is pinned over the sheet's top edge, wholly below the bar, clear of the sprig and on screen, at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await firstVisit(page);
+      const at = await bookmark(page).evaluate((card) => {
+        const box = (el: Element) => el.getBoundingClientRect();
+        const x = box(card.querySelector(".bm-close")!);
+        const paper = box(card.querySelector(".bm-paper")!);
+        const sprig = box(card.querySelector(".bm-corner-tr")!);
+        const nav = box(document.querySelector("nav")!);
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        // A press anywhere on its disc lands on it, not on the bar's controls lying over the bookmark.
+        const pressed = [
+          [x.left + x.width / 2, x.top + 3],
+          [x.left + x.width / 2, x.top + x.height / 2],
+          [x.left + x.width / 2, x.bottom - 3],
+          [x.left + 3, x.top + x.height / 2],
+          [x.right - 3, x.top + x.height / 2],
+        ].map(([px, py]) => !!document.elementFromPoint(px, py)?.closest(".bm-close"));
+        return { x: { left: x.left, right: x.right, top: x.top, bottom: x.bottom, width: x.width, height: x.height }, paper: { top: paper.top, left: paper.left, right: paper.right }, navBottom: nav.bottom, onSprig: meets(x, sprig), pressed };
+      });
+      // WCAG 2.2's 24 px target, and then some.
+      expect(at.x.width).toBeGreaterThanOrEqual(32);
+      expect(at.x.height).toBeGreaterThanOrEqual(32);
+      // Over the sheet's top edge, in its right half, inside its width.
+      expect(at.x.top).toBeLessThan(at.paper.top);
+      expect(at.x.bottom).toBeGreaterThan(at.paper.top);
+      expect(at.x.left).toBeGreaterThan((at.paper.left + at.paper.right) / 2);
+      expect(at.x.right).toBeLessThanOrEqual(at.paper.right);
+      // Below the bar, clear of the sprig, on the screen.
+      expect(at.x.top).toBeGreaterThanOrEqual(at.navBottom);
+      expect(at.onSprig).toBe(false);
+      expect(at.x.right).toBeLessThanOrEqual(width);
+      expect(at.pressed).toEqual([true, true, true, true, true]);
     });
   }
 
@@ -291,6 +334,14 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     await noBookmark(page);
   });
 
+  test("its close X rolls it back up into the top of the page, at once, before STAY_MS", async ({ page }) => {
+    const rec = await bookmarkOut(page);
+    await animationsDone(sheet(page)); // fully unrolled, and settled
+    await bookmark(page).getByRole("button", { name: "Close" }).click();
+    await expect(sheet(page)).toHaveAttribute("data-leaving", "true");
+    await rolledUp(page, rec, "closed");
+  });
+
   test("put away while it is still unrolling (Escape), it turns round, with no flash of the whole sheet", async ({ page }) => {
     // Escape a moment after the sheet starts to unroll, and watch every frame
     // until it has gone. (Scrolling then leaves it out: STAY_MS.)
@@ -357,9 +408,11 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
     test("Tab going on through the page puts it away on the third Tab out once STAY_MS is up, and leaves the focus where Tab took it", async ({ page }) => {
       const rec = await bookmarkOut(page);
       await expect(bookmark(page)).toBeFocused();
-      // Its switch (on the bookmark: not an action), then out, and on.
+      // Its switch and its close X (on the bookmark: not actions), then out, and on.
       await page.keyboard.press("Tab");
       await expect(bookmark(page).getByRole("switch", { name: "Update season" })).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(bookmark(page).getByRole("button", { name: "Close" })).toBeFocused();
       await page.keyboard.press("Tab");
       await page.clock.fastForward(ACTION_GAP_MS + 100);
       await page.keyboard.press("Tab");
@@ -409,6 +462,30 @@ test.describe("the bookmark rolls itself up when the visitor browses on", () => 
       await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
       expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "switched" });
       await noBookmark(page);
+    });
+
+    test("its close X, clicked, puts it away for good, leaves the season be, and says how", async ({ page }) => {
+      const rec = await bookmarkOut(page);
+      await bookmark(page).getByRole("button", { name: "Close" }).click();
+      await expect(sheet(page)).toHaveCount(0);
+      expect(await asked(page)).toBe("1");
+      await expect(html(page)).toHaveAttribute("data-season", "autumn");
+      await expect.poll(() => rec.posthogEvent("season_prompt_closed")).toBeTruthy();
+      expect(rec.posthogEvent("season_prompt_closed")!.properties).toMatchObject({ how: "closed", actions: 0 });
+      expect(rec.posthogEvent("season_changed")).toBeUndefined();
+      await page.reload();
+      await noBookmark(page);
+    });
+
+    test("its close X, pressed by keyboard, gives the keyboard back to the picker", async ({ page }) => {
+      await bookmarkOut(page);
+      await expect(bookmark(page)).toBeFocused();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      await expect(bookmark(page).getByRole("button", { name: "Close" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(sheet(page)).toHaveCount(0);
+      await expect(navControls(page).getByRole("radio", { name: "Autumn" })).toBeFocused();
     });
 
     test("Escape gives the keyboard back to the picker", async ({ page }) => {

@@ -52,6 +52,7 @@ const unmount = () => {
 
 const bookmark = () => document.querySelector<HTMLElement>(".season-bookmark");
 const seasonSwitch = () => bookmark()!.querySelector<HTMLButtonElement>('[role="switch"]')!;
+const closeX = () => bookmark()!.querySelector<HTMLButtonElement>(".bm-close")!;
 const asked = () => window.localStorage.getItem(ASKED_KEY);
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const calls = (name: string) => vi.mocked(track).mock.calls.filter(([event]) => event === name);
@@ -131,12 +132,18 @@ describe("a first visit", () => {
     expect(bookmark()!.textContent).not.toContain(DEFAULT_COPY["nav.season.festive.autumn"]);
   });
 
-  it("has nothing to press but its switch: answering it, or going on browsing, puts it away", () => {
+  it("has two things to press, its switch and then its close X, named for a screen reader", () => {
     out();
     const controls = [...bookmark()!.querySelectorAll("button, a, input, [tabindex]:not(.season-bookmark)")];
-    expect(controls).toEqual([seasonSwitch()]);
+    // the switch first, so Tab reaches the question before the way out
+    expect(controls).toEqual([seasonSwitch(), closeX()]);
+    expect(closeX().type).toBe("button");
+    expect(closeX().getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.prompt.close"]);
+    // the X is drawn, not written: nothing for a screen reader to read twice
+    expect(closeX().textContent).toBe("");
+    expect(closeX().querySelector(".bm-cross")!.getAttribute("aria-hidden")).toBe("true");
     expect(bookmark()!.textContent).not.toMatch(/\bdone\b/i);
-    // the question is the sheet's last line
+    // the question is the sheet's last line: the X is pinned over the sheet, not printed on it
     expect(bookmark()!.querySelector(".bm-paper")!.lastElementChild!.className).toBe("bm-row");
   });
 
@@ -275,6 +282,80 @@ describe("changing season while it is out answers it", () => {
       out();
       seasonSwitch().focus();
       act(() => seasonSwitch().click());
+      expect(document.activeElement).toBe(control);
+      rects.mockRestore();
+      picker.remove();
+    });
+  }
+});
+
+describe("its close X", () => {
+  it("puts it away at once, for good, before STAY_MS, and says so", () => {
+    out();
+    wait(1_000);
+    act(() => closeX().click());
+    expect(bookmark()).toBeNull();
+    expect(asked()).toBe("1");
+    expect(calls("season_prompt_closed")).toEqual([["season_prompt_closed", { how: "closed", out_ms: 1_000, actions: 0 }, { beforeUnload: false }]]);
+    // Nothing more is said as the page goes, and the next load does not bring it out.
+    pageHide();
+    unmount();
+    expect(calls("season_prompt_closed")).toHaveLength(1);
+    render();
+    wait(PROMPT_AFTER_MS * 2);
+    expect(bookmark()).toBeNull();
+    expect(calls("season_prompt_shown")).toHaveLength(1);
+  });
+
+  it("leaves the season as it is: autumn, the seasons not turned on", () => {
+    out();
+    act(() => closeX().click());
+    expect(document.documentElement.getAttribute("data-season")).toBe("autumn");
+    expect(window.localStorage.getItem("denot-season")).toBeNull();
+    expect(window.sessionStorage.getItem("denot-season-preview")).toBeNull();
+    expect(calls("season_changed")).toHaveLength(0);
+  });
+
+  it("rolls it up, unless motion is reduced, out of reach while it goes", () => {
+    rollingUpNeverEnds();
+    out();
+    act(() => closeX().click());
+    expect(bookmark()!.hasAttribute("data-leaving")).toBe(true);
+    expect(bookmark()!.hasAttribute("inert")).toBe(true);
+    // A second press as it goes says nothing more.
+    act(() => closeX().click());
+    expect(calls("season_prompt_closed")).toHaveLength(1);
+  });
+
+  it("with reduced motion, simply goes", () => {
+    reduced = true;
+    out();
+    act(() => closeX().click());
+    expect(bookmark()).toBeNull();
+  });
+
+  it("is not an action on the page: pressing it never counts towards rolling it up", () => {
+    out();
+    wait(STAY_MS);
+    act(() => closeX().focus());
+    expect(bookmark()).not.toBeNull();
+    expect(calls("season_prompt_closed")).toHaveLength(0);
+  });
+
+  for (const drawn of ["radio", "glyph"] as const) {
+    it(`gives the keyboard back to the picker, as Escape does (${drawn === "radio" ? "a desktop's radio" : "a phone's one glyph"})`, () => {
+      const picker = document.body.appendChild(document.createElement("div"));
+      picker.setAttribute("data-season-controls", "nav");
+      picker.innerHTML =
+        '<div class="season-picker"><fieldset><input type="radio" name="s"><input type="radio" name="s" checked></fieldset>' +
+        '<button type="button" class="season-turn"></button></div>';
+      const control = drawn === "radio" ? picker.querySelector("input:checked")! : picker.querySelector(".season-turn")!;
+      const rects = vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function (this: HTMLElement) {
+        return (this === control ? [{}] : []) as unknown as DOMRectList;
+      });
+      out();
+      closeX().focus();
+      act(() => closeX().click());
       expect(document.activeElement).toBe(control);
       rects.mockRestore();
       picker.remove();
