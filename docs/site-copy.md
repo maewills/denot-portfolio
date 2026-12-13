@@ -815,7 +815,7 @@ I write about AI, learning, attention, and the ways digital experiences ...
 Recent field notes: Why Learning Experiences Should Be Designed Like ... · Designing for Attention and Curiosity Online
 I am open to editorial commissions, talks, and collaborations in that orbit.
 
-## Let's make something people want to move through
+## Let's turn your idea into a story of its own
 If you're working on a digital product, learning experience, website, ...
 ```
 

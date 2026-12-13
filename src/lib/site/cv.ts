@@ -198,7 +198,7 @@ export const CV = {
     open: "I am open to editorial commissions, talks, and collaborations in that orbit.",
   },
   closing: {
-    heading: "Let’s make something people want to move through",
+    heading: "Let’s turn your idea into a story of its own",
     body: "If you’re working on a digital product, learning experience, website, AI-assisted tool, or communication system, I’m interested in the details that make it useful, legible, and worth returning to.",
   },
 };
