@@ -1,18 +1,23 @@
+import type { CSSProperties } from "react";
+
 import { Handwritten } from "@/components/ornaments/Handwritten";
 import { Bookplate } from "@/components/ornaments/Ornaments";
 import { makeT, type SlotKey, type Words } from "@/lib/copy/words";
 import { PERSON, PROFILES } from "@/lib/site/person";
 
-/** The date stamped beside each row, and its ink. The dates are marks, not
- *  words (numbers only), in brown or black so the pocket's bookplate stays the
- *  one purple stamp in view. Rows past the last take the stamps round again. */
-const STAMPS = [
-  { date: "26·06·24", ink: "stamp-faded stamp-flat" },
-  { date: "06·07·25", ink: "stamp-black stamp-tilt" },
-  { date: "14·01·26", ink: "" },
-  { date: "12·11·26", ink: "stamp-black stamp-faded stamp-flat" },
-  { date: "30·11·26", ink: "stamp-tilt" },
+/** The date pencilled beside each row, and the tilt it was written at. The
+ *  dates are marks, not words (numbers only), so they are unheard. Rows past
+ *  the last take the dates round again. */
+const DATES = [
+  { date: "26·06·24", tilt: "0deg" },
+  { date: "06·07·25", tilt: "1.5deg" },
+  { date: "14·01·26", tilt: "-2deg" },
+  { date: "12·11·26", tilt: "0deg" },
+  { date: "30·11·26", tilt: "1.5deg" },
 ];
+
+/** The gap between one row's date and the next's, so the pencil goes down the slip. */
+const DATE_STEP = 200;
 
 /** The slip's rows: her email, then the profiles the footer links to
  *  (src/lib/site/person.ts). */
@@ -39,7 +44,12 @@ export function LibraryCard({ words }: { words: Words }) {
         {LINKS.map((link, i) => (
           <div key={link.slot} className="slip-row">
             <span aria-hidden="true">
-              <span className={`stamp stamp-date ${STAMPS[i % STAMPS.length].ink}`}>{STAMPS[i % STAMPS.length].date}</span>
+              <Handwritten
+                text={DATES[i % DATES.length].date}
+                className="pencil-caps pencil-date"
+                delay={i * DATE_STEP}
+                style={{ "--tilt": DATES[i % DATES.length].tilt } as CSSProperties}
+              />
             </span>
             <span>
               <a href={link.href} className="slip-link" {...(link.social ? { target: "_blank", rel: "me noopener", "data-social": link.social } : {})}>

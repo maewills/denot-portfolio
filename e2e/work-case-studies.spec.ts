@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { risen } from "./support/settle";
+import { hydrated, risen } from "./support/settle";
+import { returning } from "./support/visitor";
 
 /**
  * Every piece of work has a case study of its own, at /work/<id>: the six
@@ -108,6 +109,92 @@ test.describe("every piece of work's case study", { tag: "@smoke" }, () => {
     const text = await (await request.get("/llms.txt")).text();
     for (const slug of ["oracle-cards", "world-zombie-day-london", ...CLIENT]) expect(text, slug).toContain(`(https://denot.app/work/${slug})`);
     expect(text).not.toContain("/work#");
+  });
+});
+
+/*
+ * The panel closes with one press, however the reader came to it. A link
+ * within the Work page (its contents, a chapter's heading) leaves a history
+ * entry Next does not go back onto, and Back took two presses until that
+ * entry was given the page's own (src/lib/browser/fragment-history.ts); a
+ * double click on the panel's Back went Back twice, out of the Work page as
+ * well (CaseStudyOverlay.tsx).
+ */
+test.describe("closing a case study's panel", () => {
+  const back = (page: Page) => panel(page).getByRole("button", { name: /Back to all work/ });
+
+  /** Every Back the page asks for, as Next's router.back() asks: history.back(). */
+  async function countBacks(page: Page) {
+    await page.addInitScript(() => {
+      const backs = { count: 0 };
+      (window as Window & { backs?: typeof backs }).backs = backs;
+      const goBack = history.back.bind(history);
+      history.back = () => {
+        backs.count += 1;
+        goBack();
+      };
+    });
+  }
+  const backs = (page: Page) => page.evaluate(() => (window as Window & { backs?: { count: number } }).backs!.count);
+
+  /** The Work page, its contents' link to The Sailor's Oracle followed, and that plate's case study open over it. */
+  async function openFromContents(page: Page) {
+    await returning(page);
+    await page.goto("/work");
+    await hydrated(page);
+    await page.locator('nav.pg-toc a[href="#oracle-cards"]').click();
+    await expect(page).toHaveURL(/\/work#oracle-cards$/);
+    const read = page.locator("#oracle-cards").getByRole("link", { name: "Read the case study" });
+    await risen(read);
+    await read.click();
+    await expect(page).toHaveURL(/\/work\/oracle-cards$/);
+    await expect(back(page)).toBeVisible();
+  }
+
+  // @smoke: it holds Next to marking its history entries as it did (docs/development.md)
+  test("after a link within the Work page, one press of Back to all work closes it, at that plate", { tag: "@smoke" }, async ({ page }) => {
+    await countBacks(page);
+    await openFromContents(page);
+    await back(page).click();
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/work#oracle-cards$/);
+    expect(await backs(page)).toBe(1);
+    await expect(page.locator("#oracle-cards")).toBeInViewport();
+    // and the history still runs both ways: Forward opens it again
+    await page.goForward();
+    await expect(page).toHaveURL(/\/work\/oracle-cards$/);
+    await expect(back(page)).toBeVisible();
+  });
+
+  test("after a link within the Work page, one press of the browser's Back closes it", async ({ page }) => {
+    await openFromContents(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/work#oracle-cards$/);
+    await expect(panel(page)).toHaveCount(0);
+    // the next Back is the Work page as it opened, before the link
+    await page.goBack();
+    await expect(page).toHaveURL(/\/work$/);
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
+  });
+
+  test("a double click on Back to all work goes Back once, and stays on the Work page", async ({ page }) => {
+    await countBacks(page);
+    await returning(page);
+    // a page before the Work page, for a second Back to go to
+    await page.goto("/about");
+    await page.goto("/work");
+    await hydrated(page);
+    const read = page.locator("#oracle-cards").getByRole("link", { name: "Read the case study" });
+    await risen(read);
+    await read.click();
+    await expect(back(page)).toBeVisible();
+
+    await back(page).dblclick();
+    expect(await backs(page)).toBe(1);
+    await expect(page).toHaveURL(/\/work$/);
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Work" })).toBeVisible();
   });
 });
 

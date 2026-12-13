@@ -89,7 +89,9 @@ What else holds every change:
   needs of it is tagged `@smoke`: the Work page's contents landing at the
   first click mid-glide holds Lenis, whose 1.3.29 stopped clearing the glide
   for a link within the page (the site now clears it itself, in
-  `SmoothScroll.tsx`);
+  `SmoothScroll.tsx`), and one press of Back closing a case study after a
+  link within the Work page holds Next, which goes back only onto history
+  entries it marked as its own (`src/lib/browser/fragment-history.ts`);
 - the last security review's findings were each fixed with a test shown to
   catch it:
   [maewills/denot_portfolio#116](https://github.com/maewills/denot_portfolio/pull/116).

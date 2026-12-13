@@ -73,7 +73,7 @@ test.describe("a Work row's words set in Notion", { tag: "@smoke" }, () => {
     const study = page.locator("main");
     await expect(study).toContainText(MONDAYS.tagline);
     await expect(study).toContainText(MONDAYS.role);
-    await expect(study.locator(".stamp-date").first()).toHaveText(MONDAYS.year);
+    await expect(study.locator(".pencil-date").first()).toHaveText(MONDAYS.year);
   });
 
   test("a Work row's Text gives its pictures their alt text, and its link its words", async ({ page }) => {

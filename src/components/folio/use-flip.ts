@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import type { LeafHandle } from "./PageLeaf";
 import {
@@ -90,7 +91,10 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   const progress = useRef(0);
   /** The turn under way, if any: while there is one, the book is busy. */
   const plan = useRef<Plan | null>(null);
+  /** Where to go once the turn under way has landed: the end of a jump, or as far as clicks made while it turned asked. */
   const queued = useRef<number | null>(null);
+  /** How the pages still to go were asked for. */
+  const queuedBy = useRef<TurnMethod>("nav");
   const drag = useRef<Drag | null>(null);
   const swallowClick = useRef(false);
   const unswallow = useRef(0);
@@ -181,13 +185,23 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
         return;
       }
       // Still pages to go on a jump: turn the next one once this has been drawn.
-      requestAnimationFrame(() => turnRef.current(next > target ? 1 : -1, "nav", true));
+      requestAnimationFrame(() => turnRef.current(next > target ? 1 : -1, queuedBy.current, true));
     },
     [halt, onTurned, setIndex]
   );
 
   const turn = useCallback(
     (dir: 1 | -1, method: TurnMethod, riffle = false): boolean => {
+      // A turn under way runs to its end, and this one is made after it: a
+      // click, key or arrow while a page is in the air still turns a page.
+      const current = plan.current;
+      if (current?.kind === "play") {
+        const then = turnTarget(queued.current ?? current.target, dir, count);
+        if (then === null) return false;
+        queued.current = then;
+        queuedBy.current = method;
+        return true;
+      }
       if (!free()) return false;
       const target = turnTarget(at.current, dir, count);
       if (target === null) {
@@ -214,7 +228,14 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   /** Go straight to a work, riffling through any pages in between. */
   const goTo = useCallback(
     (target: number, method: TurnMethod = "nav") => {
-      if (target === at.current || target < 0 || target >= count || !free()) return;
+      if (target < 0 || target >= count) return;
+      // asked for while a page turns: gone to once it has landed
+      if (plan.current?.kind === "play") {
+        queued.current = target;
+        queuedBy.current = method;
+        return;
+      }
+      if (target === at.current || !free()) return;
       // With reduced motion there are no pages to riffle through: go straight there.
       if (reducedMotion) {
         queued.current = null;
@@ -223,16 +244,35 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       }
       const far = Math.abs(target - at.current) > 1;
       queued.current = far ? target : null;
+      queuedBy.current = method;
       turn(target > at.current ? 1 : -1, method, far);
     },
     [count, finish, free, reducedMotion, turn]
   );
 
-  /** Lift the corner of the first page once, to show that it turns. */
+  /**
+   * Lift the corner of the first page once, to show that it turns. Not under
+   * a reader's pointer, nor with the keyboard in the book: they have found it.
+   */
   const peek = useCallback(() => {
     if (plan.current || reducedMotion || at.current !== 0 || count < 2) return;
+    const holder = book.current?.closest<HTMLElement>("[tabindex]") ?? book.current;
+    if (holder?.matches(":hover, :focus-within")) return;
     stage({ kind: "peek" }, 0, 0, measureBook(book.current));
   }, [count, reducedMotion, stage]);
+
+  /**
+   * The reader has come to the book (a pointer onto it, a finger on it, the
+   * keyboard into it): the corner lift ends at once. While it lasts, the page
+   * under the pointer is a picture of the page, its links plain words, so a
+   * click on Read turned the page instead of opening the study. It is put
+   * away before this event is done, so the press that follows lands on the
+   * page itself.
+   */
+  const settlePeek = useCallback(() => {
+    if (plan.current?.kind !== "peek") return;
+    flushSync(() => finish(0));
+  }, [finish]);
 
   // The page in the air exists in the DOM only after `staged` is rendered, so
   // the motion starts here, before the browser paints it.
@@ -276,7 +316,8 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
   );
 
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLElement>) => {
-    if (event.button > 0 || (plan.current && plan.current.kind !== "peek")) return;
+    settlePeek();
+    if (event.button > 0 || plan.current) return;
     // A press on a link or button is that control's. A turn begun there would
     // end with the control firing too: the page turns and its link opens.
     if ((event.target as Element).closest("a, button")) return;
@@ -294,7 +335,7 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
       lastT: event.timeStamp,
       velocity: 0,
     };
-  }, []);
+  }, [settlePeek]);
 
   const onPointerMove = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
@@ -392,7 +433,9 @@ export function useFlip({ count, index, setIndex, reducedMotion, onTurned }: Fli
     turn,
     goTo,
     peek,
+    settlePeek,
     bookHandlers: {
+      onPointerEnter: settlePeek,
       onMouseDown,
       onPointerDown,
       onPointerMove,

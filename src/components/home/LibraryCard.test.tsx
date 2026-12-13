@@ -1,6 +1,6 @@
 /**
  * The library card that closes the About section: a slip listing her address
- * then her profiles, each beside a date stamp, signed, in its pocket.
+ * then her profiles, each beside a pencilled date, signed, in its pocket.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -36,15 +36,21 @@ describe("LibraryCard", () => {
     });
   });
 
-  it("stamps each row with a date, hidden from screen readers, in brown or black", () => {
-    const stamps = [...card().querySelectorAll(".stamp-date")];
-    expect(stamps).toHaveLength(PROFILES.length + 1);
-    expect(stamps.map((s) => s.textContent)).toEqual(["26·06·24", "06·07·25", "14·01·26", "12·11·26", "30·11·26"].slice(0, stamps.length));
-    for (const stamp of stamps) {
-      expect(stamp.parentElement!.getAttribute("aria-hidden")).toBe("true");
-      expect(stamp.textContent).toMatch(/^[\d·]+$/);
+  it("pencils a date beside each row, unheard, each written in after the one above it", () => {
+    const dates = [...card().querySelectorAll<HTMLElement>(".pencil-date")];
+    expect(dates).toHaveLength(PROFILES.length + 1);
+    expect(dates.map((d) => d.textContent)).toEqual(["26·06·24", "06·07·25", "14·01·26", "12·11·26", "30·11·26"].slice(0, dates.length));
+    for (const date of dates) {
+      expect(date.parentElement!.getAttribute("aria-hidden")).toBe("true");
+      expect(date.textContent).toMatch(/^[\d·]+$/);
+      // in pencil, written in by the pencil
+      expect(date.className).toBe("handwritten pencil-caps pencil-date");
     }
-    expect(stamps[1].className).toBe("stamp stamp-date stamp-black stamp-tilt");
+    // at the tilt each row was written at, going down the slip
+    expect(dates.map((d) => d.style.getPropertyValue("--tilt"))).toEqual(["0deg", "1.5deg", "-2deg", "0deg", "1.5deg"].slice(0, dates.length));
+    expect(dates.map((d) => d.style.getPropertyValue("--hw-wait"))).toEqual(dates.map((_, i) => `${i * 200}ms`));
+    // and no stamp on the slip but the bookplate on its pocket
+    expect(card().querySelector(".slip .stamp")).toBeNull();
   });
 
   it("is headed, signed, labelled and bookplated in its slots' words", () => {

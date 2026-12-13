@@ -4,9 +4,10 @@ import { BOOKPLATE_ARCS, BOOKPLATE_ART, BOOKPLATE_RINGS, BOOKPLATE_VIEW, INK_FIL
 
 /**
  * The drawn parts of the site's old-library-book look that CSS alone can't
- * carry: the ink filters stamps are pressed through, and the bookplate seal.
- * Everything else (the swash, the leaf block, its bullet, the sprig, corners, pencil) is a mask or a
- * background in globals.css, under "Ex Libris ornaments".
+ * carry: the ink filter stamps are pressed through, the grain pencilled
+ * capitals are written in, and the bookplate seal. Everything else (the
+ * swash, the leaf block, its bullet, the sprig, corners, the pencil's lines)
+ * is a mask or a background in globals.css, under "Ex Libris ornaments".
  */
 
 /** Shapes (src/lib/brand/bookplate.ts) as elements. */
@@ -14,12 +15,32 @@ function Shapes({ shapes }: { shapes: readonly Shape[] }) {
   return shapes.map(({ tag, attrs, children }, i) => createElement(tag, { key: i, ...attrs }, children ? <Shapes shapes={children} /> : null));
 }
 
-/** Rubber-stamp ink (src/lib/brand/bookplate.ts), mounted once per page (layout.tsx). */
+/**
+ * Graphite (`orn-pencil`), for pencilled capitals (globals.css,
+ * .pencil-caps): the letters keep their shape with a hand's slight waver at
+ * the edge, and the paper's tooth shows through them in fine grain. Unlike
+ * the stamps' ink it has no blots and no dry patches, and wavers less,
+ * because these are words to read: through it the CV's dates, in the
+ * lighter pencil colour, read darker than they did in the rust stamp ink.
+ */
+export const PENCIL_FILTER: Shape = {
+  tag: "filter",
+  attrs: { id: "orn-pencil", x: "-8%", y: "-15%", width: "116%", height: "130%" },
+  children: [
+    { tag: "feTurbulence", attrs: { type: "fractalNoise", baseFrequency: "0.04", numOctaves: "2", seed: "4", result: "waver" } },
+    { tag: "feDisplacementMap", attrs: { in: "SourceGraphic", in2: "waver", scale: "1.8", xChannelSelector: "R", yChannelSelector: "G", result: "written" } },
+    { tag: "feTurbulence", attrs: { type: "fractalNoise", baseFrequency: "1.1", numOctaves: "2", seed: "9", result: "grain" } },
+    { tag: "feColorMatrix", attrs: { in: "grain", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.9", result: "tooth" } },
+    { tag: "feComposite", attrs: { in: "written", in2: "tooth", operator: "in" } },
+  ],
+};
+
+/** Rubber-stamp ink (src/lib/brand/bookplate.ts) and the pencil's grain, mounted once per page (layout.tsx). */
 export function OrnamentDefs() {
   return (
     <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: "absolute" }}>
       <defs>
-        <Shapes shapes={[INK_FILTER]} />
+        <Shapes shapes={[INK_FILTER, PENCIL_FILTER]} />
       </defs>
     </svg>
   );

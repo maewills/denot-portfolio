@@ -10,6 +10,7 @@ import { CookieConsent } from "@/components/consent/CookieConsent";
 import { OrnamentDefs } from "@/components/ornaments/Ornaments";
 import { AnalyticsProvider } from "@/components/providers/AnalyticsProvider";
 import { HeadKeeper } from "@/components/providers/HeadKeeper";
+import { HistoryKeeper } from "@/components/providers/HistoryKeeper";
 import { ErrorWords } from "@/components/providers/ErrorWords";
 import { getSiteContent } from "@/lib/content/store";
 import { siteMetadata } from "@/lib/seo/metadata";
@@ -93,6 +94,8 @@ export default async function RootLayout({
         <SeasonNight />
         {/* One of each head tag after a link pressed as the page woke (src/lib/seo/head-orphans.ts) */}
         <HeadKeeper />
+        {/* Every history entry one Back can return to, links within a page included (src/lib/browser/fragment-history.ts) */}
+        <HistoryKeeper />
         <AnalyticsProvider />
         <CookieConsent words={resolveCopy(copy, COOKIE_SLOTS)} />
       </body>

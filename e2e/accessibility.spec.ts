@@ -22,11 +22,12 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-prac
 
 /**
  * Pure decoration, unheard (aria-hidden) and drawn as a picture is: the
- * library stamps (the date stamps on the "Write to" slip, the ownership
- * stamp), worn on purpose. Text that is pure decoration has no contrast
- * minimum (WCAG 1.4.3, "Incidental"). docs/accessibility.md, "Let through".
+ * library's ownership stamp, worn on purpose. Text that is pure decoration
+ * has no contrast minimum (WCAG 1.4.3, "Incidental"). The dates on the
+ * "Write to" slip are pencilled, in a colour that holds 4.5:1, so they are
+ * checked. docs/accessibility.md, "Let through".
  */
-const DECORATION = ['.stamp[aria-hidden="true"]', '[aria-hidden="true"] > .stamp'];
+const DECORATION = ['.stamp[aria-hidden="true"]'];
 
 const SEASONS = ["autumn", "winter", "spring", "summer"] as const;
 const PAGES = [

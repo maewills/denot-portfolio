@@ -139,3 +139,15 @@ describe("what a case study shows", () => {
     expect(html("starboard", "page")).toMatch(/<blockquote class="[^"]*sprig-quote/);
   });
 });
+
+describe("a case study's card", () => {
+  it("has its year pencilled in, written in as it is seen, and read whole", () => {
+    const page = html("starboard", "page");
+    const year = projects.find((p) => p.id === "starboard")!.year;
+    const [, style, read] = page.match(/<dd><span class="handwritten pencil-caps pencil-date" data-write="plain" style="([^"]*)"><span class="sr-only">([^<]*)<\/span>/)!;
+    expect(read).toBe(year);
+    expect(style).toContain("--tilt:1.5deg");
+    // no stamp is left on the card
+    expect(page).not.toMatch(/class="stamp\b/);
+  });
+});

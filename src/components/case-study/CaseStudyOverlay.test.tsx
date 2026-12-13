@@ -2,7 +2,8 @@
  * A case study opened over the book (src/components/case-study/CaseStudyOverlay.tsx):
  * a native modal dialog, opened as it mounts, named by the study's heading.
  * The back button, Escape and a click on the backdrop all go Back in the
- * browser, which is what closes it; it closes itself when it goes.
+ * browser, which is what closes it, once for each closing; it closes itself
+ * when it goes.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -11,7 +12,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 const router = vi.hoisted(() => ({ back: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
-import { CaseStudyOverlay } from "./CaseStudyOverlay";
+import { CaseStudyOverlay, CLOSING_MS } from "./CaseStudyOverlay";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -94,6 +95,57 @@ describe("CaseStudyOverlay", () => {
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
+  it("goes Back once for a double click, and again only once a moment has passed with it still open", () => {
+    vi.useFakeTimers();
+    try {
+      act(() => back().click());
+      act(() => back().click());
+      expect(router.back).toHaveBeenCalledTimes(1);
+      act(() => void vi.advanceTimersByTime(CLOSING_MS - 1));
+      act(() => back().click());
+      expect(router.back).toHaveBeenCalledTimes(1);
+      act(() => void vi.advanceTimersByTime(1));
+      act(() => back().click());
+      expect(router.back).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("goes Back once when Escape and a click close it together, or Escape is held", () => {
+    act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
+    act(() => back().click());
+    act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
+    act(() => dialog().click());
+    expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes Back when the browser closes the dialog itself, and only once with an Escape it would not let be refused", () => {
+    // a close request the page may not refuse: the dialog closes, with no cancel to answer
+    act(() => {
+      dialog().removeAttribute("open");
+      dialog().dispatchEvent(new Event("close"));
+    });
+    expect(router.back).toHaveBeenCalledTimes(1);
+    if (root) act(() => root!.unmount());
+    router.back.mockReset();
+    host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    act(() => root!.render(<CaseStudyOverlay name="Starboard" titleId="study-title" backLabel="Back"><h2 id="study-title">Starboard</h2></CaseStudyOverlay>));
+    // an Escape whose cancel cannot be refused: the panel asks to go Back, and the dialog closes as well
+    act(() => {
+      dialog().dispatchEvent(new Event("cancel", { cancelable: false }));
+      dialog().removeAttribute("open");
+      dialog().dispatchEvent(new Event("close"));
+    });
+    expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not go Back for a close that leaves it open (the dialog closed and opened again as it mounts)", () => {
+    act(() => void dialog().dispatchEvent(new Event("close")));
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
   it("gives the focus back to what opened it when it goes, unless the focus has a place already", () => {
     if (root) act(() => root!.unmount());
     const draw = () => {
@@ -135,5 +187,8 @@ describe("CaseStudyOverlay", () => {
     root = null;
     expect(calls.close).toBe(1);
     expect(el.open).toBe(false);
+    // gone by going Back: it does not go Back again
+    act(() => void el.dispatchEvent(new Event("close")));
+    expect(router.back).not.toHaveBeenCalled();
   });
 });

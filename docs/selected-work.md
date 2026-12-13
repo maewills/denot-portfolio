@@ -11,6 +11,34 @@ however fast it was brought there (`releaseVelocity` in
 full page when the address is opened directly, so every study can be shared
 and found by search.
 
+## The corner lift, and turns in the air
+
+About 0.7s after the book first comes into view, its first page lifts a
+corner and falls back, to show that it turns. While a page is in the air the
+pages under it are pictures, their links plain words, so the lift ends the
+moment the reader comes to the book: a pointer onto it, a finger on it, or
+the keyboard into it (`settlePeek` in `use-flip.ts`). It never starts under
+a pointer or with the keyboard already in the book. A press on "Read the
+case study" mid-lift opens the study, as it would at rest.
+
+A turn asked for while a page is already turning is kept, not dropped: three
+quick clicks on the right page turn three pages, one after another, and a
+numeral or an arrow key pressed meanwhile is where the book ends up.
+
+## Closing a case study
+
+The panel closes by going Back, so the address is the page it opened over
+again and the browser's Back closes it too. It goes Back once for each
+closing: a double click on "Back to all work", or Escape pressed as it is
+clicked, is one closing, not two, and never leaves the page under it as well.
+
+A link within a page (the Work page's contents, the skip link, a table of
+contents in a Notion page) makes a history entry without Next's own record
+of the page, and Next does not go back onto such an entry: after one, the
+panel would take two presses of Back to close. `HistoryKeeper`, in the root
+layout, gives each such entry the page's own
+(`src/lib/browser/fragment-history.ts`), so one press is always enough.
+
 ## Words
 
 Every word is a Site Copy row in Notion: `book.` for the book,
