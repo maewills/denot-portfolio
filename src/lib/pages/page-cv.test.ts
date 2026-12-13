@@ -166,6 +166,27 @@ describe("CV_PAGE.words", () => {
     expect(slots["cv.closing.body"]).toBe("Write.\n\nSoon.");
   });
 
+  it("reads a Quote part's first line as the quote and its Source line as where it is from", () => {
+    const { slots } = read(body([], section("Quote", [line("Ask better."), line("Source: The Doctor, 1977")]), section("Profile", [line("Hello.")])));
+    expect(slots["cv.quote.text"]).toBe("Ask better.");
+    expect(slots["cv.quote.cite"]).toBe("The Doctor, 1977");
+    // the quote is not part of the intro
+    expect(slots["cv.intro.1"]).toBe("Hello.");
+  });
+
+  it("takes a Quote part's quote blocks as the quote, and its other lines as the source, under any of its names", () => {
+    const quote = (text: string): PageLine => ({ text, item: false, quote: true });
+    const { slots } = read(body([], section("Epigraph", [quote("Answers are easy."), quote("Questions are hard."), line("Doctor Who")])));
+    expect(slots["cv.quote.text"]).toBe("Answers are easy. Questions are hard.");
+    expect(slots["cv.quote.cite"]).toBe("Doctor Who");
+  });
+
+  it("reads a lone quote line and leaves its source to Site Copy and the code", () => {
+    const { slots } = read(body([], section("Quote", [line("Only words.")])));
+    expect(slots["cv.quote.text"]).toBe("Only words.");
+    expect("cv.quote.cite" in slots).toBe(false);
+  });
+
   it("leaves every slot and list as it was for an empty body", () => {
     expect(read(body([]))).toEqual({ slots: {}, lists: {}, edited: {} });
   });
@@ -180,6 +201,14 @@ describe("CV_PAGE.blocks", () => {
     expect(blocks[at].type).toBe("heading_3");
     expect(texts[at + 1]).toBe(`Organisation: ${code("cv.job.1.organisation")}`);
     expect(texts.slice(at + 1, at + 4)).toContain(`Dates: ${code("cv.job.1.from")} to ${code("cv.job.1.to")}`);
+  });
+
+  it("writes the quote first, before the Profile, with its source as a Source line", () => {
+    expect(texts.slice(0, 4)).toEqual(["Quote", code("cv.quote.text"), `Source: ${code("cv.quote.cite")}`, "Profile"]);
+    expect(blocks[0].type).toBe("heading_2");
+    // and reads back to the same words
+    const { slots } = read(body([], section("Quote", [line(texts[1]), line(texts[2])])));
+    expect([slots["cv.quote.text"], slots["cv.quote.cite"]]).toEqual([code("cv.quote.text"), code("cv.quote.cite")]);
   });
 
   it("writes a job's place under its Dates", () => {

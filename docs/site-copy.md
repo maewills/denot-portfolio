@@ -112,7 +112,7 @@ Titles are `area.name`, so rows sort into groups:
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
 | `profile.ui.` | The About page's own headings, buttons, the label over her address in the box of ways to reach her (`facts.contact`), and the postscript that ends it (`ps.mark`, `ps.line`, `ps.link`) |
 | `follow.` | The heading of the "Follow @maewills" block under a field note |
-| `cv.` | The CV: `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
+| `cv.` | The CV: `quote.text` and `quote.cite` (the quote over the Profile and where it is from: blank `quote.text` and the quote goes, blank `quote.cite` and it goes without its source), `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
 | `portfolio.ui.` | The Work page's own headings and labels |
@@ -731,6 +731,7 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
 
 | Heading | What it holds | Slots |
 |---|---|---|
+| **Quote** (or Quotation, Epigraph, Motto) | The quote over the Profile: its quote blocks, or with none its first line. Where it is from: a `Source:` line (or From, Cite, Citation, Credit, By), or with none its other lines | `cv.quote.text`, `cv.quote.cite` |
 | (the words before the first heading), and **Profile** (or Intro, Introduction, About me) | The opening paragraphs | `cv.intro.1`… |
 | **What I do** (or What I can do, Services) | List items: what she does, one each. A paragraph: the line under them | `cv.do.1`…, `cv.range` |
 | **Selected work** (or Work, Projects) | A Heading 3 for each piece of work, its name; the paragraph under it, its summary. Matched by name | `cv.work.<n>.name`, `.summary` |
@@ -770,6 +771,10 @@ In the examples, `##` is a Heading 2, `###` a Heading 3, `-` a bullet,
   become the closing.
 
 ```
+## Quote
+Answers are easy. It's asking the right questions which is hard.
+Source: Doctor Who, The Face of Evil, 1977
+
 ## Profile
 I'm Megan Williams, a London-based product, experience, and web designer.
 I design digital experiences people can move through: websites, products, ...

@@ -449,6 +449,11 @@ const WRITTEN = {
   "cv.ui.location": "London",
   "cv.ui.work": "See the work",
   "cv.ui.heading.profile": "Profile",
+  // the quote over the Profile, and its name as a part of the CV's Page row
+  // and to a screen reader (src/lib/pages/page-cv.ts)
+  "cv.ui.heading.quote": "Quote",
+  "cv.quote.text": "Answers are easy. It’s asking the right questions which is hard.",
+  "cv.quote.cite": "Doctor Who, The Face of Evil, 1977",
   "cv.ui.heading.what": "What I do",
   "cv.ui.heading.work": "Selected work",
   "cv.ui.heading.experience": "Experience",
@@ -617,6 +622,10 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // one on Bandcamp, its words blank, is named by Bandcamp; one with no Link
   // of its own, its words blank, is left out (src/lib/site/art.ts, chapterTracks)
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.track\.\d+$/.test(key)),
+  // the quote over the CV's Profile: blank its words and it goes, and its
+  // source may go alone
+  "cv.quote.text",
+  "cv.quote.cite",
   "xd.if.1",
   "xd.if.2",
   "xd.if.3",

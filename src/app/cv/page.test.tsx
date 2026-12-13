@@ -201,6 +201,36 @@ describe("the CV page", () => {
     expect(texts(".pg-cv-closing .pg-body")).toEqual(["Closing words."]);
   });
 
+  it("sets her quote over the Profile, in the Profile's column, with where it is from", async () => {
+    await draw({});
+    const row = document.querySelector(".pg-cv-quote")!;
+    // straight after the header, before the Profile
+    expect(row.previousElementSibling?.tagName).toBe("HEADER");
+    expect(row.nextElementSibling?.getAttribute("aria-labelledby")).toBe("cv-profile");
+    const figure = row.querySelector("figure")!;
+    expect(figure.getAttribute("aria-label")).toBe("Quote");
+    expect(figure.querySelector("blockquote p")?.textContent).toBe("Answers are easy. It\u2019s asking the right questions which is hard.");
+    expect(figure.querySelector("figcaption")?.textContent).toBe("Doctor Who, The Face of Evil, 1977");
+  });
+
+  it("says the quote her Notion gives, from a Site Copy row or the CV's Quote part", async () => {
+    await draw({}, { "cv.quote.text": "Bow ties are cool.", "cv.quote.cite": "The Doctor" });
+    expect(texts(".pg-cv-quote p")).toEqual(["Bow ties are cool."]);
+    expect(texts(".pg-cv-quote figcaption")).toEqual(["The Doctor"]);
+    await draw({ cv: body(h2("Quote"), p("Fantastic."), p("Source: Series 1")) });
+    expect(texts(".pg-cv-quote p")).toEqual(["Fantastic."]);
+    expect(texts(".pg-cv-quote figcaption")).toEqual(["Series 1"]);
+  });
+
+  it("goes without its source when that row is blanked, and without the quote when its words are", async () => {
+    await draw({}, { "cv.quote.cite": "" });
+    expect(document.querySelector(".pg-cv-quote p")).not.toBeNull();
+    expect(document.querySelector(".pg-cv-quote figcaption")).toBeNull();
+    await draw({}, { "cv.quote.text": "" });
+    expect(document.querySelector(".pg-cv-quote")).toBeNull();
+    expect(document.querySelector("#cv-profile")).not.toBeNull();
+  });
+
   it("shows a single opening paragraph", async () => {
     await draw({ cv: body(p("Only one paragraph.")) });
     expect(document.querySelector(".pg-lede")?.textContent).toBe("Only one paragraph.");
