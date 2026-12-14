@@ -199,6 +199,7 @@ const WRITTEN = {
   "footer.links.email": "hello@denot.app",
   "footer.links.about": "About",
   "footer.links.work": "Work",
+  "footer.links.services": "Services",
   "footer.links.cv": "CV",
   "footer.links.art": "Art",
   "footer.links.fieldNotes": "Field Notes",
@@ -416,6 +417,7 @@ const WRITTEN = {
   "jsonld.crumb.art": "Art",
   "jsonld.crumb.links": "Links",
   "jsonld.crumb.support": "Sponsor",
+  "jsonld.crumb.services": "Services",
   "jsonld.cv.name": "CV · {name}",
   "jsonld.work.name": "Selected work by {name}",
   "jsonld.art.name": "Art by {name}",
@@ -546,6 +548,12 @@ const WRITTEN = {
   "support.involved.mobilefreemondays": "Take the pledge",
   "support.ui.thanks": "Thank you. Every coffee and every sponsor goes back into the work.",
 
+  // Services (src/app/services, src/lib/site/services.ts): the page's own
+  // words are services.* (src/lib/copy/services.ts)
+  "meta.services.title": "Services | Websites, apps and digital experiences, Denot London",
+  "meta.services.description": "Custom websites, small apps, interactive experiences, and thoughtful site improvements from a London design studio.",
+  "meta.services.image": "Services · Denot",
+
   // The link-in-bio page (src/app/links); its buttons are links.item.* (profile.ts)
   "links.ui.sigil": "MW",
   "links.ui.latest": "Latest Field Note",
@@ -626,6 +634,13 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // one on Bandcamp, its words blank, is named by Bandcamp; one with no Link
   // of its own, its words blank, is left out (src/lib/site/art.ts, chapterTracks)
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.track\.\d+$/.test(key)),
+  // the Services page: an offer's optional lines (who it is for, its
+  // example, the line after what you get, its small print), its list of what
+  // you get, a fact's words (a fact with none is left out), and the lists of
+  // smaller starts, other ways to help and the steps
+  ...Object.keys(pagesCopyDefaults()).filter((key) =>
+    /^services\.(offer\.[^.]+\.(who|example|example\.label|more|note|get\.\d+|fact\.\d+\.value)|(small|other|steps)\.\d+)$/.test(key),
+  ),
   // the quote over the CV's Profile: blank its words and it goes, and its
   // source may go alone
   "cv.quote.text",

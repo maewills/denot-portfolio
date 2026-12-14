@@ -19,6 +19,8 @@ import { cvWithWords, cvWorkWithWords } from "@/lib/copy/cv";
 import { type PageKey } from "@/lib/copy/entry-words";
 import { bioLinksWithWords } from "@/lib/copy/links";
 import { pagesCopyDefaults } from "@/lib/copy/pages-copy";
+import { servicesWithWords } from "@/lib/copy/services";
+import { OFFERS, SERVICES } from "@/lib/site/services";
 import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
 import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
@@ -159,6 +161,7 @@ describe("the words made from the pages' data files", () => {
     expect(drawingsWithWords(defaults)).toEqual(DRAWINGS);
     expect(artSectionsWithWords(defaults)).toEqual(SECTIONS);
     expect(bioLinksWithWords(defaults)).toEqual(BIO_LINKS);
+    expect(servicesWithWords(defaults)).toEqual({ ...SERVICES, offers: OFFERS });
   });
 
   it("are all in the registry, none of them empty", () => {

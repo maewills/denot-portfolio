@@ -19,6 +19,10 @@ in the middle one sit at the very centre of the page whatever the logo and
 the picker measure. Where the window is too narrow for that, the outer
 columns give way rather than overlap.
 
+Where there is room (1280 px and wider), the badge "Available for new
+work" stands beside the picker, and is a link to the Services page
+(`/services`): its words take the pencil line on hover, as the links do.
+
 ## On a phone: the bar
 
 The logo on the left, the season picker in the middle, the menu button on

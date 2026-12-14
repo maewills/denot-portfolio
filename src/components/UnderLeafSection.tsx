@@ -19,6 +19,7 @@ type FooterLink = { slot: SlotKey; href: string };
 const PAGES: FooterLink[] = [
   { slot: "footer.links.about", href: "/about" },
   { slot: "footer.links.work", href: "/work" },
+  { slot: "footer.links.services", href: "/services" },
   { slot: "footer.links.cv", href: "/cv" },
   { slot: "footer.links.art", href: "/art" },
   { slot: "footer.links.fieldNotes", href: "/field-notes" },

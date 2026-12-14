@@ -830,7 +830,7 @@ test.describe("the link-in-bio page on a phone", () => {
   });
 
   test("the other new pages fit a phone too", async ({ page }) => {
-    for (const path of ["/about", "/cv", "/work", "/art", "/sponsor"]) {
+    for (const path of ["/about", "/cv", "/work", "/art", "/services", "/sponsor"]) {
       await page.goto(path);
       expect(await noSidewaysScroll(page), path).toBe(true);
       // the page clips what spills sideways, so look for words cut off at its edge
@@ -1459,7 +1459,7 @@ test.describe("the phone menu", () => {
  * and looked low resolution.
  */
 test.describe("background pictures on a phone", () => {
-  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/sponsor", "/privacy", "/terms"];
+  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/services", "/sponsor", "/privacy", "/terms"];
 
   for (const season of ["autumn", "winter", "spring", "summer"]) {
     test(`are never stretched, in ${season}`, async ({ browser }) => {

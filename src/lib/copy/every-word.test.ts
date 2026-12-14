@@ -225,8 +225,8 @@ const ALLOWED: RegExp[] = [
   // Notion's property names, which the site reads by name (PROPS)
   /^src\/lib\/notion\/rows\.ts:\d+ \w+ "[A-Z][\w ]*"$/,
   // the site's facts are each slot's fallback: the case studies (projectCopyDefaults) and the pages
-  // about Megan (pagesCopyDefaults; lib/seo/site.test.ts checks they rebuild exactly)
-  /^src\/lib\/site\/(projects|person|cv|portfolio|art|links)\.ts:/,
+  // about Megan and the Services page (pagesCopyDefaults; lib/seo/site.test.ts checks they rebuild exactly)
+  /^src\/lib\/site\/(projects|person|cv|portfolio|art|links|services)\.ts:/,
   // the unlisted style sample stands in for a note, and a note's words are written in Notion, not in Site Copy
   /^src\/lib\/field-notes\/style-sample\.ts:\d+ /,
 ];

@@ -100,7 +100,8 @@ Some names are her words in Notion, and are hers to change: the slider is
 "Slide the page to see the world beneath" (`xd.handle.alt`), the cat "A
 black cat with amber eyes, lying down and looking up" (`xd.cat.alt`) and
 the badge in the top bar "Available for new work" (`nav.badge`), as she
-set them on 11 December 2026. Where the slider's edge rests is said in
+set them on 11 December 2026. The badge is a link to `/services`, named by
+those words. Where the slider's edge rests is said in
 words as well as a number, "70% page, 30% world beneath"
 (`xd.handle.value`, its `{page}` and `{world}` the two percents), at every
 step of a key, a drag or a swipe (`use-slide-edge.ts`). The edge, moved

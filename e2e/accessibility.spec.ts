@@ -42,6 +42,7 @@ const PAGES = [
   "/field-notes/style-sample",
   "/field-notes/tag/design",
   "/links",
+  "/services",
   "/sponsor",
   "/privacy",
   "/terms",

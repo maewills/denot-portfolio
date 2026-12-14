@@ -30,7 +30,7 @@ function served(home: boolean) {
   const html = renderToStaticMarkup(<Nav words={DEFAULT_COPY} home={home} />);
   const doc = new DOMParser().parseFromString(html, "text/html");
   // the menu is closed, so these are the desktop links (the logo aside)
-  const links = [...doc.querySelectorAll("nav a:not([data-nav-logo])")];
+  const links = [...doc.querySelectorAll("nav a:not([data-nav-logo]):not(.nav-badge)")];
   return {
     hrefs: links.map((a) => a.getAttribute("href")),
     current: links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent),

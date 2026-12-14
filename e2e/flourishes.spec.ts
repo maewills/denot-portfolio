@@ -244,7 +244,7 @@ test.describe("the footer's marks move as the link-in-bio page's do", () => {
 });
 
 test.describe("said once", () => {
-  for (const path of ["/", "/about", "/work", "/art", "/field-notes", "/sponsor"]) {
+  for (const path of ["/", "/about", "/work", "/art", "/field-notes", "/services", "/sponsor"]) {
     test(`on ${path} the CV is linked from the footer alone`, async ({ page }) => {
       await returning(page);
       await page.goto(path);

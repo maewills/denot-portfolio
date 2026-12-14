@@ -377,8 +377,12 @@ describe("what a search result shows of each page, in the code's words", () => {
     }
   });
 
+  // The Services page's title is the owner's own, as written (63 characters),
+  // which may be cut short in a search result; the rest keep within 60
+  const LONGER_BY_CHOICE = new Set(["meta.services.title"]);
+
   it("titles every page within 60 characters", () => {
-    for (const [key, words] of Object.entries(DEFAULT_COPY).filter(([key, words]) => /^meta\..+\.title$/.test(key) && !/\{\w+\}/.test(words!)))
+    for (const [key, words] of Object.entries(DEFAULT_COPY).filter(([key, words]) => /^meta\..+\.title$/.test(key) && !/\{\w+\}/.test(words!) && !LONGER_BY_CHOICE.has(key)))
       expect(words!.length, key).toBeLessThanOrEqual(60);
   });
 

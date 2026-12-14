@@ -9,6 +9,7 @@ import type { PageWordsOut } from "./entry-words";
 import { writeLinksDefaults } from "./links";
 import { writePortfolioDefaults } from "./portfolio";
 import { writeProfileDefaults } from "./profile";
+import { writeServicesDefaults } from "./services";
 
 /** Every slot made from the pages' data files, with their words. */
 export function pagesCopyDefaults(): PageWordsOut {
@@ -18,5 +19,6 @@ export function pagesCopyDefaults(): PageWordsOut {
   writePortfolioDefaults(out);
   writeArtDefaults(out);
   writeLinksDefaults(out);
+  writeServicesDefaults(out);
   return out;
 }

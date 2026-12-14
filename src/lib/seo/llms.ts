@@ -9,6 +9,7 @@ import { artSectionsWithWords } from "@/lib/copy/art";
 import { cvWithWords } from "@/lib/copy/cv";
 import { entriesWithWords, themesWithWords } from "@/lib/copy/portfolio";
 import { personWithWords, profilesWithWords } from "@/lib/copy/profile";
+import { servicesWithWords } from "@/lib/copy/services";
 import type { SiteContent } from "@/lib/content/store";
 import { copyReader } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
@@ -17,6 +18,7 @@ import { chaptersOn, DRAWINGS_CHAPTER, elsewhereUrl, isChapterOn } from "@/lib/s
 import { ABOUT_PATH, ART_PATH, CV_PATH, LINKS_PATH, PERSON, WORK_PATH } from "@/lib/site/person";
 import { SITE_URL } from "@/lib/site-url";
 import { entryUrl } from "@/lib/site/portfolio";
+import { SERVICES_PATH } from "@/lib/site/services";
 import { headingKey } from "@/lib/text-key";
 
 /** A link line; its note on the one line, however many paragraphs it has. */
@@ -41,6 +43,7 @@ export function llmsText(
   const person = personWithWords(t);
   const cv = cvWithWords(t);
   const entries = entriesWithWords(t, { filed, extra: newWork });
+  const services = servicesWithWords(t);
   const lines = [
     `# ${name}`,
     "",
@@ -54,9 +57,24 @@ export function llmsText(
     link(t("meta.about.title"), ABOUT_PATH),
     link(t("meta.cv.title"), CV_PATH),
     link(t("meta.portfolio.title"), WORK_PATH),
+    link(t("meta.services.title"), SERVICES_PATH, t("meta.services.description")),
     link(t("meta.art.title"), ART_PATH),
     link(t("meta.field-notes.title"), "/field-notes"),
     link(t("meta.links.title"), LINKS_PATH),
+    "",
+    `## ${services.title}`,
+    "",
+    // each offer, who it is for, and its facts (its price, its timeline), as the page gives them
+    ...services.offers.map((offer) =>
+      link(
+        offer.title,
+        `${SERVICES_PATH}#${offer.id}`,
+        [offer.who ? fillIn(services.who, { who: offer.who }) : "", offer.body, ...offer.facts.map((fact) => `${fact.label}: ${fact.value}`)]
+          .filter(Boolean)
+          .map((part) => (/[.!?]$/.test(part.trim()) ? part.trim() : `${part.trim()}.`))
+          .join(" "),
+      ),
+    ),
     "",
     "## Questions",
     "",

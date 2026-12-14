@@ -15,7 +15,7 @@ const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 
 /** One of each kind of page. */
-const PAGES = ["/", "/about", "/work", "/work/starboard", "/cv", "/art", "/links", "/sponsor", "/privacy", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/code"];
+const PAGES = ["/", "/about", "/work", "/work/starboard", "/cv", "/art", "/links", "/services", "/sponsor", "/privacy", "/field-notes", "/field-notes/small-spells", "/field-notes/tag/code"];
 
 /** A class that is a margin or padding utility, a variant before it or not (mt-4, md:pt-8, not-first:mt-8, -mx-2). */
 const SPACING_CLASS = /(^|\s|:)-?(m|p)[trblxyse]?-\S/;

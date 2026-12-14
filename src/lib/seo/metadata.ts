@@ -210,7 +210,7 @@ export function xCard(picture: SharePicture, text: { title: string; description?
  */
 export function sitePageMetadata(
   content: Pick<SiteContent, "copy" | "pictures">,
-  page: "about" | "cv" | "portfolio" | "art" | "links" | "support",
+  page: "about" | "cv" | "portfolio" | "art" | "links" | "support" | "services",
   path: string,
   type: "website" | "profile" = "website",
 ): Metadata {

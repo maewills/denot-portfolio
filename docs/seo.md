@@ -24,6 +24,7 @@ covers what the site does, how to change it, and the part only Megan can do.
 | [`/art`](https://denot.app/art) | Image-making, dance, World Zombie Day: London, fiction, and her art elsewhere: Midori Note, her YouTube channel, a film of it playing in its frame, Birdie Jung, her music on Bandcamp, each of her tracks playing in a frame of its own, and her Etsy shop, whose addresses the page's structured data gives as its `relatedLink` and `/llms.txt` links. A chapter whose Art row in Notion is unticked is off the page, and out of both. |
 | [`/links`](https://denot.app/links) | The link-in-bio page for social profiles. `/maewills` redirects to it. |
 | [`/sponsor`](https://denot.app/sponsor) | Buy her a coffee (Ko-fi or GitHub Sponsors, each once its address is in Notion; Ko-fi's button opens Ko-fi's own panel in a popup), sponsor REPO THEM (on GitHub Sponsors; no button opens an email), or get involved with The Dead Good Club and Mobile Free Mondays on their own sites. REPO THEM's case study sends "Sponsor this project" to GitHub Sponsors; The Dead Good Club's and Mobile Free Mondays' studies say how to join in. Clicks are counted as `support_clicked`. It was `/support` until it was renamed, so it would not read as a helpdesk; `/support` still leads here, by a permanent redirect, so search engines move its standing to `/sponsor`. |
+| [`/services`](https://denot.app/services) | What Denot makes for clients: three offers (a website with character, a small world of your own, a site that needs some care), each with what you get and its price, timeline and what is needed; smaller places to start, other ways to help, how a project goes, why Denot, and an email to start one (counted as `contact_clicked`, location `services`). Its structured data is an `OfferCatalog` of the three as services Denot provides, each with the price it starts from where its words give one ("from £5,000"). `/llms.txt` lists the three with their facts. The footer links it on every page, and so does the "Available for new work" badge in the top bar. Its title is the owner's own, 63 characters, so a search result may cut its end. |
 | [`/llms.txt`](https://denot.app/llms.txt) | The same facts as plain text, for AI assistants. |
 
 Every page carries structured data (schema.org JSON-LD) naming the same
@@ -74,6 +75,7 @@ that is unticked or missing.
 | A case study | `book.project.<project>.` | `src/lib/site/projects.ts` |
 | The Art page | `art.` | `src/lib/site/art.ts` |
 | The buttons on `/links` | `links.item.` | `src/lib/site/links.ts` |
+| The Services page: its offers, their facts, the steps | `services.` | `src/lib/site/services.ts` |
 
 What is not words stays in the code: a profile's address, which theme a
 project is filed under, the order of the `/links` buttons, the pictures.
