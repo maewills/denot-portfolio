@@ -2157,20 +2157,47 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Each slip is a Field Notes card (globals.css, .fn-card-link): the same
+   paper, shading and corner sprig, no line round it and no drop shadow, and
+   the same order of type: a small-caps line, the name in the display face,
+   then its words */
 .pg-sponsor {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.4rem, 3vw, 2rem);
-  background: rgb(var(--k-232-212-160) / 0.4);
-  border: 1px solid var(--color-rule);
+  gap: 0.7rem;
+  padding: 1.75rem 1.75rem 2rem;
+  background: linear-gradient(135deg, var(--k-f0ddb0) 0%, var(--k-ecd5a9) 50%, var(--k-e6cc98) 100%);
+  border-radius: 3px;
+  box-shadow: inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07);
   scroll-margin-top: 6rem;
 }
-.pg-sponsor:target {
-  border-color: var(--color-pumpkin);
-  box-shadow: 0 0 0 1px var(--color-pumpkin);
+/* the slip a link lands on: its sprigs in full ink, nothing drawn round it */
+.pg-sponsor:target .book-corner {
+  background: var(--k-8a3a05);
+}
+.pg-sponsor .pg-card-kind {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--k-5e4426);
+}
+.pg-sponsor .pg-card-name {
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 .pg-sponsor .pg-body {
-  margin-top: 0.6rem;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+}
+.pg-sponsor .pg-body p {
+  margin: 0;
 }
 /* The letter, then the case study under it: the same in every slip, at its
    foot, so the slips in a row line up however long their words run */
@@ -2813,66 +2840,135 @@
 }
 
 /* Other services: the home page's "Denot builds" list (globals.css,
-   .builds; ReadingList.tsx), each line's name in its words and the rest
-   under them, faint with it until it is read */
-.sv-reading {
-  max-width: 56rem;
+   .builds; ReadingList.tsx) at its own measure, size and spacing, each line
+   only its name. The rest of each line is folded away under the list: the
+   line being read (or pointed at) shows its words there, in one place whose
+   height is the longest's, so nothing below moves as the lines are read.
+   Before a line is read, the first one's words are there. */
+.sv-reading-wrap {
+  max-width: 34.5rem;
   margin-top: 2rem;
-  gap: 1.6rem;
 }
 .sv-reading-body {
-  display: grid;
-  gap: 0.3rem;
+  display: block;
 }
+/* the stop after a name, and (but with reduced motion) a line's own words,
+   are read by a screen reader and not seen */
+.sv-reading .sv-stop,
 .sv-reading .sv-item-text {
-  max-width: 42rem;
-  font-size: 1rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sv-reading-captions {
+  display: grid;
+  /* under the words, past the margin line and the numerals */
+  margin: 1.1rem 0 0 4rem;
+}
+.sv-reading-caption {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: 0.95rem;
   line-height: 1.6;
-  transition: color 0.6s var(--read-ease);
+  color: var(--color-charcoal);
+  text-wrap: pretty;
+  opacity: 0;
+  translate: 0 0.25rem;
+  transition:
+    opacity 0.5s var(--ease-out-expo),
+    translate 0.5s var(--ease-out-expo);
 }
-.sv-reading[data-pace] .builds-item:not([data-read="now"]) .sv-item-text {
-  color: rgb(var(--k-26-15-2) / 0.42);
+.sv-reading-wrap:not(:has([data-read="now"])) .sv-reading-caption:first-child,
+.sv-reading-wrap:has(.sv-reading-item:nth-child(1)[data-read="now"]) .sv-reading-caption:nth-child(1),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(2)[data-read="now"]) .sv-reading-caption:nth-child(2),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(3)[data-read="now"]) .sv-reading-caption:nth-child(3),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(4)[data-read="now"]) .sv-reading-caption:nth-child(4),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(5)[data-read="now"]) .sv-reading-caption:nth-child(5),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(6)[data-read="now"]) .sv-reading-caption:nth-child(6),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(7)[data-read="now"]) .sv-reading-caption:nth-child(7),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(8)[data-read="now"]) .sv-reading-caption:nth-child(8),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(9)[data-read="now"]) .sv-reading-caption:nth-child(9),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(10)[data-read="now"]) .sv-reading-caption:nth-child(10),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(11)[data-read="now"]) .sv-reading-caption:nth-child(11),
+.sv-reading-wrap:has(.sv-reading-item:nth-child(12)[data-read="now"]) .sv-reading-caption:nth-child(12) {
+  opacity: 1;
+  translate: 0 0;
 }
+/* With reduced motion no line is read in turn: each line's words sit small
+   under its name, and the place under the list is not drawn */
 @media (prefers-reduced-motion: reduce) {
   .sv-reading .sv-item-text {
-    transition: none;
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin-top: 0.2rem;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-charcoal);
+  }
+  .sv-reading-captions {
+    display: none;
   }
 }
 
-/* How it works: numbered entries, their numbers in the display face */
+/* How it works: five short steps, each on a row on a wide screen (its
+   numeral, its name, then its words beside it); stacked on a phone, the
+   numeral small before the name */
 .sv-steps {
   display: grid;
-  gap: 1.75rem;
-  max-width: 48rem;
+  gap: 1.1rem;
+  max-width: 60rem;
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
 }
 .sv-step {
-  position: relative;
   display: grid;
-  gap: 0.3rem;
-  padding-left: 3.5rem;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+  row-gap: 0.15rem;
+  align-items: baseline;
   counter-increment: step;
 }
 .sv-step::before {
   content: counter(step);
-  position: absolute;
-  left: 0;
-  top: -0.2rem;
+  content: counter(step) / "";
+  grid-row: 1;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 2.4rem;
+  font-size: 1.35rem;
   font-weight: 300;
   line-height: 1;
   color: var(--color-pumpkin);
 }
 .sv-step .sv-item-name {
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: 1.2rem;
+  line-height: 1.3;
   color: var(--color-ink);
+}
+.sv-step .sv-item-text {
+  grid-column: 2;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+@media (min-width: 900px) {
+  .sv-step {
+    grid-template-columns: 1.75rem minmax(0, 17rem) minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  .sv-step .sv-item-text {
+    grid-column: 3;
+    grid-row: 1;
+  }
 }
 
 .sv-why .pg-body:first-child {

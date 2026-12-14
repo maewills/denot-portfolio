@@ -2654,12 +2654,14 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
   text-decoration: none;
   background: linear-gradient(135deg, var(--k-f0ddb0) 0%, var(--k-ecd5a9) 50%, var(--k-e6cc98) 100%);
   border-radius: 3px;
+  /* the page's own shading inside it, and under it the Selected Work
+     book's own shadow (Folio.module.css, .book): the storybook and these
+     cards are the only things on the site that cast one, and they cast the
+     same, at rest and pointed at */
   box-shadow:
     inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07),
-    0 4px 8px rgb(var(--k-74-59-50) / 0.16);
-  transition:
-    transform 0.5s var(--ease-out-expo),
-    box-shadow 0.5s var(--ease-out-expo);
+    0 26px 36px -30px rgb(var(--k-40-20-4) / 0.75);
+  transition: transform 0.5s var(--ease-out-expo);
 }
 .fn-card-link:has(.fn-card-cover) .book-corner-tl {
   display: none;
@@ -2667,9 +2669,6 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
 @media (hover: hover) {
   .fn-card-link:hover {
     transform: translateY(-4px) rotate(-0.25deg);
-    box-shadow:
-      inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07),
-      0 16px 32px rgb(var(--k-74-59-50) / 0.22);
   }
 }
 .fn-card-cover {

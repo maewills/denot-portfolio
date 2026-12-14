@@ -62,6 +62,7 @@ describe("the Services page", () => {
     await draw();
     expect(text(".sv-offer-who")).toEqual([
       "For: small practices, studios, writers, charities, and independent businesses who want a distinctive website they can look after themselves.",
+      "For: people and organisations with an idea for an app, a useful tool, or an interactive experience.",
       "For: anyone whose existing site is slow, difficult to use, hard to find, or simply in need of attention.",
     ]);
     expect(text("#website .sv-get li")).toHaveLength(6);
@@ -100,11 +101,16 @@ describe("the Services page", () => {
       ["Timeline", "typically 6 to 8 weeks"],
       ["I need from you", "your content, a Notion database, and one person to coordinate feedback and decisions."],
     ]);
-    expect(facts("product")).toEqual([["Price and timeline", "Quoted per project, once we’ve worked out the scope."]]);
+    expect(facts("product")).toEqual([
+      ["Price", "quoted per project"],
+      ["Timeline", "agreed once we’ve worked out the scope"],
+      ["I need from you", "your idea, who it’s for, any content you already have, and one person to coordinate feedback and decisions."],
+    ]);
     expect(facts("care").map(([label]) => label)).toEqual(["Price and timeline", "I need from you"]);
     expect(facts("care")[0][1]).toContain("A site rescue starts from £1,750");
     // the small print sits under its offer's facts
     expect(text("#website .sv-note")[0]).toMatch(/^Copywriting is quoted separately\./);
+    expect(text("#product .sv-note")[0]).toBe("Hosting, app store, and third-party service costs may apply. I’ll explain what your project needs in the proposal.");
     expect(text("#care .sv-offer-body .pg-body").at(-1)).toMatch(/^I can also review whether content is accessible/);
   });
 
@@ -131,6 +137,12 @@ describe("the Services page", () => {
       "Notion website guidance.",
       "AI workflows for small teams.",
     ]);
+    // the list shows each line's name alone, as the home list does; its
+    // words are read with it, and seen folded under the list, unread twice
+    expect(text(".sv-reading-item .sv-stop")).toEqual([".", ".", ".", ".", "."]);
+    expect(text(".sv-reading-item .sv-item-text")[0]).toBe(text(".sv-reading-caption")[0]);
+    expect(text(".sv-reading-caption")).toHaveLength(5);
+    expect($(".sv-reading-captions")?.getAttribute("aria-hidden")).toBe("true");
     expect($("ol.sv-steps")).not.toBeNull();
     expect(text(".sv-step .sv-item-name")).toEqual(["Tell me about your project.", "We agree what you need.", "Receive a proposal.", "See the work take shape.", "Get your handover."]);
     expect(text(".sv-step .sv-item-text")[1]).toBe(
