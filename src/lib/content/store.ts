@@ -66,6 +66,9 @@ export type SiteContent = {
   links: Record<string, string>;
   /** Work rows' Order by the work's id: the book's order (src/lib/site/book.ts) */
   workOrder: Record<string, number>;
+  /** Work rows' accounts by the work's id, from their Text's lines named for a
+   *  network: laid over the code's on the Work page (src/lib/site/work-socials.ts) */
+  workSocials?: Record<string, Record<string, string>>;
   /** Work rows' Desktop Image and Mobile Image by the work's id: the pictures
    *  in its computer and phone frames (src/lib/content/work-pictures.ts) */
   workPictures: Record<string, WorkPictures>;
@@ -239,6 +242,7 @@ async function fetchSiteContent(): Promise<SiteContent> {
     copy,
     links,
     filed: filedUnder(workWords, copy),
+    workSocials: Object.fromEntries(Object.entries(workWords).flatMap(([id, words]) => (words.socials ? [[id, words.socials]] : []))),
     // a row whose Slug the code does not have: new work, or a new chapter, shown as the row says it
     newWork: newEntries(workWords, works.read, copy),
     newArt: newChapters(artWords, arts.read, artOrder),

@@ -178,6 +178,11 @@ export type WorkWords = {
   credit?: string;
   /** from Text, its `Link:` line: what the link to the live work says */
   siteLabel?: string;
+  /** from Text, its account lines ("Instagram: <address>"), by the label in
+   *  lower case: the work's own accounts, "" where a line takes the code's
+   *  away. Which labels name a network is the site's to say
+   *  (src/lib/site/work-socials.ts). */
+  socials?: Record<string, string>;
 };
 
 /** What an Art row says about its chapter of the Art page, each field as
@@ -528,7 +533,7 @@ export function readContent(
  *  Site Copy's are; an empty field is left out, so the site's own shows. */
 export function readWorkWords(row: NotionRow): WorkWords {
   const words: WorkWords = {};
-  const put = (field: keyof WorkWords, value: string | undefined) => {
+  const put = (field: Exclude<keyof WorkWords, "socials">, value: string | undefined) => {
     const calm = calmDashes((value ?? "").trim());
     if (calm) words[field] = calm;
   };
@@ -541,7 +546,9 @@ export function readWorkWords(row: NotionRow): WorkWords {
   const link = urlOf(row, PROPS.link);
   if (link) words.link = link;
   put("theme", selectOf(row, PROPS.theme)?.name);
-  for (const [field, value] of Object.entries(workText(propertyText(row, PROPS.text)))) put(field as keyof WorkWords, value);
+  const { socials, ...texts } = workText(propertyText(row, PROPS.text));
+  for (const [field, value] of Object.entries(texts)) put(field as Exclude<keyof WorkWords, "socials">, value);
+  if (socials) words.socials = socials;
   // the fields beside the pictures say what they show before Text does
   put("desktopAlt", altLines(propertyText(row, PROPS.desktopAlt)).filter(Boolean).join(" "));
   put("phoneAlt", altLines(propertyText(row, PROPS.mobileAlt)).filter(Boolean).join(" "));
@@ -568,6 +575,11 @@ export function altLines(text: string): string[] {
 /** A line that starts "Credit:", and one that starts "Link:", in any case. */
 const CREDIT_LINE = /^credit\s*:/i;
 const LINK_LINE = /^link\s*:/i;
+/** An account line: one word and a colon, then an https address or nothing
+ *  ("Instagram: https://www.instagram.com/...", "Discord:"). */
+const SOCIAL_LINE = /^([a-z]+)\s*:\s*(https:\/\/\S+|)$/i;
+/** The labels Text gives its own meanings, never an account's. */
+const OWN_LABELS = new Set(["alt", "credit", "link"]);
 
 /**
  * A Work row's Text: the words of its pictures and its link, written as an
@@ -575,8 +587,9 @@ const LINK_LINE = /^link\s*:/i;
  * computer's picture and the second the phone's: an "Alt:" line says what
  * the picture shows, and any other line of the first is the caption under
  * a case study's pictures. A line starting "Credit:" says whose pictures
- * they are, and one starting "Link:" what the link to the live work says,
- * wherever they stand:
+ * they are, one starting "Link:" what the link to the live work says, and
+ * one starting with a network's name ("Instagram:", "TikTok:") the work's
+ * account there (src/lib/site/work-socials.ts), wherever they stand:
  *
  *   the home screen on web and phone
  *   Alt: Starboard Manifest: the home page
@@ -585,16 +598,26 @@ const LINK_LINE = /^link\s*:/i;
  *
  *   Credit: Images: Google
  *   Link: starboardmanifest.com
+ *   Instagram: https://www.instagram.com/starboard.manifest/
  *
  * To describe the phone's picture alone, open with a bare "Alt:". What is
  * left out, or left empty, is not returned, so the site's own shows. The
  * row's Desktop Alt and Mobile Alt fields, where filled, say what the
  * pictures show in place of these `Alt:` lines (`readWorkWords`).
  */
-export function workText(text: string): Pick<WorkWords, "shotCaption" | "desktopAlt" | "phoneAlt" | "credit" | "siteLabel"> {
+export function workText(text: string): Pick<WorkWords, "shotCaption" | "desktopAlt" | "phoneAlt" | "credit" | "siteLabel" | "socials"> {
   const labelled = (line: string, label: RegExp) => (label.test(line.trim()) ? line.trim().replace(label, "").trim() : undefined);
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
-  const rest = lines.filter((line) => labelled(line, CREDIT_LINE) === undefined && labelled(line, LINK_LINE) === undefined);
+  const socials: Record<string, string> = {};
+  const account = (line: string) => {
+    const at = SOCIAL_LINE.exec(line.trim());
+    return at && !OWN_LABELS.has(at[1].toLowerCase()) ? { label: at[1].toLowerCase(), url: at[2].trim() } : undefined;
+  };
+  for (const line of lines) {
+    const found = account(line);
+    if (found && !(found.label in socials)) socials[found.label] = found.url;
+  }
+  const rest = lines.filter((line) => labelled(line, CREDIT_LINE) === undefined && labelled(line, LINK_LINE) === undefined && !account(line));
   const [desktop, phone] = pictureWords(rest.join("\n"));
   const first = (label: RegExp) => lines.map((line) => labelled(line, label)).find((value) => value !== undefined);
   return {
@@ -603,6 +626,7 @@ export function workText(text: string): Pick<WorkWords, "shotCaption" | "desktop
     phoneAlt: phone?.alt ?? undefined,
     credit: first(CREDIT_LINE),
     siteLabel: first(LINK_LINE),
+    ...(Object.keys(socials).length ? { socials } : {}),
   };
 }
 

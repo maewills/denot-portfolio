@@ -480,6 +480,7 @@ const WRITTEN = {
   "portfolio.ui.chapter": "Chapter {n}",
   "portfolio.ui.plate": "Page {n}",
   "portfolio.ui.study": "Read the case study",
+  "portfolio.ui.social": "{name} on {network}",
   "portfolio.ui.client": "Client",
   // The postscript that ends the page, as the About page's does: her hand's
   // mark, a line, and the way to About. The note under the line is her own

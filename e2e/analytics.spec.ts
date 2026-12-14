@@ -249,6 +249,37 @@ test("counts a click to her YouTube, her Bandcamp or her Etsy shop on the Art pa
   expect(rec.failures).toEqual([]);
 });
 
+test("marks each work's own accounts on the Work page, and counts a click on one as social_clicked", async ({ page }) => {
+  const rec = await AnalyticsRecorder.attach(page);
+  // the new tab a click opens is stood in for: nothing reaches the networks
+  await page.context().route(/^https:\/\/([a-z0-9-]+\.)*(instagram\.com|tiktok\.com|pinterest\.com|discord\.gg)\//, (route) =>
+    route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Elsewhere</title>" }),
+  );
+  await page.goto("/work");
+  await acceptAll(page);
+  const starboard = page.locator("#starboard .pg-folio-socials");
+  await expect(starboard.getByRole("link")).toHaveCount(3);
+  for (const network of ["Instagram", "TikTok", "Pinterest"]) await expect(starboard.getByRole("link", { name: `Starboard Manifest on ${network}` })).toBeVisible();
+  await expect(page.locator("#deadgoodclub .pg-folio-socials").getByRole("link")).toHaveCount(2);
+  // work with no accounts has no row
+  await expect(page.locator("#sea-buddies .pg-folio-socials")).toHaveCount(0);
+  const instagram = starboard.getByRole("link", { name: "Starboard Manifest on Instagram" });
+  await risen(instagram);
+  // ink at rest, pumpkin under the mouse, and no shadow either way
+  const ink = await instagram.evaluate((el) => getComputedStyle(el).color);
+  await instagram.hover();
+  await expect.poll(() => instagram.evaluate((el) => getComputedStyle(el).color)).not.toBe(ink);
+  expect(await instagram.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
+  // a target a finger can find
+  const box = (await instagram.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  const tab = page.context().waitForEvent("page");
+  await instagram.click();
+  await (await tab).close();
+  await expect.poll(() => rec.posthog.filter((e) => e.event === "social_clicked").map((e) => e.properties)).toMatchObject([{ network: "instagram", location: "work" }]);
+  expect(rec.failures).toEqual([]);
+});
+
 test("Essential Only sends nothing, now or on later visits", { tag: "@smoke" }, async ({ page }) => {
   const rec = await AnalyticsRecorder.attach(page);
   await page.clock.install();

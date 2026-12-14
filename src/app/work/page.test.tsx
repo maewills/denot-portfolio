@@ -128,4 +128,35 @@ describe("the Work page", () => {
     expect(meta.alternates?.canonical).toContain(WORK_PATH);
     expect(meta.title).toBeTruthy();
   });
+
+  it("marks each work's own accounts under its description, Notion's lines over the code's", async () => {
+    given({ workSocials: { starboard: { tiktok: "", bluesky: "https://bsky.app/profile/starboard" }, "google-retail-training": { instagram: "https://www.instagram.com/retail/" } } });
+    await draw();
+    const marks = (id: string) => $$(`#${CSS.escape(id)} .pg-folio-socials a`);
+    const starboard = marks("starboard");
+    // in the networks' order: TikTok taken away, Bluesky added
+    expect(starboard.map((a) => a.getAttribute("data-social"))).toEqual(["instagram", "pinterest", "bluesky"]);
+    expect(starboard.map((a) => a.getAttribute("aria-label"))).toEqual(["Starboard Manifest on Instagram", "Starboard Manifest on Pinterest", "Starboard Manifest on Bluesky"]);
+    for (const a of starboard) {
+      expect(a.getAttribute("target")).toBe("_blank");
+      expect(a.getAttribute("rel")).toBe("noopener");
+      expect(a.querySelector("svg[aria-hidden=true]")).not.toBeNull();
+    }
+    // the row of marks sits under the description, above the way in to the case study
+    const row = $("#starboard .pg-folio-socials")!;
+    expect(row.previousElementSibling?.classList.contains("pg-body")).toBe(true);
+    expect(row.nextElementSibling?.matches("a.btn")).toBe(true);
+    expect(marks("deadgoodclub").map((a) => a.getAttribute("href"))).toEqual(["https://www.instagram.com/dead.good.club/", "https://discord.gg/EFr4eCu5Mh"]);
+    // other work takes accounts from its Work row alone
+    expect(marks("google-retail-training").map((a) => a.getAttribute("aria-label"))).toEqual([expect.stringMatching(/ on Instagram$/)]);
+    // work with none has no row
+    expect($("#sea-buddies .pg-folio-socials")).toBeNull();
+  });
+
+  it("names the account links with the words Notion gives them", async () => {
+    given({ copy: { "portfolio.ui.social": "{network}: {name}" } });
+    await draw();
+    expect($("#starboard .pg-folio-socials a")?.getAttribute("aria-label")).toBe("Instagram: Starboard Manifest");
+    expect(DEFAULT_COPY["portfolio.ui.social"]).toBe("{name} on {network}");
+  });
 });

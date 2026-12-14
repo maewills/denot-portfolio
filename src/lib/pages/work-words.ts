@@ -49,13 +49,16 @@ import { findEntry, THEMES } from "@/lib/site/portfolio";
 import { hostOf, webAddress } from "@/lib/site/web-address";
 import { nameKey } from "@/lib/text-key";
 
+/** A Work row's fields that are words (its accounts are not: src/lib/site/work-socials.ts). */
+type WordField = Exclude<keyof WorkWords, "socials">;
+
 /** What a Work row's Text fills, for either kind of work: a slot the work
  *  does not have (other work's caption, a credit the code lacks) is passed over. */
-const TEXT_SLOTS: [keyof WorkWords, string][] = [["shotCaption", "shotCaption"], ["desktopAlt", "shot.desktop"], ["phoneAlt", "shot.phone"], ["credit", "credit"], ["siteLabel", "site"]];
+const TEXT_SLOTS: [WordField, string][] = [["shotCaption", "shotCaption"], ["desktopAlt", "shot.desktop"], ["phoneAlt", "shot.phone"], ["credit", "credit"], ["siteLabel", "site"]];
 
 /** Each field of a Work row and the slot it fills, by the kind of work
  *  (pairs, so no field's name reads as words to the every-word scan). */
-const SLOTS: Record<"project" | "entry", [keyof WorkWords, string][]> = {
+const SLOTS: Record<"project" | "entry", [WordField, string][]> = {
   project: [["name", "name"], ["workType", "tagline"], ["description", "hook"], ["year", "year"], ["role", "role"], ["link", "url"], ...TEXT_SLOTS],
   entry: [["name", "name"], ["workType", "kind"], ["description", "tagline"], ["role", "role"], ["client", "client"], ["link", "url"], ...TEXT_SLOTS],
 };
