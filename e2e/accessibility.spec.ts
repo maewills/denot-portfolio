@@ -170,7 +170,7 @@ for (const [screen, device] of Object.entries(SCREENS)) {
       expect(await axe(page)).toEqual([]);
       // answered, the bookmark drops on the home page (src/lib/season/bookmark-stay.ts)
       await banner.getByRole("button", { name: "Essential Only" }).click();
-      await expect(page.getByRole("dialog", { name: /Autumn\s*is where/i })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole("dialog", { name: /It started\s*on an/i })).toBeVisible({ timeout: 30_000 });
       // and the banner out all the way: it fades out by GSAP too, and half gone its words are half their ink
       await expect(banner).toHaveCount(0);
       await finished(page);
