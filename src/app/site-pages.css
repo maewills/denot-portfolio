@@ -2857,16 +2857,29 @@
 .sv-reading-body {
   display: block;
 }
-/* the stop after a name, and (but with reduced motion) a line's own words,
-   are read by a screen reader and not seen */
+/* the stop after a name is read by a screen reader and not seen; so are a
+   line's own words once the list is read line by line (data-pace, set by
+   use-reading-pace.ts). Until then (no script, reduced motion, no
+   IntersectionObserver) each line's words sit small under its name, and
+   the place under the list is not drawn. */
 .sv-reading .sv-stop,
-.sv-reading .sv-item-text {
+.sv-reading[data-pace] .sv-item-text {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+.sv-reading .sv-item-text {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-charcoal);
+}
+.sv-reading-wrap:not(:has(> .sv-reading[data-pace])) .sv-reading-captions {
+  display: none;
 }
 .sv-reading-captions {
   display: grid;
@@ -2901,26 +2914,6 @@
 .sv-reading-wrap:has(.sv-reading-item:nth-child(12)[data-read="now"]) .sv-reading-caption:nth-child(12) {
   opacity: 1;
   translate: 0 0;
-}
-/* With reduced motion no line is read in turn: each line's words sit small
-   under its name, and the place under the list is not drawn */
-@media (prefers-reduced-motion: reduce) {
-  .sv-reading .sv-item-text {
-    position: static;
-    display: block;
-    width: auto;
-    height: auto;
-    margin-top: 0.2rem;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: var(--color-charcoal);
-  }
-  .sv-reading-captions {
-    display: none;
-  }
 }
 
 /* How it works: five short steps, each on a row on a wide screen (its

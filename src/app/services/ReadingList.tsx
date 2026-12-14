@@ -19,8 +19,9 @@ export function bareName(name: string): string {
  * builds"). Each line is only its name, one line, at the builds list's size;
  * the rest of it is folded away under the list, where the line being read
  * shows its words (site-pages.css, "Other services"). A screen reader reads
- * every line's words with its name. With reduced motion nothing is read
- * line by line, so each line's words sit small under its name instead.
+ * every line's words with its name. Until the list is read line by line
+ * (no script, reduced motion) each line's words sit small under its name.
+ * A line of one sentence has no name: its words are its label.
  */
 export function ReadingList({ items }: { items: readonly string[] }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -34,24 +35,29 @@ export function ReadingList({ items }: { items: readonly string[] }) {
           <li key={i} className="builds-item sv-reading-item" style={{ "--i": i } as CSSProperties}>
             <span className="sv-reading-body">
               {name ? (
-                <span className="builds-words sv-item-name">
-                  {bareName(name)}
-                  <span className="sv-stop">{name.endsWith(".") ? "." : ""}</span>
-                </span>
-              ) : null}
-              <span className="sv-item-text">
-                {" "}
-                <Lines text={text} />
-              </span>
+                <>
+                  <span className="builds-words sv-item-name">
+                    {bareName(name)}
+                    <span className="sv-stop">{name.endsWith(".") ? "." : ""}</span>
+                  </span>
+                  <span className="sv-item-text">
+                    {" "}
+                    <Lines text={text} />
+                  </span>
+                </>
+              ) : (
+                // a line of one sentence has no name: its words are its label, and there is nothing to fold
+                <span className="builds-words sv-item-name">{text}</span>
+              )}
             </span>
           </li>
         ))}
       </ul>
       {/* what is seen of the line being read: the same words as the list's, so hidden from a screen reader */}
       <div className="sv-reading-captions" aria-hidden="true">
-        {lines.map(({ text }, i) => (
+        {lines.map(({ name, text }, i) => (
           <p key={i} className="sv-reading-caption">
-            <Lines text={text} />
+            {name ? <Lines text={text} /> : null}
           </p>
         ))}
       </div>

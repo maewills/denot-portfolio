@@ -182,6 +182,14 @@ describe("the Services page", () => {
     expect(text(".sv-step .sv-item-name").at(-1)).toBe("We keep in touch.");
   });
 
+  it("sets a one-sentence line of Other services as its own label, with nothing folded under the list for it", async () => {
+    await draw({ "services.other.2": "Workshops on request" });
+    expect(text(".sv-reading-item")[1]).toBe("Workshops on request");
+    expect($$(".sv-reading-item")[1].querySelector(".builds-words")?.textContent).toBe("Workshops on request");
+    expect($$(".sv-reading-item")[1].querySelector(".sv-item-text")).toBeNull();
+    expect(text(".sv-reading-caption")[1]).toBe("");
+  });
+
   it("tells search engines its trail and the three services, with the prices it gives", async () => {
     await draw();
     const data = $$('script[type="application/ld+json"]').map((s) => JSON.parse(s.textContent ?? "{}"));
