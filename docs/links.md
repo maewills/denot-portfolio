@@ -50,9 +50,10 @@ Club 5, Say hello 7, Sponsor 8. Moving a button in the code never hands it
 another button's words from Notion. In the Links page body, a `[Latest]`
 line marks the newest note's place and is never read as a button.
 
-Every button but the first is a paper slip, its edge a faint hairline, with
-no drop shadow (the site draws none), its words centred. About me, Work
-with me and Say hello have a pumpkin sprig in their top left and bottom
+Every button but the first is a paper slip, outlined in pumpkin (1.5px, the
+site's accent; the owner chose it for every slip), with no drop shadow (the
+site draws none), its words centred. About me, Work with me and Say hello
+have a pumpkin sprig in their top left and bottom
 right corners (`floral`). The swash (`--orn-flourish`) falls above the first
 button with a picture or a mark, wherever that is. Starboard and The Dead
 Good Club have their own mark on their left, bare on the paper, their words
@@ -200,6 +201,9 @@ leaves live in one place, `src/lib/bio-scene/scene.json`, which the script and
 
 ## Tests
 
+- `src/app/links/slip-outline.test.ts`: every paper slip outlined in
+  pumpkin, the dark first button not, no outline change under the mouse and
+  no shadow.
 - `src/lib/bio-scene/parallax.test.ts`: the sums (easing that is the same at any
   frame rate, scroll progress, pointer and tilt, each layer's shift, the
   button's lean), and that the script, the stylesheet and the code agree on
