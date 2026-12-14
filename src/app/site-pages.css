@@ -2482,24 +2482,27 @@
 }
 .sv-offers {
   display: grid;
-  max-width: 60rem;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: offer;
 }
-/* each offer an entry, set off from the one before by the site's flourish, not a rule */
+/* each offer an entry, set off from the one before by the site's flourish,
+   centred on the page as it always is; the entry's own words keep to 60rem */
 .sv-offer {
   padding: 0 0 2.25rem;
   counter-increment: offer;
   scroll-margin-top: 6rem;
 }
+.sv-offer > * {
+  max-width: 60rem;
+}
 .sv-offer + .sv-offer::before {
   content: "";
   display: block;
-  width: 9rem;
+  width: min(60%, 14rem);
   aspect-ratio: 300 / 44;
-  margin: 0 0 2rem;
+  margin: 0 auto 2.25rem;
   background: var(--color-pumpkin);
   -webkit-mask: var(--orn-flourish) center / contain no-repeat;
   mask: var(--orn-flourish) center / contain no-repeat;
