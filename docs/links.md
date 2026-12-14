@@ -72,10 +72,9 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
   seconds, and under the mouse pumpkin wipes across it.
 - **The newest Field Note** carries a live pumpkin dot by its "Latest Field
   Note" label, with a ring that pings out from it.
-- **Home** is the site's primary button (`.btn .btn-primary`, its corners
-  notched, never a pill) in the top left corner, centred on a phone: the
-  stamp and "Home · denot.app" (`links.ui.homeTop`), turning pumpkin under
-  the mouse. On a phone the card starts under it, so it never covers the
+- **Home** is the site's secondary button (`.btn .btn-secondary`, its words
+  underlined in pencil, never a pill) in the top left corner, centred on a
+  phone: "Home · Denot" (`links.ui.homeTop`). On a phone the card starts under it, so it never covers the
   portrait.
 - **The QR code** under her profiles opens this page, denot.app/links, to
   show someone in person (`public/links/denot-qr.svg`, drawn by `npm run

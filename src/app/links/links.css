@@ -294,7 +294,7 @@
 /* On a phone the home pill takes the top line, and the portrait starts under it */
 @media (max-width: 639px) {
   .bio-card {
-    padding-top: 2.6rem;
+    padding-top: 3.4rem;
   }
 }
 
@@ -448,8 +448,9 @@
   animation-delay: 0.9s;
 }
 
-/* ── Home: the site's primary button in the top left corner, the way back
-   to denot.app (.btn .btn-primary, its corners notched like a bookplate) ── */
+/* ── Home: the site's secondary button in the top left corner, the way
+   back to denot.app (.btn .btn-secondary: quiet, its words underlined in
+   pencil) ──────────────────────────────────────────────────────────────── */
 
 .bio-home {
   position: absolute;
@@ -457,12 +458,8 @@
   top: max(0.9rem, env(safe-area-inset-top));
   left: max(0.9rem, env(safe-area-inset-left));
   min-height: 2.75rem;
-  padding: 0.35rem 1rem 0.35rem 0.6rem;
-  gap: 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 1.05rem;
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
   animation: bio-fade 1s ease-out var(--bio-deal) both;
 }
@@ -475,12 +472,7 @@
     margin-inline: auto;
   }
 }
-.bio-home img {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 50%;
-  background: var(--color-paper);
-}
+
 
 /* ── The buttons ──────────────────────────────────────────────────────── */
 

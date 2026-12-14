@@ -819,12 +819,12 @@ test.describe("the link-in-bio page on a phone", () => {
     const swash = (li: string) => page.locator(li).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
     expect(await swash('.bio-links li:has(> .bio-link[href="/sponsor"])')).toContain("svg");
     expect(await swash('.bio-links li:has(> .bio-link[href*="starboard"])')).toBe("none");
-    // home, prominent: the site's primary button at the top, clear of the portrait
+    // home: the site's quiet secondary button at the top, clear of the portrait
     // (no pills: Home and Save my contact are the site's own buttons, square cornered)
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");
-    await expect(home).toHaveText(/denot\.app/i);
-    await expect(home).toHaveClass(/\bbtn-primary\b/);
+    await expect(home).toHaveText("Home · Denot");
+    await expect(home).toHaveClass(/\bbtn-secondary\b/);
     await expect(page.locator("[data-bio-vcard]")).toHaveClass(/\bbtn-secondary\b/);
     for (const own of [home, page.locator("[data-bio-vcard]")]) await expect(own).toHaveCSS("border-top-left-radius", "0px");
     const [pill, ring] = [(await home.boundingBox())!, (await page.locator(".bio-portrait").boundingBox())!];

@@ -59,9 +59,7 @@ export default async function LinksPage() {
   return (
     <main id={MAIN_ID} className="bio" data-track-location="links">
       <BioScene />
-      <Link href="/" className="btn btn-primary bio-home" data-bio-home="">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/denot-stamp.svg" alt="" width={24} height={24} />
+      <Link href="/" className="btn btn-secondary bio-home" data-bio-home="">
         <span>{t("links.ui.homeTop")}</span>
       </Link>
       <div className="bio-card" style={{ "--n": links.length } as Vars}>
