@@ -526,28 +526,38 @@ test.describe("the picker", () => {
     await expect(festive).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(festive).toHaveCSS("border-style", "none");
     await expect(festive).toHaveCSS("box-shadow", "none");
-    // Its note says what pressing it does, always, beside it: plain words, no box
+    // Its note says what pressing it does. At rest it is folded into the bulb;
+    // a pointer resting on it opens it out, leftwards, on a slip of the page's
+    // own paper, in the secondary button's italic, the bulb at its right-hand end
     const tip = festive.locator(".festive-tip");
     await expect(tip).toHaveText(DEFAULT_COPY["nav.season.glow.add"]);
-    await expect(tip).toHaveCSS("opacity", "1");
-    await expect(tip).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(tip).toHaveCSS("border-top-width", "0px");
-    // beside it, to its left, on screen
-    const [tipBox, bulbBox] = [(await tip.boundingBox())!, (await festive.boundingBox())!];
-    expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(bulbBox.x);
-    expect(tipBox.x).toBeGreaterThanOrEqual(0);
-    expect(Math.abs(tipBox.y + tipBox.height / 2 - (bulbBox.y + bulbBox.height / 2))).toBeLessThan(3);
-    // a pointer resting on it changes nothing about the note; let go, the bulb settles back from its lift
+    await expect(tip).toHaveCSS("clip-path", "inset(0px 0px 0px 100%)");
     await festive.hover();
-    await expect(tip).toHaveCSS("opacity", "1");
+    await expect(tip).toHaveCSS("clip-path", "inset(0px)");
+    await expect(tip).toHaveCSS("font-style", "italic");
+    await expect(tip).toHaveCSS("box-shadow", "none");
+    await expect(tip).toHaveCSS("text-shadow", "none");
+    expect(await tip.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--color-paper").trim()).then((paper) =>
+        page.evaluate((c) => { const probe = document.createElement("i"); probe.style.color = c; document.body.append(probe); const rgb = getComputedStyle(probe).color; probe.remove(); return rgb; }, paper),
+      ),
+    );
+    const [tipBox, bulbBox] = [(await tip.boundingBox())!, (await festive.boundingBox())!];
+    expect(tipBox.x).toBeLessThan(bulbBox.x - 60);
+    expect(tipBox.x).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(tipBox.x + tipBox.width - (bulbBox.x + bulbBox.width))).toBeLessThan(2);
+    expect(Math.abs(tipBox.y + tipBox.height / 2 - (bulbBox.y + bulbBox.height / 2))).toBeLessThan(2);
+    // let go: the note folds back and the bulb settles from its lift
     await page.mouse.move(5, 5);
+    await expect(tip).toHaveCSS("clip-path", "inset(0px 0px 0px 100%)");
     await expect(festive).toHaveCSS("translate", "none");
 
     // Where a chat helper sits: in the corner, small, and there wherever the page is scrolled
     const { width, height } = page.viewportSize()!;
     const at = (await festive.boundingBox())!;
-    expect(at.width).toBeLessThanOrEqual(56);
-    expect(at.width).toBeGreaterThanOrEqual(44);
+    // 64 px on a desktop, bigger than the phone's 48 (the owner asked for it bigger)
+    expect(at.width).toBeLessThanOrEqual(68);
+    expect(at.width).toBeGreaterThanOrEqual(60);
     expect(width - (at.x + at.width)).toBeGreaterThanOrEqual(12);
     expect(width - (at.x + at.width)).toBeLessThanOrEqual(28);
     expect(height - (at.y + at.height)).toBeGreaterThanOrEqual(12);

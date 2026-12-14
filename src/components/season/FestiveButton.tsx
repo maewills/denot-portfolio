@@ -54,6 +54,9 @@ const SPARKS = [
   { x: -28, y: -44, turn: -180, ink: "var(--spark-light)" },
 ] as const;
 
+/** How long the note stays open on a phone once a landscape comes into view. */
+export const TELLING_MS = 3500;
+
 /** Whether the visitor has scrolled past it: its bottom edge is above the top of the screen. */
 export function scrolledPast(el: Element): boolean {
   return el.getBoundingClientRect().bottom <= 0;
@@ -63,8 +66,10 @@ export function scrolledPast(el: Element): boolean {
  * The glow (Festive), as an easter egg: a lightbulb, small, in the bottom
  * right-hand corner, where a chat helper usually sits, drawn as the season
  * picker's glyphs are: a bare glyph, nothing round it. It is a switch named
- * "Glow"; a note always stands beside it saying what pressing it does
- * ("Add glow", "No glow"; the owner chose it over a note on hover), and a
+ * "Glow"; a note saying what pressing it does ("Add glow", "No glow")
+ * opens out of it on a slip of paper when a pointer rests on it, the
+ * keyboard reaches it, or, on a phone, a landscape comes into view (the
+ * owner's choice, 14 December 2026, over a note always beside it), and a
  * screen reader hears what the season brings out (in autumn, "Eyes,
  * jack-o'-lanterns and a bat"). Off, the bulb is quiet. On, it flickers
  * alight, glows warm with the season's colour round it, and throws off a
@@ -101,6 +106,8 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
   const [nudging, setNudging] = useState(false);
   // Whether one of the page's landscapes is in view (landscape-view.ts)
   const [onLandscape, setOnLandscape] = useState(false);
+  // On a phone, which has no pointer to rest on it: its note, opened for a while as a landscape comes into view
+  const [telling, setTelling] = useState(false);
   // What the scroll watcher reads: whether Festive is on now
   const on = useRef(festive);
   useEffect(() => {
@@ -133,9 +140,19 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
   useEffect(() => {
     if (!document.querySelector(LANDSCAPE)) return;
     let frame = 0;
+    let seen = false;
+    let fold = 0;
     const look = () => {
       frame = 0;
-      setOnLandscape(landscapeSpans().some(({ span }) => inView(span, window.innerHeight)));
+      const now = landscapeSpans().some(({ span }) => inView(span, window.innerHeight));
+      setOnLandscape(now);
+      // A landscape comes into view on a screen with no hover: the note opens out of the bulb, then folds back.
+      if (now && !seen && window.matchMedia("(hover: none)").matches) {
+        setTelling(true);
+        window.clearTimeout(fold);
+        fold = window.setTimeout(() => setTelling(false), TELLING_MS);
+      }
+      seen = now;
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(look);
@@ -147,6 +164,7 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(fold);
     };
   }, []);
 
@@ -173,6 +191,7 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
       data-enter=""
       data-nudging={nudging ? "" : undefined}
       data-on-landscape={onLandscape ? "" : undefined}
+      data-telling={telling ? "" : undefined}
       onClick={() => {
         setNudging(false);
         if (!festive) {
@@ -197,7 +216,7 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
           {BULB_GLYPH}
         </svg>
       </span>
-      {/* What pressing it does, to a pointer resting on it or the keyboard's focus */}
+      {/* What pressing it does, opening out of the bulb to a pointer resting on it, the keyboard's focus, or a phone arriving at a landscape */}
       <span className="festive-tip" aria-hidden="true">
         {t(festive ? "nav.season.glow.remove" : "nav.season.glow.add")}
       </span>

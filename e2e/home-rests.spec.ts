@@ -68,7 +68,7 @@ test.describe("the home page on a phone", () => {
     expect(await draws(page)).toBeGreaterThan(woken);
   });
 
-  test("the glow's bulb breathes on the graphics chip alone: its looping animations move only opacity", async ({ page }) => {
+  test("the glow's bulb breathes on the graphics chip alone: its looping animations move only opacity and scale", async ({ page }) => {
     await returning(page, {}, { season: "autumn" });
     await page.goto("/");
     const festive = bulb(page);
@@ -95,6 +95,7 @@ test.describe("the home page on a phone", () => {
     await expect(festive).toHaveAttribute("data-on-landscape", "");
     const on = await looping();
     expect(on.map(({ name }) => name)).toEqual(["festive-breathe-on"]);
-    for (const { name, moved } of [...off, ...on]) expect(moved, name).toEqual(["opacity"]);
+    // opacity and scale alone: what the chip moves with no repaint (the breath swells, since the owner asked for a bigger one)
+    for (const { name, moved } of [...off, ...on]) expect(moved.sort(), name).toEqual(["opacity", "scale"]);
   });
 });
