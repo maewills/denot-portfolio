@@ -40,6 +40,23 @@ reduced motion.
 
 ### The buttons
 
+The buttons, in order (`BIO_LINKS`, `src/lib/site/links.ts`): **See my
+work**, the newest Field Note, **About me**, **Work with me** (`/services`),
+**Starboard Manifest**, **The Dead Good Club**, **Say hello** and **Sponsor
+my work**. My CV and Field Notes came off in December 2026. Each button
+keeps its own Site Copy slot (`links.item.<slot>.label`, `.note`) wherever
+it moves: About me is slot 3, Work with me 9, Starboard 4, The Dead Good
+Club 5, Say hello 7, Sponsor 8. Moving a button in the code never hands it
+another button's words from Notion. In the Links page body, a `[Latest]`
+line marks the newest note's place and is never read as a button.
+
+Every button but the first is flat paper, ruled in pumpkin, with no drop
+shadow (the site draws none), its words reading from the left. Starboard,
+The Dead Good Club and Say hello have a picture on their left
+(`public/links/thumb-*.webp`: the top of each site's phone screenshot, and
+the stamp). Sponsor has Ko-fi's cup, bare, its heart in Ko-fi's red
+(`SocialIcon` `tinted`). About me and Work with me have neither.
+
 - **Every button** lifts on hover with a spring, leans towards the mouse (the
   edge under it dips away, a wide button leaning less top to bottom), a warm
   light follows the mouse across it, a sheen passes over the paper, its label
@@ -49,11 +66,24 @@ reduced motion.
   the arrows stay, quietly, to say each slip is a link.
 - **The first button** is a bookplate in ink, tooled in gold: a gilt rule
   6px in, turned round its notched corners. The light catches it every few
-  seconds, and under the mouse pumpkin wipes across it. A glow breathes on
-  the page beneath it.
+  seconds, and under the mouse pumpkin wipes across it.
 - **The newest Field Note** carries a live pumpkin dot by its "Latest Field
   Note" label, with a ring that pings out from it.
-- **Her profiles** swell with pumpkin from the middle under the mouse, the
+- **Home** is a dark pill in the top left corner, the stamp and "Home ·
+  denot.app" (`links.ui.homeTop`), turning pumpkin under the mouse. On a
+  phone the card starts under it, so it never covers the portrait.
+- **The QR code** under her profiles opens this page, denot.app/links, to
+  show someone in person (`public/links/denot-qr.svg`, drawn by `npm run
+  links:qr`; `links.ui.qr.title`, `.note`, `.alt`). Beside it, **Save my
+  contact** (`links.ui.vcard`) downloads her contact card,
+  `public/links/megan-aileen-williams.vcf`, served as `text/vcard`
+  (next.config.ts), so a phone offers to add it to its contacts. It began as
+  her Gravatar export: its link moved to denot.app, her address cut to
+  London. Every field in it is public; `src/lib/site/vcard.test.ts` holds it
+  to the fields she agreed to. A wallet pass (Apple or
+  Google Wallet) would need an Apple Developer account and a Google Wallet
+  issuer account to sign it; there is none yet.
+- **Her profiles**, ringed in ink, swell with pumpkin from the middle under the mouse, the
   icon turns a little, and the profile's name appears on a slip above it.
 
 Analytics are untouched: the buttons keep `bio-link`, `data-bio-position` and

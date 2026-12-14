@@ -12,6 +12,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import config, { SECURITY_HEADERS } from "./next.config";
+import { VCARD_PATH } from "./src/lib/site/vcard";
 import { POSTHOG_ASSETS_ORIGIN, POSTHOG_INGEST_ORIGIN, POSTHOG_KEY } from "./src/lib/analytics/config";
 
 const PUBLIC = path.join(__dirname, "public");
@@ -48,7 +49,7 @@ describe("the headers", () => {
 
   it("are the site's security headers, on every page and file but /media's, which sends its own", async () => {
     const rules = await config.headers!();
-    expect(rules).toHaveLength(1);
+    expect(rules).toHaveLength(2);
     const [{ source, headers }] = rules;
     expect(headers).toEqual(SECURITY_HEADERS);
     const match = await matcher(source);
@@ -57,6 +58,16 @@ describe("the headers", () => {
     }
     // two policies sent together hold only where the host keeps both
     expect(match("/media/eyJvIjoicCJ9.c2lnbmF0dXJl/cover.webp")).toBe(false);
+  });
+
+  it("serves her contact card as a vCard to save, alongside the security headers", async () => {
+    const rules = await config.headers!();
+    const card = rules.find((rule) => rule.source === VCARD_PATH)!;
+    expect(Object.fromEntries(card.headers.map(({ key, value }) => [key, value]))).toEqual({
+      "Content-Type": "text/vcard; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="megan-aileen-williams.vcf"',
+    });
+    expect((await matcher(rules[0].source))(VCARD_PATH)).not.toBe(false);
   });
 
   it("let no other site frame a page, move its links, run a plugin or take a form", () => {

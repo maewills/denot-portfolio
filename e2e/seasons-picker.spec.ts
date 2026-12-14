@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { DEFAULT_COPY } from "../src/lib/copy/site-copy";
 import { CIRCUITS, LIGHT_CYCLE, levelAt, lightAnimation } from "../src/lib/season/scene/lights";
 import { INVITE_AFTER_MS, INVITE_MS, INVITE_TIMES, TURN_HOLD_MS } from "../src/lib/season/picker";
-import { frames, hydrated, jumpBy, runClock, runPast } from "./support/settle";
+import { frames, hydrated, jumpBy, runClock, runPast, scrollRest } from "./support/settle";
 import { returning, starsGone } from "./support/visitor";
 import { html, navControls, pick, bulb, bookmark, glyphShown, startsAgain, scrollDown, turnButton } from "./support/seasons";
 
@@ -469,10 +469,10 @@ test.describe("the picker", () => {
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     // In every landscape on the page: the hero and the "How we work" band.
-    // One pair of eyes, in the hero's trees; none in the band.
+    // One pair of eyes in the hero's trees, and one in the band's.
     await expect(page.locator('#hero .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(1);
     await expect(page.locator('#about .season-scene[data-scene="autumn"]')).toBeAttached();
-    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(0);
+    await expect(page.locator('#about .season-scene[data-scene="autumn"] .season-eyes')).toHaveCount(1);
     // Autumn also gets pumpkins on the ground of both pictures and a bat at the right edge.
     await expect(page.locator('#hero .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(3);
     await expect(page.locator('#about .season-pumpkin image[href="/seasons/autumn/pumpkin.webp"]')).toHaveCount(2);
@@ -508,21 +508,40 @@ test.describe("the picker", () => {
     expect(await page.evaluate(() => window.localStorage.getItem("denot-decorations"))).toBeNull();
   });
 
-  test("Festive is an easter egg: a lightbulb, small, in the bottom right-hand corner of the home page and not in the nav", async ({ page }) => {
+  test("the glow is an easter egg: a lightbulb drawn like the season glyphs, small, in the bottom right-hand corner of the home page and not in the nav", async ({ page }) => {
     await returning(page);
     await page.goto("/");
     const festive = bulb(page);
     await expect(festive).toBeVisible({ timeout: 15_000 });
-    // A switch named Festive, with no words of its own; its tooltip says what the season brings out.
-    await expect(page.getByRole("switch", { name: "Festive", exact: true })).toHaveCount(1);
+    // A switch named Glow; a screen reader hears what the season brings out.
+    await expect(page.getByRole("switch", { name: "Glow", exact: true })).toHaveCount(1);
     await expect(page.locator("nav").getByRole("switch")).toHaveCount(0);
-    await expect(festive).toHaveAttribute("title", DEFAULT_COPY["nav.season.festive.autumn"]);
-    await expect(festive).toHaveText("");
-    // the owner's drawing, loaded
-    const picture = festive.locator("img");
-    await expect(picture).toHaveAttribute("alt", "");
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    expect(await picture.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain("festive%2Flightbulb.png");
+    await expect(festive).toHaveAccessibleDescription(DEFAULT_COPY["nav.season.festive.autumn"]);
+    // drawn as the picker's glyphs are: a stroked glyph on the 24-unit square, in the colour round it
+    const glyph = festive.locator("svg.festive-bulb");
+    await expect(glyph).toHaveAttribute("viewBox", "0 0 24 24");
+    await expect(glyph).toHaveCSS("stroke-width", "1.5px");
+    await expect(festive.locator("img")).toHaveCount(0);
+    // a bare glyph, as the season icons are: nothing round it
+    await expect(festive).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(festive).toHaveCSS("border-style", "none");
+    await expect(festive).toHaveCSS("box-shadow", "none");
+    // Its note says what pressing it does, always, beside it: plain words, no box
+    const tip = festive.locator(".festive-tip");
+    await expect(tip).toHaveText(DEFAULT_COPY["nav.season.glow.add"]);
+    await expect(tip).toHaveCSS("opacity", "1");
+    await expect(tip).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(tip).toHaveCSS("border-top-width", "0px");
+    // beside it, to its left, on screen
+    const [tipBox, bulbBox] = [(await tip.boundingBox())!, (await festive.boundingBox())!];
+    expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(bulbBox.x);
+    expect(tipBox.x).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(tipBox.y + tipBox.height / 2 - (bulbBox.y + bulbBox.height / 2))).toBeLessThan(3);
+    // a pointer resting on it changes nothing about the note; let go, the bulb settles back from its lift
+    await festive.hover();
+    await expect(tip).toHaveCSS("opacity", "1");
+    await page.mouse.move(5, 5);
+    await expect(festive).toHaveCSS("translate", "none");
 
     // Where a chat helper sits: in the corner, small, and there wherever the page is scrolled
     const { width, height } = page.viewportSize()!;
@@ -536,23 +555,23 @@ test.describe("the picker", () => {
     await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
     expect(await festive.boundingBox()).toEqual(at);
 
-    // On: the bulb flickers alight in a warm glow with the season's colour round it, and throws sparkles.
-    const halo = festive.locator(".festive-ring");
-    await expect(halo).toHaveCSS("box-shadow", "none");
+    // On, away from the landscapes: the bulb flickers alight and throws
+    // sparkles, the page goes to the nearer landscape (the hero, 900 px
+    // up), and there the bulb's light breathes on its own lines.
+    const halo = festive.locator(".festive-lamp");
+    await expect(festive).not.toHaveAttribute("data-on-landscape");
+    const quiet = await halo.evaluate((el) => getComputedStyle(el).filter);
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(festive.locator(".festive-sparks i")).toHaveCount(8);
-    // The outer glow is the season's colour, mixed exactly as the stylesheet mixes it.
-    const accent = await page.evaluate(() => {
-      const probe = document.body.appendChild(document.createElement("i"));
-      probe.style.color = "color-mix(in srgb, var(--season-accent) 38%, transparent)";
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
-    await expect.poll(() => halo.evaluate((el) => getComputedStyle(el).boxShadow)).toContain(accent);
-    await expect(festive.locator("img")).toHaveCSS("animation-name", "festive-flicker");
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5_000 }).toBe(0);
+    await expect(festive).toHaveAttribute("data-on-landscape", "");
+    await expect(halo).toHaveCSS("animation-name", "festive-breathe-on");
+    expect(await halo.evaluate((el) => getComputedStyle(el).filter)).not.toBe(quiet);
+    await expect(glyph).toHaveCSS("animation-name", "festive-flicker");
+    await festive.hover();
+    await expect(tip).toHaveText(DEFAULT_COPY["nav.season.glow.remove"]);
     // The keyboard turns it off again.
     await festive.focus();
     await page.keyboard.press("Space");
@@ -567,6 +586,35 @@ test.describe("the picker", () => {
       await expect(page.locator("nav").first(), path).toBeVisible({ timeout: 15_000 });
       await expect(bulb(page), path).toHaveCount(0);
     }
+  });
+
+  test("on a landscape the bulb breathes, and turned on nearer the band it takes the visitor there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await returning(page);
+    await page.goto("/");
+    const festive = bulb(page);
+    const halo = festive.locator(".festive-lamp");
+    // on the hero, off: a soft warm light swells round it, to say there is glow to add
+    await expect(festive).toHaveAttribute("data-on-landscape", "", { timeout: 15_000 });
+    await expect(halo).toHaveCSS("animation-name", "festive-breathe-off");
+    // just above the band: nearer it than the hero
+    const band = page.locator("#about");
+    const bandTop = await band.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), bandTop - 1200);
+    await expect(festive).not.toHaveAttribute("data-on-landscape");
+    await festive.click();
+    // the band's top edge comes up under the bar
+    const bar = await page.locator("nav").first().evaluate((el) => el.getBoundingClientRect().height);
+    await expect.poll(() => band.evaluate((el) => Math.round(el.getBoundingClientRect().top)), { timeout: 5_000 }).toBe(Math.round(bar));
+    await expect(festive).toHaveAttribute("data-on-landscape", "");
+    await expect(halo).toHaveCSS("animation-name", "festive-breathe-on");
+    await expect(page.locator("#about .season-scene")).toHaveCount(1);
+    // turned off there, the page stays put
+    const y = await scrollRest(page);
+    await festive.click();
+    await expect(festive).toHaveAttribute("aria-checked", "false");
+    await frames(page, 10);
+    expect(await scrollRest(page)).toBe(y);
   });
 
   test("the bulb pulses twice once the visitor has scrolled past the storybook, and not before", async ({ page }) => {
@@ -614,7 +662,7 @@ test.describe("the picker", () => {
     await page.goto("/");
     const festive = bulb(page);
     await expect(festive).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
-    await expect(festive).toHaveAttribute("title", DEFAULT_COPY["nav.season.festive.spring"]);
+    await expect(festive).toHaveAccessibleDescription(DEFAULT_COPY["nav.season.festive.spring"]);
 
     // The owner's blossom, thick on the one crown right of the words, and nowhere else.
     const tree = page.locator("#hero .season-blossom-tree image");

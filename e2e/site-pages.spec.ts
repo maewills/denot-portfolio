@@ -791,6 +791,43 @@ test.describe("the link-in-bio page on a phone", () => {
     await expect(buttons.nth(-2)).toHaveAttribute("href", "mailto:hello@denot.app");
     await expect(buttons.last()).toHaveAttribute("href", "/sponsor");
     await expect(buttons.last()).toHaveText(/Sponsor my work/);
+    // in her order, with Work with me after About me
+    await expect(buttons).toHaveText([/See my work/, /Latest Field Note/, /About me/, /Work with me/, /Starboard Manifest/, /The Dead Good Club/, /Say hello/, /Sponsor my work/]);
+    await expect(page.locator('.bio-link[href="/services"]')).toHaveCount(1);
+    // flat, ruled in pumpkin: no drop shadows
+    for (const shadow of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).boxShadow))) expect(shadow).toBe("none");
+    // a picture on the left of the projects and Say hello, Ko-fi's cup on Sponsor, every one served
+    await expect(page.locator("img.bio-link-pic")).toHaveCount(3);
+    for (const img of await page.locator("img.bio-link-pic").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
+    await expect(buttons.last().locator('.bio-link-mark svg[data-icon="kofi"] path')).toHaveCount(2);
+    // the picture sits left of the words, inside the button
+    const star = page.locator(".bio-link", { hasText: "Starboard Manifest" });
+    const [pic, words, slip] = [await star.locator(".bio-link-pic").boundingBox(), await star.locator(".bio-link-label").boundingBox(), await star.boundingBox()];
+    expect(pic!.x).toBeGreaterThan(slip!.x);
+    expect(pic!.x + pic!.width).toBeLessThan(words!.x);
+    // home, prominent: a pill at the top, clear of the portrait
+    const home = page.locator("[data-bio-home]");
+    await expect(home).toHaveAttribute("href", "/");
+    await expect(home).toHaveText(/denot\.app/i);
+    const [pill, ring] = [(await home.boundingBox())!, (await page.locator(".bio-portrait").boundingBox())!];
+    expect(pill.y + pill.height).toBeLessThanOrEqual(ring.y + 2);
+    expect(pill.height).toBeGreaterThanOrEqual(36);
+    // and the QR code for the site, named for a screen reader
+    await expect(page.locator(".bio-qr img")).toHaveAttribute("src", "/links/denot-qr.svg");
+    await expect(page.locator(".bio-qr img")).toHaveAccessibleName("QR code for denot.app/links");
+    // and her contact card, to save, served as a vCard
+    const save = page.locator("[data-bio-vcard]");
+    await expect(save).toHaveText("Save my contact");
+    await expect(save).toHaveAttribute("href", "/links/megan-aileen-williams.vcf");
+    await expect(save).toHaveAttribute("download", /\.vcf$/);
+    const card = await page.request.get("/links/megan-aileen-williams.vcf");
+    expect(card.status()).toBe(200);
+    expect(card.headers()["content-type"]).toContain("text/vcard");
+    expect(await card.text()).toContain("FN:Megan Aileen Williams");
+    expect((await save.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     for (const box of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThan(300);
@@ -830,7 +867,7 @@ test.describe("the link-in-bio page on a phone", () => {
   });
 
   test("the other new pages fit a phone too", async ({ page }) => {
-    for (const path of ["/about", "/cv", "/work", "/art", "/sponsor"]) {
+    for (const path of ["/about", "/cv", "/work", "/art", "/services", "/sponsor"]) {
       await page.goto(path);
       expect(await noSidewaysScroll(page), path).toBe(true);
       // the page clips what spills sideways, so look for words cut off at its edge
@@ -1459,7 +1496,7 @@ test.describe("the phone menu", () => {
  * and looked low resolution.
  */
 test.describe("background pictures on a phone", () => {
-  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/sponsor", "/privacy", "/terms"];
+  const ROUTES = ["/", "/about", "/cv", "/work", "/work/deadgoodclub", "/field-notes", "/field-notes/haunting-the-grid", "/links", "/art", "/services", "/sponsor", "/privacy", "/terms"];
 
   for (const season of ["autumn", "winter", "spring", "summer"]) {
     test(`are never stretched, in ${season}`, async ({ browser }) => {

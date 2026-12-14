@@ -14,7 +14,7 @@
 
 import { coverMap, sceneRandom } from "./cover";
 import { CIRCUITS } from "./lights";
-import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
+import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, NARROW_MAX, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 import type { Season } from "../season";
 import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 import { madeHere, type Markup } from "@/lib/html/markup";
@@ -29,6 +29,12 @@ type Ellipse = [number, number, number, number];
 /** How far a point (fractions of the picture) is from the middle of `e`: 0 at the middle, 1 on its edge. */
 export function ellipseDistance(e: Ellipse, fx: number, fy: number): number {
   return Math.hypot((fx - e[0]) / e[2], (fy - e[1]) / e[3]);
+}
+
+/** How `land` covers a box `boxW` x `boxH`: across at its narrow focus in a narrow box (a phone, an upright tablet), where it has one. */
+export function landMap(land: Landscape, boxW: number, boxH: number): ReturnType<typeof coverMap> {
+  const focusX = boxW <= NARROW_MAX && land.narrowFocusX !== undefined ? land.narrowFocusX : land.focusX;
+  return coverMap(boxW, boxH, land.width, land.height, focusX, land.focusY);
 }
 
 /** The foliage cells on screen (a phone crops the sides, a desktop the top),
@@ -58,7 +64,7 @@ export function spreadOnFoliage(
   random: () => number,
   within?: Ellipse,
 ): Point[] {
-  const map = coverMap(boxW, boxH, land.width, land.height, land.focusX, land.focusY);
+  const map = landMap(land, boxW, boxH);
   const cells = foliageCells(land, map, boxW, boxH, within);
   const points: Point[] = [];
   const wanted = Math.round(cells.length * density);
@@ -566,7 +572,7 @@ function summer({ land, map }: Stage): string {
 /** The markup for `season`'s Festive pieces over `land`, in a box of w x h. */
 export function drawScene(season: Season, land: Landscape, id: string, w: number, h: number): Markup {
   if (w <= 0 || h <= 0) return madeHere("");
-  const stage: Stage = { id, land, map: coverMap(w, h, land.width, land.height, land.focusX, land.focusY), w, h };
+  const stage: Stage = { id, land, map: landMap(land, w, h), w, h };
   // shapes from the code's own numbers and colours
   if (season === "winter") return madeHere(winter(stage));
   if (season === "spring") return madeHere(spring(stage));

@@ -14,6 +14,9 @@ import { ABOUT_TRUNKS, HERO_TRUNKS } from "./trunks";
 export const MASK_COLS = 64;
 export const MASK_ROWS = 43;
 
+/** The widest window that is narrow (a phone, a tablet held upright), as the stylesheets' `max-width: 1023px`. */
+export const NARROW_MAX = 1023;
+
 export type Landscape = {
   /** The picture, for the record: the mask and the positions below belong to it. */
   image: string;
@@ -22,6 +25,11 @@ export type Landscape = {
   /** background-position, as fractions. */
   focusX: number;
   focusY: number;
+  /** background-position across in a narrow window (up to NARROW_MAX px
+   *  wide: a phone, a tablet held upright), where it differs: there only a
+   *  third to a half of the picture's width shows, and this says which part.
+   *  Its CSS must say the same (seasons.css). */
+  narrowFocusX?: number;
   /** MASK_ROWS rows of MASK_COLS cells; "1" is foliage. */
   mask: string;
   /** Canopy and trunk-side zones for fireflies: [x0, x1, y0, y1]. */
@@ -223,14 +231,20 @@ export const ABOUT_LANDSCAPE: Landscape = {
   height: 1024,
   focusX: 0.5,
   focusY: 0.5,
+  // a phone or an upright tablet sees the right bank, where the glow is: its lit trees, the
+  // tree in flower, the lanterns and the pumpkins (the middle third, the
+  // river and the bridge, has almost none of it)
+  narrowFocusX: 0.78,
   mask: ABOUT_MASK,
   trunks: ABOUT_TRUNKS,
   zones: [
     [0, 0.18, 0.3, 0.52], [0.15, 0.4, 0.3, 0.56], [0.66, 0.8, 0.42, 0.6], [0.78, 1, 0.3, 0.56], [0.55, 0.68, 0.38, 0.56],
     [0.1, 0.4, 0.55, 0.62], [0.7, 1, 0.55, 0.64],
   ],
-  // none: the hero's one pair is the only eyes on the site
-  eyes: [],
+  // one pair, in the trees on the right bank, near a phone's right edge
+  // (narrowFocusX), where its lines of text are shortest; clear of the words
+  // on a desktop
+  eyes: [[0.808, 0.43, 5]],
   // on the right bank, away from the words
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
   // the round tree on the right bank, by the river

@@ -5,6 +5,9 @@
  *
  * The brand marks are Simple Icons 13.21.0 (simpleicons.org, CC0), each on a
  * 24 by 24 grid. "mail" is drawn here, in strokes of the same weight.
+ * Ko-fi's mark can also be drawn `tinted`: its cup in the ink round it and
+ * its heart in Ko-fi's own red, as Ko-fi's symbol is (the Links page's
+ * Sponsor button).
  *
  * The marks are decoration: the link a mark sits in carries the name (its
  * text, or an aria-label), so every mark is aria-hidden.
@@ -33,7 +36,26 @@ export const ICONS: Record<Exclude<IconName, "mail">, string> = {
     "M8.559 2.445c0-.325.033-.52.59-.52h7.465c1.3 0 2.02 1.11 2.54 3.193l.42 1.666h1.27c.23-4.728.43-6.784.43-6.784s-3.196.36-5.09.36H6.635L1.521.196v1.37l1.725.326c1.21.24 1.5.496 1.6 1.606 0 0 .11 3.27.11 8.64 0 5.385-.09 8.61-.09 8.61 0 .973-.39 1.333-1.59 1.573l-1.722.33V24l5.13-.165h8.55c1.935 0 6.39.165 6.39.165.105-1.17.75-6.48.855-7.064h-1.2l-1.284 2.91c-1.005 2.28-2.476 2.445-4.11 2.445h-4.906c-1.63 0-2.415-.64-2.415-2.05V12.8s3.62 0 4.79.096c.912.064 1.463.325 1.76 1.598l.39 1.695h1.41l-.09-4.278.192-4.305h-1.391l-.45 1.89c-.283 1.244-.48 1.47-1.754 1.6-1.666.17-4.815.14-4.815.14V2.45h-.05z",
 };
 
-export function SocialIcon({ name, className, size = "1em" }: { name: IconName; className?: string; size?: string | number }) {
+/** Ko-fi's mark in two parts, for `tinted`: the cup, and the heart in it
+ *  (the last shape of ICONS.kofi, started from where it stands). */
+export const KOFI_HEART_AT = ICONS.kofi.indexOf("m-10.39.182");
+export const KOFI_CUP = ICONS.kofi.slice(0, KOFI_HEART_AT);
+export const KOFI_HEART = `M7.508 7.131${ICONS.kofi.slice(KOFI_HEART_AT + "m-10.39.182".length)}`;
+/** Ko-fi's own red, the heart in its symbol. */
+export const KOFI_RED = "#ff5e5b";
+
+export function SocialIcon({
+  name,
+  className,
+  size = "1em",
+  tinted = false,
+}: {
+  name: IconName;
+  className?: string;
+  size?: string | number;
+  /** Ko-fi's mark with its heart in Ko-fi's red. Other marks ignore it. */
+  tinted?: boolean;
+}) {
   return (
     <svg
       className={className}
@@ -49,6 +71,11 @@ export function SocialIcon({ name, className, size = "1em" }: { name: IconName; 
           <rect x="2" y="4.5" width="20" height="15" rx="2" />
           <path d="m2.8 6 9.2 7 9.2-7" strokeLinecap="round" />
         </g>
+      ) : name === "kofi" && tinted ? (
+        <>
+          <path fill="currentColor" d={KOFI_CUP} />
+          <path fill={KOFI_RED} d={KOFI_HEART} />
+        </>
       ) : (
         <path fill="currentColor" d={ICONS[name]} />
       )}

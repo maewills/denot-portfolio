@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { POSTHOG_ASSETS_ORIGIN, POSTHOG_INGEST_ORIGIN, POSTHOG_KEY } from "./src/lib/analytics/config";
+import { VCARD_PATH } from "./src/lib/site/vcard";
 
 /**
  * Pictures that sat loose at the root of public/ until they were filed in
@@ -110,7 +111,18 @@ const nextConfig: NextConfig = {
   // let Next.js redirect them away.
   skipTrailingSlashRedirect: true,
   async headers() {
-    return [{ source: ALL_BUT_MEDIA, headers: [...SECURITY_HEADERS] }];
+    return [
+      { source: ALL_BUT_MEDIA, headers: [...SECURITY_HEADERS] },
+      // Her contact card (the Links page's "Save my contact"): served as a
+      // vCard, so a phone offers to add it to its contacts
+      {
+        source: VCARD_PATH,
+        headers: [
+          { key: "Content-Type", value: "text/vcard; charset=utf-8" },
+          { key: "Content-Disposition", value: 'attachment; filename="megan-aileen-williams.vcf"' },
+        ],
+      },
+    ];
   },
   async rewrites() {
     // First-party proxy for PostHog (EU) so ad blockers don't drop events.

@@ -11,6 +11,7 @@ import { commaList } from "@/lib/seo/metadata";
 import { drawingsWithWords } from "@/lib/copy/art";
 import { cvWithWords } from "@/lib/copy/cv";
 import { entriesWithWords } from "@/lib/copy/portfolio";
+import { servicesWithWords } from "@/lib/copy/services";
 import { personWithWords } from "@/lib/copy/profile";
 import { copyReader, type SiteCopy } from "@/lib/copy/slots";
 import { fillIn } from "@/lib/copy/reader";
@@ -19,6 +20,7 @@ import { ABOUT_PATH, ART_PATH, CV_PATH, FACTS_UPDATED, LOGO, ORGANIZATION_ID, PE
 import { SITE_URL } from "@/lib/site-url";
 import { sizedMedia } from "@/lib/media/display-widths";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
+import { SERVICES_PATH, lowestPrice } from "@/lib/site/services";
 import type { ProjectShot } from "@/lib/site/project-types";
 
 /** The trail from the home page down to a page. */
@@ -279,6 +281,42 @@ export function artJsonLd(
     },
     breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.art"), path: ART_PATH }]),
   ];
+}
+
+/**
+ * The Services page: Denot's three offers as services it provides, each with
+ * its lowest price where a fact gives one ("from £5,000"), in the words of
+ * the page's slots, so search engines and assistants read what the page says.
+ */
+export function servicesJsonLd(copy: SiteCopy) {
+  const t = copyReader(copy);
+  const services = servicesWithWords(t);
+  const url = `${SITE_URL}${SERVICES_PATH}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    "@id": `${url}#services`,
+    name: t("meta.services.title"),
+    description: t("meta.services.description"),
+    url,
+    provider: { "@id": ORGANIZATION_ID },
+    itemListElement: services.offers.map((offer) => {
+      const price = offer.facts.map((fact) => lowestPrice(fact.value)).find((found) => found !== undefined);
+      return {
+        "@type": "Offer",
+        url: `${url}#${offer.id}`,
+        ...(price ? { priceSpecification: { "@type": "PriceSpecification", minPrice: price.amount, priceCurrency: price.currency } } : {}),
+        itemOffered: {
+          "@type": "Service",
+          "@id": `${url}#${offer.id}`,
+          name: offer.title,
+          description: offer.body.replace(/\s+/g, " ").trim(),
+          provider: { "@id": ORGANIZATION_ID },
+          areaServed: t("jsonld.person.locality"),
+        },
+      };
+    }),
+  };
 }
 
 /** Megan, as every page's structured data describes her. `extra` lets the CV

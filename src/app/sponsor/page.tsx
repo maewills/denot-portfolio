@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "support", SPONSOR_PATH);
 }
 
-/** A project to back: what it is, the button handed in, and the way to its case study. */
+/** A project to back: what it is, the button handed in (the primary), and the way to its case study (the secondary). */
 function SponsorCard({ project, more, children }: { project: Project; more: string; children: ReactNode }) {
   return (
     <li id={project.id} className="pg-sponsor" data-enter="">
@@ -34,7 +34,7 @@ function SponsorCard({ project, more, children }: { project: Project; more: stri
       <Paragraphs className="pg-body" text={project.hook} />
       <p className="pg-sponsor-actions">
         {children}
-        <Link href={workUrl(project)} className="pg-more-link pencil-arrow">
+        <Link href={workUrl(project)} className="btn btn-secondary btn-arrow pg-sponsor-more">
           <span className="pencil-underline">{more}</span>
         </Link>
       </p>
@@ -132,7 +132,7 @@ export default async function SponsorPage() {
                 href={github}
                 target="_blank"
                 rel="noopener"
-                className="btn btn-secondary btn-arrow"
+                className="btn btn-primary btn-arrow"
                 data-support="githubsponsors"
                 data-support-project={project.id}
                 aria-label={fillIn(t("support.ui.newTab"), { label: fillIn(t("support.ui.sponsor.button"), { name: project.name }) })}
@@ -158,7 +158,7 @@ export default async function SponsorPage() {
                   href={url}
                   target="_blank"
                   rel="noopener"
-                  className="btn btn-secondary btn-arrow"
+                  className="btn btn-primary btn-arrow"
                   data-support="involved"
                   data-support-project={project.id}
                   aria-label={fillIn(t("support.ui.newTab"), { label: `${project.name}: ${label}` })}

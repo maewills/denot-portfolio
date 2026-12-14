@@ -2199,6 +2199,23 @@
 .pg-sponsor-actions .btn-secondary::before {
   content: none;
 }
+/* Each slip's pair: the way to back it, a primary button (ink, notched, as
+   everywhere), then the way to its case study, the secondary (pencilled) */
+.pg-sponsor-actions .btn-primary {
+  min-height: 2.75rem;
+  padding: 0.85rem 1.4rem;
+  line-height: 1.35;
+}
+.pg-sponsor-actions .btn-primary.btn-arrow {
+  padding-right: 1.4rem;
+}
+.pg-sponsor-actions .btn-primary .pencil-underline {
+  padding-bottom: 0;
+  background: none;
+}
+.pg-sponsor-actions .btn-primary svg {
+  flex: none;
+}
 .pg-sponsor-actions .btn-secondary svg {
   display: inline-block;
   margin-right: 0.5rem;
@@ -2453,4 +2470,260 @@
 }
 .pg-facet .pg-more-link {
   margin-top: 0.5rem;
+}
+
+/* ─── Services (src/app/services) ─────────────────────────────────────────
+   Three offers, numbered as chapters: who it is for and what you get on the
+   left, what it costs and takes in the botanical box on the right; then the
+   smaller starts as slips, the other ways to help as a register, the steps
+   as numbered entries, and the way to start one. */
+.sv-header .page-intro + .page-intro {
+  margin-top: 1rem;
+}
+.sv-offers {
+  display: grid;
+  gap: clamp(3.5rem, 8vw, 6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: offer;
+}
+.sv-offer {
+  display: grid;
+  gap: 2rem;
+  counter-increment: offer;
+  scroll-margin-top: 6rem;
+}
+@media (min-width: 960px) {
+  .sv-offer {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 4.5rem;
+    align-items: start;
+  }
+}
+.sv-offer-title {
+  margin-bottom: 0.4rem;
+}
+/* the chapter's number over its title, after a fleuron, as the About page's facets */
+.sv-offer-title::before {
+  content: counter(offer, decimal-leading-zero);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  color: var(--k-8a3a05);
+}
+.sv-offer-who {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  text-wrap: pretty;
+}
+.sv-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--k-6b5030);
+}
+.sv-example {
+  margin-top: 1.5rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--color-pumpkin);
+}
+.sv-h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--k-8a3a05);
+}
+/* what you get: the site's own bullet before each line */
+.sv-get {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.sv-get li {
+  position: relative;
+  margin: 0 0 0.6rem;
+  padding-left: 1.6rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+}
+.sv-get li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-bullet) center / contain no-repeat;
+  mask: var(--orn-bullet) center / contain no-repeat;
+}
+@media (min-width: 960px) {
+  .sv-offer-side {
+    position: sticky;
+    top: 7rem;
+  }
+}
+.sv-facts dd {
+  font-size: 1.2rem;
+  text-wrap: pretty;
+}
+.sv-note {
+  margin: 0.75rem 0 0;
+  padding: 0 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--k-6b5030);
+  text-wrap: pretty;
+}
+
+/* Start small: slips, as the Sponsor page's */
+.sv-small > .orn-flourish,
+.sv-start > .orn-flourish {
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+.sv-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 820px) {
+  .sv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  background: rgb(var(--k-232-212-160) / 0.4);
+  border: 1px solid var(--color-rule);
+}
+.sv-card .sv-item-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 1.75rem);
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+.sv-item-text {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+  text-wrap: pretty;
+}
+
+/* Other ways to help: a register of dotted rows, as the About page's lists */
+.sv-register {
+  max-width: 56rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sv-register-item {
+  display: grid;
+  gap: 0.35rem 2.5rem;
+  padding: 1.25rem 0;
+  border-bottom: 2px dotted rgb(var(--k-26-15-2) / 0.35);
+}
+@media (min-width: 768px) {
+  .sv-register-item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: baseline;
+  }
+}
+.sv-register-item .sv-item-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+/* How it goes: numbered entries, their numbers in the display face */
+.sv-steps {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 48rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.sv-step {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 3.5rem;
+  counter-increment: step;
+}
+.sv-step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.2rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-pumpkin);
+}
+.sv-step .sv-item-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.sv-why .pg-body:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  line-height: 1.4;
+  max-width: 44rem;
+  color: var(--color-ink);
+}
+
+.sv-start {
+  text-align: center;
+}
+.sv-start .pg-body {
+  margin-inline: auto;
+}
+.sv-start .pg-actions {
+  justify-content: center;
+}
+
+/* The nav's badge leads here: its words take the pencil line, as the nav's links do */
+.nav-badge {
+  color: inherit;
+  text-decoration: none;
+  min-height: 2.75rem;
+}
+.nav-badge:focus-visible .nav-badge-words {
+  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+}
+@media (hover: hover) {
+  .nav-badge:hover .nav-badge-words {
+    background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+  }
+}
+/* an offer that says no one in particular opens straight on its words */
+.sv-offer-title + .pg-body {
+  margin-top: 1rem;
 }

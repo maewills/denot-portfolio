@@ -63,20 +63,22 @@ const WRITTEN = {
   // On a phone the picker is one glyph, tapped through the seasons: its name
   // to a screen reader, {season} the one it shows and {next} the next tap's
   "nav.season.turn": "Season: {season}. Tap for {next}",
-  "nav.season.festive": "Festive",
+  "nav.season.glow": "Glow",
+  "nav.season.glow.add": "Add glow",
+  "nav.season.glow.remove": "No glow",
   "nav.season.festive.autumn": "Eyes, jack-o'-lanterns and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
   "nav.season.festive.spring": "Blossom, paper lanterns and glittering dew",
   "nav.season.festive.summer": "Fireflies",
-  "nav.season.prompt.motto.1": "Autumn",
-  "nav.season.prompt.motto.2": "is where",
-  "nav.season.prompt.motto.3": ". Denot .",
-  "nav.season.prompt.motto.4": "lives",
+  "nav.season.prompt.motto.1": "It started",
+  "nav.season.prompt.motto.2": "on an",
+  "nav.season.prompt.motto.3": "autumn",
+  "nav.season.prompt.motto.4": "day",
   "nav.season.prompt.update": "Update season?",
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
   // The bookmark's close X, for screen readers
-  "nav.season.prompt.close": "Close",
+  "nav.season.prompt.later": "Not now",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",
@@ -197,6 +199,7 @@ const WRITTEN = {
   "footer.links.email": "hello@denot.app",
   "footer.links.about": "About",
   "footer.links.work": "Work",
+  "footer.links.services": "Services",
   "footer.links.cv": "CV",
   "footer.links.art": "Art",
   "footer.links.fieldNotes": "Field Notes",
@@ -414,6 +417,7 @@ const WRITTEN = {
   "jsonld.crumb.art": "Art",
   "jsonld.crumb.links": "Links",
   "jsonld.crumb.support": "Sponsor",
+  "jsonld.crumb.services": "Services",
   "jsonld.cv.name": "CV · {name}",
   "jsonld.work.name": "Selected work by {name}",
   "jsonld.art.name": "Art by {name}",
@@ -544,6 +548,12 @@ const WRITTEN = {
   "support.involved.mobilefreemondays": "Take the pledge",
   "support.ui.thanks": "Thank you. Every coffee and every sponsor goes back into the work.",
 
+  // Services (src/app/services, src/lib/site/services.ts): the page's own
+  // words are services.* (src/lib/copy/services.ts)
+  "meta.services.title": "Services | Websites, apps and digital experiences, Denot London",
+  "meta.services.description": "Custom websites, small apps, interactive experiences, and thoughtful site improvements from a London design studio.",
+  "meta.services.image": "Services · Denot",
+
   // The link-in-bio page (src/app/links); its buttons are links.item.* (profile.ts)
   "links.ui.sigil": "MW",
   "links.ui.latest": "Latest Field Note",
@@ -551,6 +561,11 @@ const WRITTEN = {
   "links.ui.social": "Social profiles",
   "links.ui.profile": "{label}: {handle}",
   "links.ui.home": "denot.app",
+  "links.ui.homeTop": "Home · denot.app",
+  "links.ui.qr.title": "Scan for my links",
+  "links.ui.qr.note": "Show this to someone in person: their camera opens this page.",
+  "links.ui.qr.alt": "QR code for denot.app/links",
+  "links.ui.vcard": "Save my contact",
 } as const;
 
 /** A key written above, which always has the code's words. */
@@ -624,6 +639,13 @@ export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", 
   // one on Bandcamp, its words blank, is named by Bandcamp; one with no Link
   // of its own, its words blank, is left out (src/lib/site/art.ts, chapterTracks)
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^art\.section\.[^.]+\.track\.\d+$/.test(key)),
+  // the Services page: an offer's optional lines (who it is for, its
+  // example, the line after what you get, its small print), its list of what
+  // you get, a fact's words (a fact with none is left out), and the lists of
+  // smaller starts, other ways to help and the steps
+  ...Object.keys(pagesCopyDefaults()).filter((key) =>
+    /^services\.(offer\.[^.]+\.(who|example|example\.label|more|note|get\.\d+|fact\.\d+\.value)|(small|other|steps)\.\d+)$/.test(key),
+  ),
   // the quote over the CV's Profile: blank its words and it goes, and its
   // source may go alone
   "cv.quote.text",

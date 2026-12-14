@@ -1932,6 +1932,21 @@ html[data-menu="open"] .cookie-pocket {
   margin: 0;
 }
 
+/* The footer's strip: room above its links for the ground's grass and
+   piles, which reach down into it (PILE_STRIP.overFooter, ground.ts). On a
+   phone the season's tufts stand taller against the narrow screen, so the
+   links sit lower there, clear of them in every season
+   (e2e/seasons-scenery.spec.ts); until 14 December 2026 it was 3rem at
+   every width, and on a phone the links were squeezed up under the grass. */
+.footer-strip {
+  padding-top: 3rem;
+}
+@media (max-width: 767px) {
+  .footer-strip {
+    padding-top: 4.75rem;
+  }
+}
+
 /* The footer's dark band, as the book's endpaper: drawn in the paper colour */
 .footer-links {
   display: flex;

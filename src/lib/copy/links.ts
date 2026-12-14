@@ -13,10 +13,10 @@ export const linkKey = (n: number, field: FieldOf<typeof LINK_FIELDS>) => slotPa
 
 /** The link-in-bio page (src/lib/site/links.ts), the code's words, into `out`. */
 export function writeLinksDefaults(out: PageWordsOut): void {
-  BIO_LINKS.forEach((link, i) => writeWords(out, LINK_FIELDS, (field) => linkKey(i + 1, field), link));
+  BIO_LINKS.forEach((link) => writeWords(out, LINK_FIELDS, (field) => linkKey(link.slot, field), link));
 }
 
 /** The link-in-bio page's buttons, with their words from `t`. */
 export function bioLinksWithWords(t: Read): BioLink[] {
-  return BIO_LINKS.map((link, i) => ({ ...link, ...readWords(LINK_FIELDS, (field) => t(linkKey(i + 1, field))) }));
+  return BIO_LINKS.map((link) => ({ ...link, ...readWords(LINK_FIELDS, (field) => t(linkKey(link.slot, field))) }));
 }

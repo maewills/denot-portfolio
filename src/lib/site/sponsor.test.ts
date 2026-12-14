@@ -81,6 +81,6 @@ describe("supporting the work", () => {
 
   it("is linked from the link-in-bio page, after its older buttons", () => {
     expect(BIO_LINKS.at(-1)?.href).toBe(SPONSOR_PATH);
-    expect(BIO_LINKS.findIndex((link) => link.href === SPONSOR_PATH)).toBe(7);
+    expect(BIO_LINKS.findIndex((link) => link.href === SPONSOR_PATH)).toBe(BIO_LINKS.length - 1);
   });
 });

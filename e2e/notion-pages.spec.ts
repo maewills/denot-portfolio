@@ -95,7 +95,7 @@ test.describe("a Page row's body set in Notion", { tag: "@smoke" }, () => {
     await expect(first).toContainText("See my work");
     await expect(first.locator(".bio-link-note")).toHaveText(NOTE);
     // the other buttons keep theirs
-    await expect(page.locator(".bio-link", { hasText: "My CV" }).locator(".bio-link-note")).toHaveText("Experience, skills and education");
+    await expect(page.locator(".bio-link", { hasText: "About me" }).locator(".bio-link-note")).toHaveText("Founder, builder, designer, artist");
     await expect(page.getByText("notes to myself")).toHaveCount(0);
     // a row for a page the site does not have is never read
     await expect(page.getByText("Never read")).toHaveCount(0);

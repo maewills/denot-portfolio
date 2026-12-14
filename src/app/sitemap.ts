@@ -5,6 +5,7 @@ import { projects, workUrl } from "@/lib/site/projects";
 import { getSiteContent } from "@/lib/content/store";
 import { FACTS_UPDATED } from "@/lib/site/person";
 import { ENTRIES, entryUrl } from "@/lib/site/portfolio";
+import { SERVICES_PATH } from "@/lib/site/services";
 
 /** Field Notes changes from Notion, so the sitemap is drawn again within the minute. */
 export const revalidate = 60;
@@ -24,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/cv`, lastModified: FACTS_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/art`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/links`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${base}${SERVICES_PATH}`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/sponsor`, changeFrequency: "monthly", priority: 0.5 },
     ...projects.map((project) => ({
       url: `${base}${workUrl(project)}`,

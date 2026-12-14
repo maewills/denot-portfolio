@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { SEED_DRIFT_MS } from "../src/lib/season/scene/drift";
+import { PILE_STRIP } from "../src/lib/season/scene/ground";
 import { returning } from "./support/visitor";
 import { inked } from "./support/seasons";
 import { runClock } from "./support/settle";
@@ -273,6 +274,24 @@ test.describe("leaves, snow and blossom fall in two waves, then stop", () => {
       await expect(drift).toHaveAttribute("data-drift", "over");
       if (season === "autumn") await expect(drift.locator("img")).toHaveCount(0);
       else expect(await inked(page, season)).toBe(0);
+    });
+  }
+});
+
+test.describe("the footer's links on a phone", () => {
+  for (const season of ["autumn", "winter", "spring", "summer"] as const) {
+    test(`sit clear of the ground's foot in ${season}, with room to breathe`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await returning(page, {}, { season });
+      await page.goto("/about");
+      const links = page.locator("nav.footer-links");
+      await links.scrollIntoViewIfNeeded();
+      const gap = await links.evaluate((nav, over) => {
+        const strip = nav.closest("section")!.getBoundingClientRect();
+        // the ground reaches `over` px down into the strip (PILE_STRIP.mobile.overFooter)
+        return nav.getBoundingClientRect().top - (strip.top + over);
+      }, PILE_STRIP.mobile.overFooter);
+      expect(gap).toBeGreaterThanOrEqual(20);
     });
   }
 });

@@ -291,6 +291,12 @@
   width: 100%;
   max-width: 27rem;
 }
+/* On a phone the home pill takes the top line, and the portrait starts under it */
+@media (max-width: 639px) {
+  .bio-card {
+    padding-top: 2.6rem;
+  }
+}
 
 .bio-head {
   position: relative;
@@ -368,9 +374,8 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--color-pumpkin);
-  box-shadow:
-    0 0 0 4px rgb(var(--k-242-228-196) / 0.85),
-    0 14px 30px rgb(var(--k-26-15-2) / 0.28);
+  /* a paper ring round it; no drop shadow, as nowhere on the site */
+  box-shadow: 0 0 0 4px rgb(var(--k-242-228-196) / 0.85);
 }
 .bio-sigil {
   display: flex;
@@ -443,6 +448,50 @@
   animation-delay: 0.9s;
 }
 
+/* ── Home: a pill in the top left corner, the way back to denot.app ───── */
+
+.bio-home {
+  position: absolute;
+  z-index: 5;
+  top: max(0.9rem, env(safe-area-inset-top));
+  left: max(0.9rem, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: bio-fade 1s ease-out var(--bio-deal) both;
+  transition:
+    background-color 0.3s,
+    translate 0.5s var(--bio-spring);
+}
+.bio-home img {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+@media (hover: hover) {
+  .bio-home:hover {
+    background: var(--color-pumpkin);
+    translate: 0 -2px;
+  }
+}
+.bio-home:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+
 /* ── The buttons ──────────────────────────────────────────────────────── */
 
 .bio-links {
@@ -476,11 +525,9 @@
   min-height: 4rem;
   padding: 0.8rem 3.1rem;
   background: color-mix(in srgb, var(--color-slip) 94%, transparent);
-  border-radius: 10px 10px 2px 2px;
-  box-shadow:
-    0 1px 2px rgb(var(--k-26-15-2) / 0.28),
-    0 10px 24px -14px rgb(var(--k-26-15-2) / 0.5),
-    inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.06);
+  /* flat, ruled in pumpkin: the site draws no drop shadows */
+  border: 2px solid var(--color-pumpkin);
+  border-radius: 14px;
   color: var(--color-ink);
   text-align: center;
   text-decoration: none;
@@ -490,7 +537,6 @@
     translate 0.6s var(--bio-spring),
     scale 0.5s var(--bio-spring),
     rotate 0.35s var(--ease-out-expo),
-    box-shadow 0.5s var(--ease-out-expo),
     background-color 0.3s;
   /* dealt in one after another, like cards onto a table */
   animation: bio-deal 1s var(--ease-out-expo) backwards;
@@ -571,6 +617,45 @@
     opacity 0.35s,
     translate 0.6s var(--bio-spring);
 }
+/* Every button but the first reads from the left: its picture (BioLink.picture)
+   or its mark (BioLink.icon) in a frame on the left, then its name and note */
+.bio-link:not(.bio-link-featured) {
+  align-items: flex-start;
+  min-height: 4.6rem;
+  padding: 0.85rem 3.2rem 0.85rem 1.4rem;
+  text-align: left;
+}
+.bio-link[data-bio-pic]:not(.bio-link-featured) {
+  padding-left: 5.4rem;
+}
+.bio-link:not(.bio-link-featured) .bio-link-label {
+  font-size: 1.28rem;
+}
+.bio-link-pic {
+  position: absolute;
+  z-index: 2;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  width: 3.9rem;
+  height: calc(100% - 1.2rem);
+  border-radius: 9px;
+  object-fit: cover;
+  object-position: 50% 0;
+  border: 1px solid rgb(var(--k-26-15-2) / 0.15);
+  transition:
+    rotate 0.6s var(--bio-spring),
+    scale 0.6s var(--bio-spring);
+}
+/* A mark stands bare in its place, in the ink round it (Ko-fi's cup keeps
+   its red heart) */
+.bio-link-mark {
+  display: grid;
+  place-items: center;
+  border: 0;
+  font-size: 2.1rem;
+  color: var(--color-ink);
+}
 .bio-link[target="_blank"] .bio-link-arrow {
   rotate: -32deg;
 }
@@ -578,10 +663,6 @@
 @media (hover: hover) {
   .bio-link:hover {
     translate: 0 -4px;
-    box-shadow:
-      0 2px 4px rgb(var(--k-26-15-2) / 0.18),
-      0 22px 36px -16px rgb(var(--k-26-15-2) / 0.55),
-      inset 0 0 0 1px rgb(var(--k-26-15-2) / 0.06);
     background-color: color-mix(in srgb, var(--k-fff6de) 97%, transparent);
   }
   .bio-link:hover::before {
@@ -596,6 +677,10 @@
   .bio-link:hover .bio-link-arrow {
     opacity: 0.9;
     translate: 0 0;
+  }
+  .bio-link:hover .bio-link-pic {
+    rotate: -4deg;
+    scale: 1.05;
   }
 }
 .bio-link:focus-visible {
@@ -684,6 +769,7 @@
   min-height: 4.6rem;
   background: var(--color-ink);
   color: var(--color-paper);
+  border: 0;
   border-radius: 0;
   box-shadow: none;
   -webkit-mask: var(--orn-notch);
@@ -760,17 +846,8 @@
   transform: scaleX(1);
 }
 /* Its glow on the page, breathing */
-.bio-links li:has(> .bio-link-featured)::before {
-  content: "";
-  position: absolute;
-  inset: -1.1rem -0.9rem;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(var(--k-240-120-32) / 0.34), rgb(var(--k-240-120-32) / 0) 100%);
-  animation:
-    bio-fade 1.2s ease-out calc(var(--bio-deal) + 0.3s) both,
-    bio-glow 4.8s ease-in-out 2.2s infinite;
-}
+/* (The first button once had a glow breathing beneath it: gone with the
+   drop shadows, December 2026.) */
 @keyframes bio-glow {
   0%,
   100% {
@@ -830,17 +907,14 @@
   height: 3.1rem;
   border-radius: 50%;
   background: color-mix(in srgb, var(--color-slip) 94%, transparent);
-  box-shadow:
-    0 1px 2px rgb(var(--k-26-15-2) / 0.28),
-    0 8px 20px -12px rgb(var(--k-26-15-2) / 0.5);
+  border: 1.5px solid var(--color-ink);
   color: var(--color-ink);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     color 0.3s,
     translate 0.55s var(--bio-spring),
-    rotate 0.55s var(--bio-spring),
-    box-shadow 0.45s var(--ease-out-expo);
+    rotate 0.55s var(--bio-spring);
 }
 /* Pumpkin swells from the middle under the mouse */
 .bio-social a::before {
@@ -885,9 +959,6 @@
     color: var(--color-paper);
     translate: 0 -4px;
     rotate: -8deg;
-    box-shadow:
-      0 2px 4px rgb(var(--k-26-15-2) / 0.2),
-      0 16px 26px -12px rgb(var(--k-196-82-10) / 0.6);
   }
   .bio-social a:hover::before {
     transform: scale(1);
@@ -915,6 +986,75 @@
 .bio-social a:active {
   translate: 0 0;
   transition-duration: 0.12s;
+}
+
+/* ── The QR code: denot.app, to show someone in person ────────────────── */
+
+.bio-qr {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2rem auto 0;
+  padding: 0.85rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-slip) 94%, transparent);
+  color: var(--color-ink);
+  animation: bio-fade 1s ease-out calc(var(--bio-deal) + (var(--n, 8) + 4) * var(--bio-step)) both;
+}
+.bio-qr img {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  padding: 0.4rem;
+  border-radius: 6px;
+  background: #fff;
+}
+.bio-qr figcaption {
+  display: grid;
+  gap: 0.3rem;
+  text-align: left;
+}
+.bio-qr-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.bio-qr-save {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.2rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+@media (hover: hover) {
+  .bio-qr-save:hover {
+    background: var(--color-pumpkin);
+  }
+}
+.bio-qr-save:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+.bio-qr-note {
+  max-width: 13rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--k-6b5030);
 }
 
 .bio-foot {
@@ -974,9 +1114,10 @@
   .bio-link,
   .bio-link::before,
   .bio-link-featured::before,
-  .bio-links li:has(> .bio-link-featured)::before,
   .bio-link[data-bio-latest] .bio-link-note::after,
   .bio-social li,
+  .bio-home,
+  .bio-qr,
   .bio-foot {
     animation: none;
   }
@@ -1010,5 +1151,21 @@
   }
   .bio-ripple {
     display: none;
+  }
+}
+
+/* Still, the pictures and the home pill change colour at most, never move */
+@media (prefers-reduced-motion: reduce) {
+  .bio-link-pic,
+  .bio-home {
+    transition-property: background-color, color;
+  }
+  @media (hover: hover) {
+    .bio-link:hover .bio-link-pic,
+    .bio-home:hover {
+      rotate: none;
+      scale: none;
+      translate: none;
+    }
   }
 }

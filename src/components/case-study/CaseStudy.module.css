@@ -224,6 +224,16 @@
   mask: var(--orn-notch);
 }
 
+/* On a phone a touch less room round the words and between the letters,
+   so a site's name and its arrow fit one line ("Visit Mobile Free Mondays
+   ↗" at 375 px); a long address still wraps, as an address (visitWords) */
+@media (max-width: 767px) {
+  .visit {
+    padding-inline: 18px;
+    letter-spacing: 0.1em;
+  }
+}
+
 @media (hover: hover) {
   .visit:hover {
     background: var(--color-pumpkin);

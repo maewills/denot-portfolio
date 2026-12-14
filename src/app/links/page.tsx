@@ -21,6 +21,8 @@ import { portraitOf } from "@/lib/site/author";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { BioLink } from "@/lib/site/links";
 import { LINKS_PATH, PERSON } from "@/lib/site/person";
+import { QR_PATH } from "@/lib/site/links";
+import { VCARD_PATH } from "@/lib/site/vcard";
 
 /** The words and the newest Field Note come from Notion, read at most once a minute. */
 export const revalidate = 60;
@@ -52,11 +54,16 @@ export default async function LinksPage() {
   const links: BioLink[] = bioLinksWithWords(t);
   const newest = liveNotes(notes)[0];
   // The latest note sits just under the featured button.
-  if (newest) links.splice(1, 0, { href: noteUrl(newest), label: newest.title, note: t("links.ui.latest"), latest: true });
+  if (newest) links.splice(1, 0, { slot: 0, href: noteUrl(newest), label: newest.title, note: t("links.ui.latest"), latest: true });
   const profiles = profilesWithWords(t);
   return (
     <main id={MAIN_ID} className="bio" data-track-location="links">
       <BioScene />
+      <Link href="/" className="bio-home" data-bio-home="">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/denot-stamp.svg" alt="" width={24} height={24} />
+        <span>{t("links.ui.homeTop")}</span>
+      </Link>
       <div className="bio-card" style={{ "--n": links.length } as Vars}>
         <header className="bio-head">
           <div className="bio-portrait">
@@ -103,6 +110,7 @@ export default async function LinksPage() {
                   data-bio-position={i + 1}
                   data-bio-label={link.label}
                   data-bio-latest={link.latest ? "" : undefined}
+                  data-bio-pic={link.picture || link.icon ? "" : undefined}
                   style={{ "--i": i } as Vars}
                   {...(isExternal(link.href) ? { target: "_blank", rel: "noopener" } : {})}
                 >
@@ -111,6 +119,14 @@ export default async function LinksPage() {
                       <span className="bio-link-wipe" aria-hidden="true" />
                       <span className="bio-link-gilt" aria-hidden="true" />
                     </>
+                  ) : null}
+                  {link.picture ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="bio-link-pic" src={link.picture} alt="" width={96} height={84} loading="lazy" decoding="async" />
+                  ) : link.icon ? (
+                    <span className="bio-link-pic bio-link-mark" aria-hidden="true">
+                      <SocialIcon name={link.icon} tinted />
+                    </span>
                   ) : null}
                   <span className="bio-link-label">
                     <span className="bio-link-words">{link.label}</span>
@@ -140,6 +156,18 @@ export default async function LinksPage() {
             ))}
           </ul>
         </nav>
+
+        <figure className="bio-qr">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={QR_PATH} alt={t("links.ui.qr.alt")} width={96} height={96} loading="lazy" decoding="async" />
+          <figcaption>
+            <span className="bio-qr-title">{t("links.ui.qr.title")}</span>
+            <span className="bio-qr-note">{t("links.ui.qr.note")}</span>
+            <a className="bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
+              {t("links.ui.vcard")}
+            </a>
+          </figcaption>
+        </figure>
 
         <p className="bio-foot">
           <Link href="/">{t("links.ui.home")}</Link>

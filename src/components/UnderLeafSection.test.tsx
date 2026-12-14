@@ -58,9 +58,9 @@ describe("UnderLeafSection", () => {
     expect(nav.getAttribute("aria-label")).toBe(WORDS["footer.nav"]);
     expect(nav.getAttribute("data-track-location")).toBe("footer");
     const links = [...nav.querySelectorAll("a")];
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/about", "/work", "/cv", "/art", "/field-notes", "/links", "/sponsor"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/about", "/work", "/services", "/cv", "/art", "/field-notes", "/links", "/sponsor"]);
     expect(links.map((a) => a.textContent)).toEqual(
-      (["about", "work", "cv", "art", "fieldNotes", "links", "support"] as const).map((k) => WORDS[`footer.links.${k}`]),
+      (["about", "work", "services", "cv", "art", "fieldNotes", "links", "support"] as const).map((k) => WORDS[`footer.links.${k}`]),
     );
     expect(nav.querySelectorAll(".footer-mark")).toHaveLength(links.length - 1);
     expect(nav.lastElementChild!.tagName).toBe("A");

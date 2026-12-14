@@ -246,3 +246,21 @@ test.describe("every case study on a phone", () => {
     });
   }
 });
+
+test.describe("the visit button on a phone", () => {
+  test("a site's name as long as \"Mobile Free Mondays\", and its arrow, fit one line at 375 px", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript(() => window.localStorage.setItem("cookie-consent", "essential"));
+    await page.goto("/work/mobilefreemondays");
+    const visit = page.locator('main a[class*="visit"]').first();
+    await expect(visit).toBeVisible({ timeout: 15_000 });
+    const oneLine = (await visit.boundingBox())!.height;
+    // the words the live site shows there (its Notion row names the site "Mobile Free Mondays")
+    await visit.evaluate((el) => {
+      el.querySelector("span")!.innerHTML = 'Visit Mobile Free <span style="display:inline-block">Mondays ↗</span>';
+    });
+    const box = (await visit.boundingBox())!;
+    expect(box.height).toBe(oneLine);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+  });
+});

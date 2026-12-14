@@ -222,6 +222,8 @@ export function Hero({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       id="hero"
+      // A landscape the glow is drawn in (landscape-view.ts, FestiveButton.tsx)
+      data-landscape=""
       // Opens on its own night: a change of season starts the page again (lib/season/store.ts).
       data-season-opening=""
       // Its words are unseen from the first paint until the opening brings them in

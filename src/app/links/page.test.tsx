@@ -13,7 +13,7 @@ import { readPageBody } from "@/lib/pages/page-body";
 import type { PageBody } from "@/lib/pages/page-lines";
 import { BIO_LINKS } from "@/lib/site/links";
 import { withPageBodies } from "@/lib/pages/page-words";
-import { CV_PATH } from "@/lib/site/person";
+import { ABOUT_PATH } from "@/lib/site/person";
 
 const content = vi.hoisted(() => ({ current: {} as SiteContent }));
 vi.mock("@/lib/content/store", () => ({ getSiteContent: async () => content.current }));
@@ -42,18 +42,20 @@ afterEach(() => vi.resetModules());
 describe("the Links page", () => {
   it("draws each button's words on its own address, whatever order the body tells them in", async () => {
     await draw({
-      links: body(li("Say hello: Write any time"), li("A new button: with nowhere to go"), li("my cv: Read it all")),
+      links: body(li("Say hello: Write any time"), li("A new button: with nowhere to go"), li("about ME: Read it all"), li("[Latest]")),
       about: body(p("Roles: Maker, Writer")),
     });
     const buttons = [...document.querySelectorAll(".bio-links a")];
     expect(buttons.map((a) => a.getAttribute("href"))).toEqual(BIO_LINKS.map((link) => link.href));
-    const cv = buttons.find((a) => a.getAttribute("href") === CV_PATH)!;
-    expect(cv.querySelector(".bio-link-label")?.textContent).toBe("my cv");
-    expect(cv.querySelector(".bio-link-note")?.textContent).toBe("Read it all");
+    const about = buttons.find((a) => a.getAttribute("href") === ABOUT_PATH)!;
+    expect(about.querySelector(".bio-link-label")?.textContent).toBe("about ME");
+    expect(about.querySelector(".bio-link-note")?.textContent).toBe("Read it all");
     expect(buttons.find((a) => a.getAttribute("href")?.startsWith("mailto:"))?.querySelector(".bio-link-note")?.textContent).toBe("Write any time");
     expect(document.body.textContent).not.toContain("A new button");
+    // "[Latest]" marks the newest Field Note's place: never a button of its own
+    expect(document.body.textContent).not.toContain("[Latest]");
     // the rest as the code has them
-    expect(texts(".bio-link-label")).toEqual(BIO_LINKS.map((link) => (link.href === CV_PATH ? "my cv" : link.label)));
+    expect(texts(".bio-link-label")).toEqual(BIO_LINKS.map((link) => (link.href === ABOUT_PATH ? "about ME" : link.label)));
     // each label's words underlined in pencil line by line, as the button lifts
     expect(texts(".bio-link-label > .bio-link-words")).toEqual(texts(".bio-link-label"));
     // and the roles under her name are the About row's

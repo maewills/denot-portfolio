@@ -19,6 +19,7 @@ type FooterLink = { slot: SlotKey; href: string };
 const PAGES: FooterLink[] = [
   { slot: "footer.links.about", href: "/about" },
   { slot: "footer.links.work", href: "/work" },
+  { slot: "footer.links.services", href: "/services" },
   { slot: "footer.links.cv", href: "/cv" },
   { slot: "footer.links.art", href: "/art" },
   { slot: "footer.links.fieldNotes", href: "/field-notes" },
@@ -56,7 +57,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
       data-entrance="desktop"
       style={{
         backgroundColor: "var(--strip)",
-        paddingTop: "3rem",
+        // its top padding is the stylesheet's (globals.css, .footer-strip): more on a phone
         paddingBottom: "5rem",
         position: "relative",
         zIndex: 20,
