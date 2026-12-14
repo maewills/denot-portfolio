@@ -12,6 +12,7 @@ import { holdPage } from "@/lib/motion/page-hold";
 import { FestiveButton } from "@/components/season/FestiveButton";
 import { SeasonControls } from "@/components/season/SeasonControls";
 import { SeasonPrompt } from "@/components/season/SeasonPrompt";
+import { SERVICES_PATH } from "@/lib/site/services";
 
 /** The phone menu, for its button's aria-controls. */
 const MENU_ID = "nav-menu";
@@ -222,15 +223,18 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
               <SeasonControls id="nav" words={words} bookmark={home} />
             </div>
 
-            {/* Available badge: gives way to the picker until there is room for both */}
+            {/* Available badge: gives way to the picker until there is room
+                for both, and leads to what Denot makes for clients */}
             <div
               ref={badgeRef}
               data-enter=""
-              className="hidden xl:flex items-center gap-2 text-display"
+              className="hidden xl:flex items-center text-display"
               style={{ color: "var(--color-charcoal)", fontStyle: "italic", fontWeight: 500, fontSize: "1rem", letterSpacing: "0" }}
             >
-              <span className="orn-fleuron" aria-hidden="true" />
-              <span>{t("nav.badge")}</span>
+              <a href={SERVICES_PATH} className="nav-badge flex items-center gap-2" data-track-location="nav">
+                <span className="orn-fleuron" aria-hidden="true" />
+                <span className="nav-badge-words">{t("nav.badge")}</span>
+              </a>
             </div>
 
             {/* Hamburger */}

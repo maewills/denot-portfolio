@@ -7,6 +7,7 @@
  *   portfolio.*  the Work page: its themes, and the work outside Selected Work (./portfolio.ts)
  *   art.*        the Art page (./art.ts)
  *   links.*      the link-in-bio page's buttons (./links.ts)
+ *   services.*   the Services page (./services.ts)
  *
  * Their data files (src/lib/site) keep each page's shape, addresses and
  * pictures; every word a reader sees comes from Notion, with the data files'
@@ -20,7 +21,7 @@
  */
 import { given, itemKey, itemsOf, type Reader } from "./reader";
 
-export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}`;
+export type PageKey = `profile.${string}` | `cv.${string}` | `portfolio.${string}` | `art.${string}` | `links.${string}` | `services.${string}`;
 
 /** A reader of the pages' slots. */
 export type Read = Reader<PageKey>;

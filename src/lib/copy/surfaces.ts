@@ -42,6 +42,9 @@ export const LINKS_SLOTS = ["links.", "profile.", "ex.bookplate.", "meta.site.au
 /** The Support page, and the work it asks support for. */
 export const SUPPORT_SLOTS = ["support.", "book.project.", "jsonld.crumb.support"] as const;
 
+/** The Services page, and the work its offers point to. */
+export const SERVICES_SLOTS = ["services.", "book.project.", "jsonld.crumb.services"] as const;
+
 /** The Privacy page, with the button that opens the cookie settings. */
 export const PRIVACY_SLOTS = ["legal.", "privacy.", "cookie.settings"] as const;
 
