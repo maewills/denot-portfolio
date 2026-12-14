@@ -20,8 +20,8 @@ import { pictureProps } from "@/lib/media/display-widths";
 import { portraitOf } from "@/lib/site/author";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { BioLink } from "@/lib/site/links";
-import { LINKS_PATH, PERSON } from "@/lib/site/person";
-import { QR_PATH } from "@/lib/site/links";
+import { ABOUT_PATH, LINKS_PATH, PERSON } from "@/lib/site/person";
+import { BIO_LINKS, QR_PATH } from "@/lib/site/links";
 import { VCARD_PATH } from "@/lib/site/vcard";
 
 /** The words and the newest Field Note come from Notion, read at most once a minute. */
@@ -52,6 +52,8 @@ export default async function LinksPage() {
   const name = t("meta.site.author");
   const person = personWithWords(t);
   const links: BioLink[] = bioLinksWithWords(t);
+  // the portrait's link is named for the About me button, in its own words
+  const about = links.find((link) => link.href === ABOUT_PATH)?.label ?? BIO_LINKS.find((link) => link.href === ABOUT_PATH)!.label;
   const newest = liveNotes(notes)[0];
   // The latest note sits just under the featured button.
   if (newest) links.splice(1, 0, { slot: 0, href: noteUrl(newest), label: newest.title, note: t("links.ui.latest"), latest: true });
@@ -73,21 +75,31 @@ export default async function LinksPage() {
                 </textPath>
               </text>
             </svg>
-            {portrait ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="bio-avatar"
-                {...pictureProps(portrait.src, 96, { eager: true })}
-                alt={name}
-                width={96}
-                height={96}
-                style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
-              />
-            ) : (
-              <div className="bio-avatar bio-sigil" aria-hidden="true">
-                {t("links.ui.sigil")}
-              </div>
-            )}
+            {/* the picture opens the About page, as the About me button does; the
+                ring round it is only its frame */}
+            <Link
+              href={ABOUT_PATH}
+              className="bio-portrait-link"
+              aria-label={about}
+              data-bio-position={0}
+              data-bio-label="Profile picture"
+            >
+              {portrait ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  className="bio-avatar"
+                  {...pictureProps(portrait.src, 96, { eager: true })}
+                  alt={name}
+                  width={96}
+                  height={96}
+                  style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
+                />
+              ) : (
+                <div className="bio-avatar bio-sigil" aria-hidden="true">
+                  {t("links.ui.sigil")}
+                </div>
+              )}
+            </Link>
           </div>
           <h1 className="bio-name">{name}</h1>
           <p className="bio-handle">{PERSON.handle}</p>
@@ -166,7 +178,7 @@ export default async function LinksPage() {
             <span className="bio-qr-title">{t("links.ui.qr.title")}</span>
             <span className="bio-qr-note">{t("links.ui.qr.note")}</span>
             <a className="btn btn-secondary bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
-              {t("links.ui.vcard")}
+              <span className="pencil-underline">{t("links.ui.vcard")}</span>
             </a>
           </figcaption>
         </figure>

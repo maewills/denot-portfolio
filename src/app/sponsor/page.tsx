@@ -38,6 +38,8 @@ function SponsorCard({ project, more, children }: { project: Project; more: stri
           <span className="pencil-underline">{more}</span>
         </Link>
       </p>
+      <span className="book-corner book-corner-tl" aria-hidden="true" />
+      <span className="book-corner book-corner-br" aria-hidden="true" />
     </li>
   );
 }

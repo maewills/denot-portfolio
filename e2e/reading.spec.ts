@@ -256,8 +256,13 @@ test.describe("a pencilled link on a phone", () => {
     for (let i = 0; i < count; i++) {
       const link = actions.nth(i);
       const name = (await link.innerText()).trim();
-      const { lines } = await pencilled(link);
+      const { lines, drawn } = await pencilled(link);
       if (lines > 1) wrapped++;
+      // a slip's primary button is ink, its words with no pencil line under them (site-pages.css, .pg-sponsor-actions)
+      if (await link.evaluate((a) => a.classList.contains("btn-primary"))) {
+        expect(drawn, `${name}: a primary button, not pencilled`).toBe(false);
+        continue;
+      }
       await expectLineByLine(page, link, name, false);
     }
     // at this width the long ones do wrap, so the check above saw them
@@ -381,7 +386,8 @@ test.describe("a case study's visit button on a phone", () => {
   }
 
   test("sets a long address on two lines, split at its dot, and a name or words that fit on one", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    // the narrowest phone: at 390 the button's trimmed padding (CaseStudy.module.css) fits the stand-in address on one line
+    await page.setViewportSize({ width: 320, height: 640 });
     await returning(page);
     const head = () => visitButtons(page).first();
     const lines = async (link: Locator) => (await rested(link), (await laidLines(link)).lines);
@@ -391,6 +397,7 @@ test.describe("a case study's visit button on a phone", () => {
     expect(address).toHaveLength(2);
     expect(address[1]).toMatch(/^\.[^\s]+\u00a0\u2197$/);
     // a work named by its name
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/work/sea-buddies");
     expect(await lines(head())).toEqual(["Visit Sea-Buddies\u00a0\u2197"]);
     await page.setViewportSize({ width: 430, height: 932 });

@@ -86,6 +86,13 @@ describe("the Sponsor page", () => {
       ["deadgoodclub", "https://www.deadgoodclub.com/join", DEFAULT_COPY["support.involved.deadgoodclub"]],
       ["mobilefreemondays", INVOLVED[1].url, DEFAULT_COPY["support.involved.mobilefreemondays"]],
     ]);
+    // each card is drawn as a Field Notes card: its sprigs in two corners, unread
+    for (const slip of $$(".pg-sponsor")) {
+      expect([...slip.querySelectorAll(":scope > .book-corner")].map((el) => [el.className, el.getAttribute("aria-hidden")])).toEqual([
+        ["book-corner book-corner-tl", "true"],
+        ["book-corner book-corner-br", "true"],
+      ]);
+    }
     // each card leads on to its case study
     expect($("#deadgoodclub .pg-sponsor-more")?.getAttribute("href")).toBe("/work/deadgoodclub");
     // a slip is narrow on a phone: every link in it carries its words in a

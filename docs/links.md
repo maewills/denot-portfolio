@@ -87,11 +87,15 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
 - **Home**, "Home · Denot" (`links.ui.homeTop`), is the site's secondary
   button (`.btn .btn-secondary`, never a pill), centred under the QR card,
   where the ground is calm enough to read it.
+- **The profile picture** (the picture alone, not its ring) opens the About page (named for the About me
+  button, in its words). Under the mouse or the keyboard it leans in a little,
+  as the slips' pictures do; with reduced motion it stays still.
 - **Her profiles**, ringed in ink, swell with pumpkin from the middle under the mouse, the
   icon turns a little, and the profile's name appears on a slip above it.
 
 Analytics are untouched: the buttons keep `bio-link`, `data-bio-position` and
-`data-bio-label` for `link_in_bio_clicked`
+`data-bio-label` for `link_in_bio_clicked`; the profile picture is position 0,
+labelled "Profile picture"
 ([analytics.md](analytics.md#custom-events-same-name-in-both-tools)).
 
 ### Reduced motion, no script

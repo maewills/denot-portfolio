@@ -48,7 +48,7 @@ Everything lives in `src/lib/analytics/`:
 | `field_note_opened` | A Field Notes note was shown | `slug`, `tags` (comma-separated) |
 | `social_clicked` | A link to one of Megan's profiles (any link with `data-social`), the footer's icons included, and the buttons of the Art page's chapters on her YouTube channel, her Bandcamp and her Etsy shop (a chapter added in Notion counts under its Link's host) | `network` (`github` / `linkedin` / `threads` / `bluesky` / `youtube` / `bandcamp` / `etsy`), `location` |
 | `support_clicked` | A link with `data-support`: a tipping button on `/sponsor` (Ko-fi's opens Ko-fi's panel in a popup), "Sponsor REPO THEM" there and "Sponsor this project" on REPO THEM's case study (GitHub Sponsors), a "get involved" button (on `/sponsor` or a case study), the line under a Field Note | `method` (`kofi` / `githubsponsors` / `involved` / `page`; `kofi-panel` until December 2026, the Ko-fi panel's own button, now gone), `project` (for GitHub Sponsors from a project, getting involved), `location` |
-| `link_in_bio_clicked` | A button on `/links` | `label`, `position` (1 is the top button) |
+| `link_in_bio_clicked` | A button on `/links`, or the profile picture | `label`, `position` (1 is the top button; 0 is the profile picture, labelled "Profile picture") |
 
 To tag a new section for `location`, add `data-track-location="name"` to a wrapper element. To add an event, add it to `EVENTS` in `src/lib/analytics/index.ts` and call `track(EVENTS.yourEvent, {...})`. Event and property names must be snake_case and at most 40 characters (GA4's limit).
 

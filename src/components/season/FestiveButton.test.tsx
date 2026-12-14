@@ -18,12 +18,14 @@ vi.mock("@/lib/motion/page-hold", () => ({
   scrollPageTo: (top: number, { instant = false }: { instant?: boolean } = {}) => scrolledTo.push({ top, instant }),
 }));
 
-import { FestiveButton, scrolledPast } from "./FestiveButton";
+import { FestiveButton, TELLING_MS, scrolledPast } from "./FestiveButton";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const root = document.documentElement;
 let reduced = false;
+/** A screen with no pointer to rest on the bulb: a phone. */
+let noHover = false;
 let mounted: Root | null = null;
 
 /** The storybook, wherever the test puts its bottom edge. */
@@ -65,9 +67,13 @@ const nudging = (button: HTMLElement) => button.hasAttribute("data-nudging");
 
 beforeEach(() => {
   reduced = false;
+  noHover = false;
   root.setAttribute("data-season", "winter");
   root.setAttribute("data-deco", "off");
-  window.matchMedia = ((query: string) => ({ matches: reduced && query.includes("reduce"), media: query })) as typeof window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: (reduced && query.includes("reduce")) || (noHover && query === "(hover: none)"),
+    media: query,
+  })) as typeof window.matchMedia;
   frames = [];
   scrolledTo.length = 0;
   Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true });
@@ -291,6 +297,79 @@ describe("its breath, on a phone", () => {
       .filter(({ declarations }) => declarations.animation === "none")
       .flatMap(({ selector }) => selector.split(",").map((one) => one.trim()));
     expect(stopped).toEqual(expect.arrayContaining([".festive-button[data-on-landscape] .festive-halo", '.festive-button[data-on-landscape][aria-checked="true"] .festive-halo']));
+  });
+});
+
+describe("its size, its breath and its note", () => {
+  const seasons = stylesheet("src/app/seasons.css");
+  const desktop = media(seasons, "(min-width: 768px)");
+  const px = (value: string) => parseFloat(value);
+
+  it("is bigger on a desktop: 64 px to press, the glyph and its light 44 px", () => {
+    expect(styleOf(desktop, ".festive-button").width).toBe("64px");
+    expect(styleOf(desktop, ".festive-bulb").width).toBe("44px");
+    expect(styleOf(desktop, ".festive-halo svg").width).toBe("44px");
+  });
+
+  it("breathes wide: the light swells to about one and a half times the glyph, off and on", () => {
+    for (const name of ["festive-breathe-off", "festive-breathe-on"]) {
+      const widest = Math.max(...keyframes(seasons, name).map(({ declarations }) => Number(declarations.scale ?? 1)));
+      expect(widest, name).toBeGreaterThanOrEqual(1.4);
+    }
+  });
+
+  it("says what it does as the secondary button does, italic over a pencil line, on a slip of the page's own paper", () => {
+    const tip = styleOf(seasons, ".festive-tip");
+    expect(tip["font-family"]).toBe("var(--font-display)");
+    expect(tip["font-style"]).toBe("italic");
+    expect(px(tip["font-size"])).toBeGreaterThanOrEqual(17);
+    expect(styleOf(seasons, ".festive-tip::after").background).toContain("var(--orn-pencil-line)");
+    // the page's own paper, no outline, no shadow, not a pill
+    expect(tip.background).toBe("var(--color-paper)");
+    expect(tip.border).toBeUndefined();
+    expect(tip["box-shadow"]).toBeUndefined();
+    expect(tip["text-shadow"]).toBeUndefined();
+    expect(tip["border-radius"]).toBe("10px 10px 2px 2px");
+    // behind the bulb, which sits at its right-hand end
+    expect(tip.right).toBe("0");
+    expect(tip["z-index"]).toBe("-1");
+  });
+
+  it("keeps the note folded into the bulb until it is asked for: a pointer resting, the keyboard, or a phone at a landscape", () => {
+    expect(styleOf(seasons, ".festive-tip")["clip-path"]).toBe("inset(0 0 0 100%)");
+    expect(styleOf(media(seasons, "(hover: hover)"), ".festive-button:hover .festive-tip")["clip-path"]).toBe("inset(0)");
+    const open = rules(seasons).find(({ selector }) => selector.includes(".festive-button[data-telling] .festive-tip"))!;
+    expect(open.selector).toContain(".festive-button:focus-visible .festive-tip");
+    expect(open.declarations["clip-path"]).toBe("inset(0)");
+    // with reduced motion it opens and folds without sliding
+    const still = rules(media(seasons, "(prefers-reduced-motion: reduce)")).filter(({ declarations }) => declarations.transition === "none");
+    expect(still.flatMap(({ selector }) => selector.split(",").map((one) => one.trim()))).toContain(".festive-tip");
+  });
+});
+
+describe("its note, on a phone", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("opens for a few seconds as a landscape comes into view, then folds back", () => {
+    vi.useFakeTimers();
+    noHover = true;
+    const land = landscape(2000, 2600);
+    const button = render();
+    expect(button.hasAttribute("data-telling")).toBe(false);
+    land.top = 200;
+    land.bottom = 800;
+    scroll();
+    expect(button.hasAttribute("data-on-landscape")).toBe(true);
+    expect(button.hasAttribute("data-telling")).toBe(true);
+    act(() => vi.advanceTimersByTime(TELLING_MS));
+    expect(button.hasAttribute("data-telling")).toBe(false);
+  });
+
+  it("stays folded with a pointer, which opens it by resting on the bulb", () => {
+    landscape(0, 600);
+    const button = render();
+    expect(button.hasAttribute("data-on-landscape")).toBe(true);
+    expect(button.hasAttribute("data-telling")).toBe(false);
   });
 });
 

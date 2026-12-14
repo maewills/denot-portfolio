@@ -357,7 +357,8 @@ nav[data-paper] .season-picker {
    (FestiveButton.tsx, BULB_GLYPH), a bare glyph stroked in the colour round
    it, with nothing round it: no disc, no ring. A soft edge of the slip
    paper follows its lines, so it reads over any picture. 48 px to press
-   (52 on a desktop), the glyph in the middle. Off, the bulb is quiet ash;
+   (64 on a desktop, where the owner asked for it bigger), the glyph in the
+   middle. Off, the bulb is quiet ash;
    on, it is alight: its glass gold, its filament pale, its rays out, its
    outline in the season's deep colour, and its light follows its own lines. The nudge and
    the sparkles come from the glass, a little above the middle. */
@@ -394,10 +395,10 @@ nav[data-paper] .season-picker {
 }
 @media (min-width: 768px) {
   .festive-button {
-    right: 1.4rem;
-    bottom: 1.4rem;
-    width: 52px;
-    height: 52px;
+    right: 1.6rem;
+    bottom: 1.6rem;
+    width: 64px;
+    height: 64px;
   }
 }
 /* Its light: a glow on the glyph's own lines, never a round behind it */
@@ -439,8 +440,8 @@ nav[data-paper] .season-picker {
 }
 @media (min-width: 768px) {
   .festive-bulb {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 }
 @media (hover: hover) {
@@ -485,11 +486,13 @@ nav[data-paper] .season-picker {
 /* On a landscape (the hero, the "How we work" band), where the glow is
    drawn, the bulb breathes. Off, a soft warm light swells on its lines and
    ebbs, to say there is glow to add; on, the lamplight behind it swells
-   brighter.
+   brighter. Either way the light swells out past the glyph, to about one
+   and a half times its size, and draws back (the owner asked for a bigger
+   breath, December 2026).
 
    Each breath is drawn once and only faded: the light is a layer of its
    own behind the bulb (.festive-halo, its outline in lamplight, blurred),
-   and the keyframes move nothing but its opacity,
+   and the keyframes move nothing but its opacity and scale,
    which the graphics chip does by itself, with no repaint and nothing on
    the page's own thread. Until 14 December 2026 the breath animated the
    lamp's drop-shadows, which redrew the bulb every frame, for as long as a
@@ -516,8 +519,8 @@ nav[data-paper] .season-picker {
 }
 @media (min-width: 768px) {
   .festive-halo svg {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 }
 @media (hover: hover) {
@@ -532,7 +535,7 @@ nav[data-paper] .season-picker {
   fill: rgb(var(--lamp) / 0.95);
   stroke: rgb(var(--lamp) / 0.95);
   stroke-width: 1.5;
-  filter: blur(2.5px);
+  filter: blur(3.5px);
 }
 /* on: what the old breath added at its height over the lamp's own light
    behind it, a wider, fuller lamplight */
@@ -551,36 +554,81 @@ nav[data-paper] .season-picker {
   color: var(--color-ink);
 }
 @keyframes festive-breathe-off {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0; scale: 0.9; }
+  50% { opacity: 1; scale: 1.45; }
 }
 @keyframes festive-breathe-on {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 0.8; }
+  0%, 100% { opacity: 0; scale: 0.95; }
+  50% { opacity: 0.8; scale: 1.4; }
 }
-/* What pressing it does, to its left: a slip-paper note like the picker's
-   names, to a pointer resting on it or the keyboard's focus */
-/* Its note, always beside it on the left: what pressing it does ("Add
-   glow", "No glow"), in small capitals on the page with no box round it, a
-   soft paper halo keeping it legible over a landscape */
+/* Its note: what pressing it does ("Add glow", "No glow"), set as the
+   Links page's Home button is (the secondary button): italic, underlined
+   in pencil. At rest the bulb stands alone. Asked for (a pointer resting
+   on it, the keyboard's focus) the note opens out of the bulb, leftwards,
+   on a slip of the page's own paper: no outline, no shadow, the page's own
+   colour, and the paper under the words is what keeps them readable over
+   the band's dark pencil. On a phone, which has no pointer to rest, it
+   opens for a few seconds each time a landscape comes into view
+   (data-telling, FestiveButton.tsx). The owner chose this on 14 December
+   2026 over a note always beside the bulb, which could not be read over
+   the band. The bulb sits at the slip's right-hand end, over it. */
 .festive-tip {
   position: absolute;
-  right: calc(100% + 2px);
+  right: 0;
   top: 50%;
+  z-index: -1;
   translate: 0 -50%;
+  display: grid;
+  align-items: center;
+  height: 48px;
+  padding: 0 50px 0 16px;
+  border-radius: 10px 10px 2px 2px;
+  background: var(--color-paper);
   color: var(--color-charcoal);
-  font-family: var(--font-sans);
-  font-size: 10.5px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  text-shadow:
-    0 0 6px var(--color-paper),
-    0 0 2px var(--color-paper);
   pointer-events: none;
-  transition: color 0.4s;
+  /* folded into the bulb: the slip is clipped away from its left edge */
+  clip-path: inset(0 0 0 100%);
+  transition:
+    clip-path 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
+    color 0.4s;
+}
+/* the pencil line under the words, as under the secondary button's */
+.festive-tip::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 50px;
+  bottom: 9px;
+  height: 0.42em;
+  background: var(--orn-pencil-line) left bottom / 100% 100% no-repeat;
+}
+@media (hover: hover) {
+  .festive-button:hover .festive-tip {
+    clip-path: inset(0);
+  }
+}
+.festive-button:focus-visible .festive-tip,
+.festive-button[data-telling] .festive-tip {
+  clip-path: inset(0);
+}
+@media (min-width: 768px) {
+  .festive-tip {
+    height: 60px;
+    padding: 0 68px 0 20px;
+    font-size: 19px;
+  }
+  .festive-tip::after {
+    left: 20px;
+    right: 68px;
+    bottom: 12px;
+  }
 }
 /* The nudge, past the storybook: the bulb swells twice, its light flaring
    on its lines each time */
@@ -714,7 +762,7 @@ nav[data-paper] .season-picker {
   color: var(--color-ink);
   text-align: center;
   transform-origin: 50% 0;
-  filter: drop-shadow(0 10px 22px rgb(var(--k-26-15-2) / 0.28));
+  filter: var(--shadow-drop);
 }
 .season-bookmark:focus {
   outline: none;
@@ -738,7 +786,7 @@ nav[data-paper] .season-picker {
   padding: 26px 22px 16px;
   background: var(--color-slip);
   border-radius: 0 0 3px 3px;
-  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: var(--shadow-small);
 }
 /* The printed double rule */
 .season-bookmark .bm-paper::before {
@@ -919,13 +967,13 @@ nav[data-paper] .season-picker {
     var(--season-accent) 2px 4px,
     var(--color-slip) 4px 6px
   );
-  box-shadow: 0 1px 2px rgb(var(--k-26-15-2) / 0.4);
+  box-shadow: var(--shadow-small);
 }
 /* The picker is the ribbon's clasp while the bookmark is out: a band of the
    same slip paper, the ribbon passing behind it. */
 nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   background: var(--color-slip);
-  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: var(--shadow-small);
 }
 /* On a phone the clasp is round, the one glyph in it. The dots under the
    season, which would lie on the band's edge and over the ribbon, give way
@@ -986,7 +1034,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   /* it swings from where it grips the branch */
   transform-origin: 43% 17%;
   animation: season-bat-sway 5.5s ease-in-out infinite;
-  filter: drop-shadow(0 6px 10px rgba(40, 22, 8, 0.22));
+  filter: var(--shadow-drop);
 }
 @keyframes season-bat-in {
   from { transform: translateX(115%); }
@@ -1311,6 +1359,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   .festive-bulb *,
   .festive-lamp,
   .festive-halo svg,
+  .festive-tip,
   .season-glyph,
   .season-dot,
   .season-turn {

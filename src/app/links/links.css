@@ -386,6 +386,32 @@
   /* a paper ring round it; no drop shadow, as nowhere on the site */
   box-shadow: 0 0 0 4px rgb(var(--k-242-228-196) / 0.85);
 }
+/* The picture is a link to the About page: under the mouse or the keyboard
+   it leans in a little, as the slips' pictures do */
+.bio-portrait-link {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.45s var(--bio-spring), rotate 0.45s var(--bio-spring);
+}
+@media (hover: hover) {
+  .bio-portrait-link:hover {
+    rotate: -4deg;
+    scale: 1.05;
+  }
+}
+.bio-portrait-link:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 7px;
+  rotate: -4deg;
+  scale: 1.05;
+}
+.bio-portrait-link:active {
+  scale: 0.97;
+}
 .bio-sigil {
   display: flex;
   align-items: center;
@@ -1028,6 +1054,8 @@
   background: #fff;
 }
 .bio-qr figcaption {
+  /* narrower than its words on a phone: they wrap, not spill past the card */
+  min-width: 0;
   display: grid;
   gap: 0.3rem;
   text-align: left;
@@ -1039,11 +1067,23 @@
   line-height: 1.15;
 }
 /* Save my contact: the site's secondary button (.btn .btn-secondary), its
-   words underlined in pencil */
+   words underlined in pencil. Beside the QR code on a phone it may run onto
+   two lines, so its words carry the pencil line (a .pencil-underline span,
+   one stroke under each line) in place of the button's own, which would
+   strike through them */
 .bio-qr-save {
   justify-self: start;
+  display: inline-block;
+  max-width: 100%;
   min-height: 2.75rem;
   margin-top: 0.1rem;
+  padding-block: 0.5rem;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.5;
+}
+.bio-qr-save::before {
+  content: none;
 }
 .bio-qr-note {
   max-width: 13rem;
@@ -1153,11 +1193,18 @@
 /* Still, the pictures and the home button change colour at most, never move */
 @media (prefers-reduced-motion: reduce) {
   .bio-link-pic,
-  .bio-home {
+  .bio-home,
+  .bio-portrait-link {
     transition-property: background-color, color;
+  }
+  .bio-portrait-link:focus-visible,
+  .bio-portrait-link:active {
+    rotate: none;
+    scale: none;
   }
   @media (hover: hover) {
     .bio-link:hover .bio-link-pic,
+    .bio-portrait-link:hover,
     .bio-home:hover {
       transform: none;
       rotate: none;
