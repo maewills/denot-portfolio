@@ -93,11 +93,11 @@ describe("the Art page's chapters", () => {
   it("tell search engines only what is on the page", async () => {
     await draw();
     const [whole] = structured();
-    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@hiraesu.cafe.dreamwave", "https://jungrdryas.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
+    expect(whole.relatedLink).toEqual(["https://www.youtube.com/@hiraesu.cafe.dreamwave", "https://birdiejung.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
     expect((whole.hasPart as unknown[]).length).toBe(9);
     await draw(["drawings", "youtube"]);
     const [collection] = structured();
-    expect(collection.relatedLink).toEqual(["https://jungrdryas.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
+    expect(collection.relatedLink).toEqual(["https://birdiejung.bandcamp.com", "https://www.etsy.com/shop/ilfuoco"]);
     expect(collection).not.toHaveProperty("hasPart");
     // Birdie Jung's chapter taken off takes her Bandcamp with it
     await draw(["drawings", "youtube", "music"]);
@@ -106,7 +106,7 @@ describe("the Art page's chapters", () => {
 });
 
 describe("Birdie Jung's tracks", () => {
-  const BANDCAMP = "https://jungrdryas.bandcamp.com";
+  const BANDCAMP = "https://birdiejung.bandcamp.com";
   const music = () => document.querySelector<HTMLElement>('section[aria-labelledby="music"]')!;
   const figures = () =>
     [...music().querySelectorAll(".pg-tracks figure")].map((figure) => ({
@@ -173,7 +173,7 @@ describe("Birdie Jung's tracks", () => {
 
 describe("Birdie Jung's chapter", () => {
   const music = () => document.querySelector<HTMLElement>('section[aria-labelledby="music"]')!;
-  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const TRACK = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
 
   it("has its title, its line, its tracks in place of a plate and a button to her Bandcamp, with no Notion", async () => {
     await draw();
@@ -182,7 +182,7 @@ describe("Birdie Jung's chapter", () => {
     expect(music().querySelectorAll(".pg-tracks figure")).toHaveLength(2);
     expect(music().querySelector(".pg-plate")).toBeNull();
     const button = music().querySelector<HTMLAnchorElement>("a.pg-art-place")!;
-    expect(button.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+    expect(button.getAttribute("href")).toBe("https://birdiejung.bandcamp.com");
     expect(button.getAttribute("data-social")).toBe("bandcamp");
     expect(button.getAttribute("aria-label")).toBe("Listen on Bandcamp (opens in a new tab)");
     expect(button.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
@@ -208,9 +208,9 @@ describe("Birdie Jung's chapter", () => {
     expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://birdiejung.bandcamp.com");
     // a Link to one of her tracks, as her row has, sends the button to her home page
     await draw([], { links: { "art.link.bandcamp": TRACK } });
-    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://birdiejung.bandcamp.com");
     await draw([], { links: { "art.link.bandcamp": "https://bandcamp.com.evil.example/x" } });
-    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+    expect(music().querySelector("a.pg-art-place")!.getAttribute("href")).toBe("https://birdiejung.bandcamp.com");
   });
 });
 
@@ -246,7 +246,7 @@ describe("a chapter that is in Notion alone", () => {
     expect(listen.textContent).toBe("Listen on Bandcamp");
     expect(listen.querySelector('svg[data-icon="bandcamp"]')).not.toBeNull();
     // Birdie Jung's own button is still hers
-    expect(document.querySelector('section[aria-labelledby="music"] a.pg-art-place')!.getAttribute("href")).toBe("https://jungrdryas.bandcamp.com");
+    expect(document.querySelector('section[aria-labelledby="music"] a.pg-art-place')!.getAttribute("href")).toBe("https://birdiejung.bandcamp.com");
   });
 
   it("words its button as its row's Link: line says, on a place or anywhere else", async () => {

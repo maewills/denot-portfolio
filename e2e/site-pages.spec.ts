@@ -490,7 +490,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   /** The YouTube chapter's Art row, as ART_PLACE in e2e/support/fake-notion-data.mts holds it. */
   const ROW = { channel: "https://www.youtube.com/@denot-art-row", label: "Watch the films", caption: "Serendipity Stream, in its row" };
-  const BANDCAMP = "https://jungrdryas.bandcamp.com";
+  const BANDCAMP = "https://birdiejung.bandcamp.com";
   /** Birdie Jung's row, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it: its Description, its Link, its page's paragraph. */
   const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", home: "https://denot-test.bandcamp.com", paragraph: "Recorded at home, at night." };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);

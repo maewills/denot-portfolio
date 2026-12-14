@@ -262,7 +262,7 @@ describe("getSiteContent", () => {
     const plain = row("a1", "Art", "Il Fuoco Designs", "", "etsy");
     const etsy = { ...plain, properties: { ...plain.properties, Description: { type: "rich_text", rich_text: [{ plain_text: "Hand-drawn patterns." }] } } };
     const music = row("a3", "Art", "Birdie Jung", "", "music");
-    const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const TRACK = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
     const linked = { ...child("b6", "paragraph", "Tonight's a drum, by Birdie Jung"), paragraph: { rich_text: [{ plain_text: "Tonight's a drum, by Birdie Jung", href: TRACK }] } };
     client.queryRows.mockResolvedValue([
       row("c1", "Site Copy", "art.section.etsy.title", "A Site Copy title", "", { edited: "2026-12-09T10:00:00.000Z" }),
@@ -298,7 +298,7 @@ describe("getSiteContent", () => {
     // Birdie Jung's row: its title, its track hung in a frame of its own, and its Link for the button, on her home page there
     expect(copy["art.section.music.title"]).toBe("Birdie Jung");
     expect(copy["art.section.music.track.1"]).toBe("Tonight's a drum");
-    expect(links).toMatchObject({ "art.section.music.track.1": TRACK, "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
+    expect(links).toMatchObject({ "art.section.music.track.1": TRACK, "art.link.bandcamp": "https://birdiejung.bandcamp.com" });
     // the track is not also a paragraph: the chapter keeps the code's words
     expect(copy["art.section.music.body.1"]).toBeUndefined();
     expect(links["art.section.music.body.1"]).toBeUndefined();
@@ -350,7 +350,7 @@ describe("getSiteContent", () => {
   });
 
   it("hangs the tracks Birdie Jung's page links to, each caption and address over the code's, the rest blanked", async () => {
-    const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const DRUM = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
     const linked = (id: string, text: string, url: string) => ({
       object: "block",
       id,

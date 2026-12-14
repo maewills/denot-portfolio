@@ -160,10 +160,10 @@ describe("the button and the film, from the Art row", () => {
   });
 
   it("gives a button only to a chapter that has one: Birdie Jung's Bandcamp, not Dance nor Image-making", () => {
-    const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+    const TRACK = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
     const words = { dance: { link: "https://www.youtube.com/@dance", linkLabel: "Watch" }, music: { link: TRACK, linkLabel: "Listen on Bandcamp" }, drawings: { link: CHANNEL, linkLabel: "See" } };
     // a track of hers lands the button on her home page there (src/lib/site/art.ts, placeUrl)
-    expect(artLinks(words)).toEqual({ "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
+    expect(artLinks(words)).toEqual({ "art.link.bandcamp": "https://birdiejung.bandcamp.com" });
     expect(artCopy(words)).toEqual({ "art.link.bandcamp": "Listen on Bandcamp" });
     // Bandcamp's button takes Bandcamp only
     expect(artLinks({ music: { link: CHANNEL } })).toEqual({});
@@ -234,9 +234,9 @@ describe("trackCaption", () => {
 });
 
 describe("artTrackSlots", () => {
-  const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
-  const BUS = "https://jungrdryas.bandcamp.com/track/night-bus";
-  const STATIC = "https://jungrdryas.bandcamp.com/track/static";
+  const DRUM = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
+  const BUS = "https://birdiejung.bandcamp.com/track/night-bus";
+  const STATIC = "https://birdiejung.bandcamp.com/track/static";
 
   it("makes the row's tracks the chapter's whole list: each caption, each address, the code's past them blanked", () => {
     const slots = artTrackSlots({ music: [{ url: DRUM, words: "Tonight\u2019s a drum, by Birdie Jung" }] });
@@ -281,13 +281,13 @@ describe("artTrackSlots", () => {
 });
 
 describe("artLinks", () => {
-  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
-  const OTHER = "https://jungrdryas.bandcamp.com/track/1015-con-science";
+  const TRACK = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
+  const OTHER = "https://birdiejung.bandcamp.com/track/1015-con-science";
 
   it("puts a row's Link under its chapter's button, for a chapter whose art is elsewhere", () => {
     expect(artLinks({ music: { link: "https://birdiejung.bandcamp.com" } })).toEqual({ "art.link.bandcamp": "https://birdiejung.bandcamp.com" });
     // one of an artist's tracks: the button goes to their home page there
-    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": "https://jungrdryas.bandcamp.com" });
+    expect(artLinks({ music: { link: TRACK } })).toEqual({ "art.link.bandcamp": "https://birdiejung.bandcamp.com" });
     // Dance has no button, and a chapter the page lacks has nothing at all
     expect(artLinks({ dance: { link: TRACK }, pottery: { link: TRACK } })).toEqual({});
     expect(artLinks({})).toEqual({});

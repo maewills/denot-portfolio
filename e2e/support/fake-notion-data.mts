@@ -538,9 +538,9 @@ export const ART_MUSIC = {
   link: "https://denot-test.bandcamp.com/track/a-drum",
   paragraph: "Recorded at home, at night.",
   tracks: [
-    { url: "https://jungrdryas.bandcamp.com/track/tonights-a-drum?from=embed", words: "Tonight’s a drum, by Birdie Jung", caption: "Tonight’s a drum" },
-    { url: "https://jungrdryas.bandcamp.com/track/night-bus", words: "Night bus", caption: "Night bus" },
-    { url: "https://jungrdryas.bandcamp.com/track/static", words: "Static", caption: "Static" },
+    { url: "https://birdiejung.bandcamp.com/track/tonights-a-drum?from=embed", words: "Tonight’s a drum, by Birdie Jung", caption: "Tonight’s a drum" },
+    { url: "https://birdiejung.bandcamp.com/track/night-bus", words: "Night bus", caption: "Night bus" },
+    { url: "https://birdiejung.bandcamp.com/track/static", words: "Static", caption: "Static" },
   ],
 };
 
@@ -627,10 +627,10 @@ function artBodies(): Record<string, Spec[]> {
  */
 /** The stand-in Bandcamp's tracks. Night bus is a song, with words (its page's structured data gives them); the rest are instrumentals. */
 export const BANDCAMP: Record<string, { id: string; title: string; artist: string; cover: string; lyrics?: string } | { status: number }> = {
-  "jungrdryas.bandcamp.com/1015-con-science": { id: "1015000001", title: "1015 Con Science", artist: "Birdie Jung", cover: "cover-con-science.jpg" },
-  "jungrdryas.bandcamp.com/tonights-a-drum": { id: "2024000002", title: "Tonight's a drum", artist: "Birdie Jung", cover: "cover-drum.jpg" },
-  "jungrdryas.bandcamp.com/night-bus": { id: "3036000003", title: "Night bus", artist: "Birdie Jung", cover: "cover-night-bus.jpg", lyrics: "Last bus home,\nthe top deck to myself\n\nThe city hums\nand I hum back" },
-  "jungrdryas.bandcamp.com/static": { status: 503 },
+  "birdiejung.bandcamp.com/1015-con-science": { id: "1015000001", title: "1015 Con Science", artist: "Birdie Jung", cover: "cover-con-science.jpg" },
+  "birdiejung.bandcamp.com/tonights-a-drum": { id: "2024000002", title: "Tonight's a drum", artist: "Birdie Jung", cover: "cover-drum.jpg" },
+  "birdiejung.bandcamp.com/night-bus": { id: "3036000003", title: "Night bus", artist: "Birdie Jung", cover: "cover-night-bus.jpg", lyrics: "Last bus home,\nthe top deck to myself\n\nThe city hums\nand I hum back" },
+  "birdiejung.bandcamp.com/static": { status: 503 },
 };
 
 const attr = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
