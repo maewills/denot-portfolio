@@ -172,7 +172,7 @@ describe("drawScene", () => {
 
   it("autumn: one pair of small glowing eyes in the hero's trees, and one in the band's", () => {
     expect(HERO_LANDSCAPE.eyes).toEqual([[0.64, 0.2, 6]]);
-    expect(ABOUT_LANDSCAPE.eyes).toEqual([[0.715, 0.49, 5]]);
+    expect(ABOUT_LANDSCAPE.eyes).toEqual([[0.808, 0.43, 5]]);
     for (const [w, h] of BOXES) {
       const html = drawScene("autumn", HERO_LANDSCAPE, "t", w, h);
       expect(html.match(/class="season-eyes"/g), `${w}x${h}`).toHaveLength(1);
@@ -186,7 +186,7 @@ describe("drawScene", () => {
       expect(map.x(fx), `${w}x${h}`).toBeGreaterThan(0);
       expect(map.x(fx), `${w}x${h}`).toBeLessThan(w);
       expect(map.y(fy), `${w}x${h}`).toBeGreaterThan(0);
-      // the band's pair: drawn once, and on screen at every size, a phone's too (its phone focus)
+      // the band's pair: drawn once, and on screen at every size, a phone's and an upright tablet's too (its narrow focus)
       const band = drawScene("autumn", ABOUT_LANDSCAPE, "t", w, h);
       expect(band.match(/class="season-eyes"/g), `band ${w}x${h}`).toHaveLength(1);
       const [bx, by] = ABOUT_LANDSCAPE.eyes[0];
@@ -1241,15 +1241,16 @@ describe("the \"How we work\" band on a phone", () => {
   /** How many of a season's pieces a scene draws. */
   const count = (markup: string, piece: RegExp) => (markup.match(piece) ?? []).length;
   const draw = (season: "winter" | "spring", land: Landscape) => String(drawScene(season, land, "t", 390, 844));
-  const centred = { ...ABOUT_LANDSCAPE, phoneFocusX: undefined };
+  const centred = { ...ABOUT_LANDSCAPE, narrowFocusX: undefined };
 
   it("shows the right bank, where the glow is, and lays the pieces out to match the picture", () => {
-    expect(ABOUT_LANDSCAPE.phoneFocusX).toBeDefined();
+    expect(ABOUT_LANDSCAPE.narrowFocusX).toBeDefined();
     // the picture's own position on a phone says the same as the pieces' map
-    const phone = rule(media(seasons, "(max-width: 767px)"), ".season-band-bg");
-    expect(phone["background-position"]).toBe(`${Math.round(ABOUT_LANDSCAPE.phoneFocusX! * 100)}% 50%`);
-    // at a phone's width the map takes the phone focus; past it, the picture's own
-    expect(landMap(ABOUT_LANDSCAPE, 390, 844).x(ABOUT_LANDSCAPE.phoneFocusX!)).toBeCloseTo(390 * ABOUT_LANDSCAPE.phoneFocusX!, 0);
+    const phone = rule(media(seasons, "(max-width: 1023px)"), ".season-band-bg");
+    expect(phone["background-position"]).toBe(`${Math.round(ABOUT_LANDSCAPE.narrowFocusX! * 100)}% 50%`);
+    // up to NARROW_MAX the map takes the narrow focus; past it, the picture's own
+    expect(landMap(ABOUT_LANDSCAPE, 390, 844).x(ABOUT_LANDSCAPE.narrowFocusX!)).toBeCloseTo(390 * ABOUT_LANDSCAPE.narrowFocusX!, 0);
+    expect(landMap(ABOUT_LANDSCAPE, 1024, 768).x(0.5)).toBeCloseTo(512, 0);
     expect(landMap(ABOUT_LANDSCAPE, 1280, 800).x(0.5)).toBeCloseTo(640, 0);
     // the hero keeps its middle third
     expect(landMap(HERO_LANDSCAPE, 390, 844).x(0.5)).toBeCloseTo(195, 0);

@@ -358,8 +358,8 @@ nav[data-paper] .season-picker {
    it, with nothing round it: no disc, no ring. A soft edge of the slip
    paper follows its lines, so it reads over any picture. 48 px to press
    (52 on a desktop), the glyph in the middle. Off, the bulb is quiet ash;
-   on, it is alight: its glass warm, its filament gold, its rays out, in the
-   season's deep colour, and its light follows its own lines. The nudge and
+   on, it is alight: its glass gold, its filament pale, its rays out, its
+   outline in the season's deep colour, and its light follows its own lines. The nudge and
    the sparkles come from the glass, a little above the middle. */
 .festive-button {
   --glass-x: 50%;
@@ -420,11 +420,14 @@ nav[data-paper] .season-picker {
   pointer-events: none;
   transition: rotate 0.25s;
 }
+/* Solid, as the maple leaf is: its glass filled in the colour round it,
+   the filament drawn through it in the paper's colour */
 .festive-bulb .festive-glass {
-  fill: rgb(var(--lamp) / 0);
+  fill: currentColor;
   transition: fill 0.4s;
 }
 .festive-bulb .festive-filament {
+  stroke: var(--color-slip);
   stroke-width: 1.2;
   transition: stroke 0.4s;
 }
@@ -459,11 +462,12 @@ nav[data-paper] .season-picker {
 .festive-button[aria-checked="true"] {
   color: var(--season-deep);
 }
+/* on, the glass is lamplight gold and the filament burns pale */
 .festive-button[aria-checked="true"] .festive-glass {
-  fill: rgb(var(--lamp) / 0.6);
+  fill: #f2b840;
 }
 .festive-button[aria-checked="true"] .festive-filament {
-  stroke: #d08a12;
+  stroke: #fff4cf;
 }
 .festive-button[aria-checked="true"] .festive-rays {
   opacity: 1;
@@ -1148,6 +1152,14 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
   mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.25) 38%, #000 62%);
 }
+/* A phone or an upright tablet sees the right bank, where the glow is
+   (ABOUT_LANDSCAPE's narrowFocusX in scenery.ts, which lays the pieces out
+   to match, NARROW_MAX wide and under) */
+@media (max-width: 1023px) {
+  .season-band-bg {
+    background-position: 78% 50%;
+  }
+}
 @media (max-width: 767px) {
   .season-band.section {
     padding-top: 4rem;
@@ -1160,11 +1172,6 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
     bottom: auto;
     height: 100vh;
     height: 100lvh;
-  }
-  /* A phone sees the right bank, where the glow is (ABOUT_LANDSCAPE's
-     phoneFocusX in scenery.ts, which lays the pieces out to match) */
-  .season-band-bg {
-    background-position: 78% 50%;
   }
   /* The words cover the whole picture on a phone, so the pieces are a
      little under full strength there; until 14 December 2026 they were at

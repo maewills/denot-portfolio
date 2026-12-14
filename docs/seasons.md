@@ -151,7 +151,8 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    as the picker's season glyphs are (`BULB_GLYPH`: a 24-unit square,
    stroked 1.5 in the colour round it, round ends; its glass, a looped
    filament, its screw base and four short rays): a bare glyph, like
-   them, with nothing round it (no disc, no ring), a soft edge of the slip
+   them, solid as the maple leaf is (its glass filled in the colour round
+   it, the filament drawn through it in the paper's colour), with nothing round it (no disc, no ring), a soft edge of the slip
    paper on its lines so it reads over any picture, and its light a glow on
    those lines. It is on the home page only, because that is where the glow is
    drawn; no other page has it (`Nav.tsx` draws it when the home page says
@@ -165,7 +166,7 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    checkout 3b4d9e1 -- public/festive/lightbulb.png` brings it back) named
    "Festive", its tooltip the season's pieces.
    Off, the bulb is quiet ash. Turned on, it flickers alight: its glass
-   warm, its filament gold, its rays out in the season's colour, the glyph
+   gold, its filament pale, its rays out in the season's colour, the glyph
    in the season's deep colour, its lamplight and the season's colour
    glowing on its lines, and it throws off eight four-point sparkles, up and
    to the left: a gold, a pale gold and the season's colour.
@@ -412,8 +413,8 @@ Festive pieces live **inside the landscape illustrations** (the hero and the
 from the nav or added to the footer.
 
 Autumn's **eyes** are two pairs: one in the hero's trees just under the
-nav's Field Notes link, and one in the band's round tree on the right
-bank, by the river (in view on a phone too): two slanted almonds with slit
+nav's Field Notes link, and one in the band's trees on the right bank,
+near a phone's right edge where its lines of text are shortest: two slanted almonds with slit
 pupils that open, glance about, blink and close, in a warm glow. Their place is
 the `eyes` list of each landscape in `src/lib/season/scene/scenery.ts`
 (`[x, y, radius in px at desktop]`); add a pair there to bring more back.
@@ -950,8 +951,9 @@ pointer.
   low resolution; covering the screen it is drawn at the size it is on a
   desktop. On a phone it is as tall as the screen with the browser's bars
   tucked away (`100lvh`), so it holds still, unscaled, as they come and go.
-  On a phone, which sees a third of the picture's width, it shows the
-  **right bank** (`background-position: 78% 50%`, `phoneFocusX` of
+  On a phone or an upright tablet (up to 1023 px wide, `NARROW_MAX`),
+  which sees a third to a half of the picture's width, it shows the
+  **right bank** (`background-position: 78% 50%`, `narrowFocusX` of
   `ABOUT_LANDSCAPE` in `scenery.ts`, which lays the pieces out to match;
   `landMap` in `scene.ts`), where the glow is: its lit trees, the tree in
   flower, the lanterns and the pumpkins. There the pieces are at 0.85, the
@@ -1210,7 +1212,7 @@ whole table.
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
   glyph, name, note, sparkles, trip to a landscape, breathing and nudge in
   isolation, and `landscape-view.test.ts` the sums behind the trip;
-  `scene.test.ts` holds the band's phone focus to its CSS and its glow
+  `scene.test.ts` holds the band's narrow focus to its CSS and its glow
   there; `SeasonPrompt.test.tsx` holds the
   bookmark's one question, its answer by changing season, its "Not now"
   (after the switch for Tab, named by its own words, putting it away at once with the season

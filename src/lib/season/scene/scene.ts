@@ -14,7 +14,7 @@
 
 import { coverMap, sceneRandom } from "./cover";
 import { CIRCUITS } from "./lights";
-import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, PHONE_MAX, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
+import { BLOSSOM_ART, MASK_COLS, MASK_ROWS, PETAL_ART, NARROW_MAX, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
 import type { Season } from "../season";
 import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 import { madeHere, type Markup } from "@/lib/html/markup";
@@ -31,9 +31,9 @@ export function ellipseDistance(e: Ellipse, fx: number, fy: number): number {
   return Math.hypot((fx - e[0]) / e[2], (fy - e[1]) / e[3]);
 }
 
-/** How `land` covers a box `boxW` x `boxH`: across at its phone focus in a box a phone's width, where it has one. */
+/** How `land` covers a box `boxW` x `boxH`: across at its narrow focus in a narrow box (a phone, an upright tablet), where it has one. */
 export function landMap(land: Landscape, boxW: number, boxH: number): ReturnType<typeof coverMap> {
-  const focusX = boxW <= PHONE_MAX && land.phoneFocusX !== undefined ? land.phoneFocusX : land.focusX;
+  const focusX = boxW <= NARROW_MAX && land.narrowFocusX !== undefined ? land.narrowFocusX : land.focusX;
   return coverMap(boxW, boxH, land.width, land.height, focusX, land.focusY);
 }
 

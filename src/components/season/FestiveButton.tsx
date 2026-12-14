@@ -10,8 +10,9 @@ import { LANDSCAPE, inView, landingTop, landscapeToVisit, type Span } from "@/li
 /**
  * The lightbulb, drawn as the season picker's glyphs are (src/lib/season/
  * glyphs.tsx): on a 24-unit square, stroked 1.5 in the colour round it,
- * round ends. Its glass, its screw base, a looped filament, and four short
- * rays that show only while it is lit (seasons.css).
+ * round ends, and solid as the maple leaf is. Its glass (filled), its screw
+ * base, a looped filament drawn through the glass in the paper's colour,
+ * and four short rays that show only while it is lit (seasons.css).
  */
 export const BULB_GLYPH = (
   <>
