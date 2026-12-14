@@ -2505,6 +2505,39 @@
   -webkit-mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
   mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
 }
+/* two columns where there is room: the offer's words on the left, its facts,
+   small print and what you get beside them */
+@media (min-width: 960px) {
+  .sv-offers {
+    max-width: 76rem;
+  }
+  .sv-offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .sv-offer::before {
+    grid-column: 1 / -1;
+  }
+  /* beside the title, level with its first line */
+  .sv-offer-side {
+    padding-top: 1.35rem;
+  }
+  .sv-offer-side .sv-facts {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 0.9rem 2.5rem;
+    margin-top: 0;
+  }
+  /* price and timeline side by side; a third fact, or a pair whose words
+     run long (two facts only), takes the column's width */
+  .sv-offer-side .sv-facts div:nth-child(3),
+  .sv-offer-side .sv-facts:has(> div:nth-child(2):last-child) div {
+    grid-column: 1 / -1;
+  }
+}
 .sv-offer-title {
   margin-bottom: 0.4rem;
   font-size: clamp(1.6rem, 3vw, 2.1rem);
@@ -2744,30 +2777,31 @@
   text-wrap: pretty;
 }
 
-/* Other ways to help: a register of dotted rows, as the About page's lists */
-.sv-register {
+/* Other services: the home page's "Denot builds" list (globals.css,
+   .builds; ReadingList.tsx), each line's name in its words and the rest
+   under them, faint with it until it is read */
+.sv-reading {
   max-width: 56rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 2rem;
+  gap: 1.6rem;
 }
-.sv-register-item {
+.sv-reading-body {
   display: grid;
-  gap: 0.35rem 2.5rem;
-  padding: 1.25rem 0;
-  border-bottom: 2px dotted rgb(var(--k-26-15-2) / 0.35);
+  gap: 0.3rem;
 }
-@media (min-width: 768px) {
-  .sv-register-item {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    align-items: baseline;
+.sv-reading .sv-item-text {
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  transition: color 0.6s var(--read-ease);
+}
+.sv-reading[data-pace] .builds-item:not([data-read="now"]) .sv-item-text {
+  color: rgb(var(--k-26-15-2) / 0.42);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-reading .sv-item-text {
+    transition: none;
   }
-}
-.sv-register-item .sv-item-name {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
-  line-height: 1.25;
-  color: var(--color-ink);
 }
 
 /* How it works: numbered entries, their numbers in the display face */

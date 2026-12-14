@@ -41,7 +41,7 @@ test.describe("the Services page", { tag: "@smoke" }, () => {
 });
 
 test.describe("the Services page, in a browser", () => {
-  test("numbers its offers, shows their facts in a strip, and folds what you get shut until it is opened", async ({ page }) => {
+  test("numbers its offers, sets their facts beside their words, and folds what you get shut until it is opened", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/services");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Services");
@@ -49,9 +49,13 @@ test.describe("the Services page, in a browser", () => {
     const number = await page.locator(".sv-offer h2").first().evaluate((el) => getComputedStyle(el, "::before").content);
     expect(number).toContain("counter(offer");
 
-    // the facts side by side in one strip
+    // two columns: the offer's words, and its facts and what you get beside them
+    const main = await page.locator("#website .sv-offer-main").boundingBox();
+    const side = await page.locator("#website .sv-offer-side").boundingBox();
+    expect(side!.x).toBeGreaterThan(main!.x + main!.width);
+    // price and timeline side by side
     const tops = await page.locator("#website .sv-facts > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
+    expect(tops[0]).toBe(tops[1]);
 
     // what you get is shut, and opens by keyboard
     const website = page.locator("#website");

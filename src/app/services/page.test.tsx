@@ -124,7 +124,7 @@ describe("the Services page", () => {
   it("sets each smaller start, other way to help and step with its opening sentence as its name", async () => {
     await draw();
     expect(text(".sv-card .sv-item-name")).toEqual(["Website check-up.", "Landing page or event microsite."]);
-    expect(text(".sv-register-item .sv-item-name")).toEqual([
+    expect(text(".sv-reading-item .sv-item-name")).toEqual([
       "Product and UX design.",
       "Learning experience design.",
       "Lifecycle email and notifications.",
@@ -166,7 +166,7 @@ describe("the Services page", () => {
     expect($("#website .sv-facts dd")?.textContent).toBe("from £6,000");
     expect($("#website .sv-note")).toBeNull();
     expect($("#product .sv-example")).toBeNull();
-    expect(text(".sv-register-item")).toHaveLength(4);
+    expect(text(".sv-reading-item")).toHaveLength(4);
     expect(text(".sv-step .sv-item-name").at(-1)).toBe("We keep in touch.");
   });
 
