@@ -2166,7 +2166,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  padding: 1.75rem 1.75rem 2rem;
+  /* room for the corner sprigs (3rem, 6px in), so the words start clear of
+     the top one and the links end clear of the bottom one */
+  padding: 3.25rem 2.5rem 3rem;
   background: linear-gradient(135deg, var(--k-f0ddb0) 0%, var(--k-ecd5a9) 50%, var(--k-e6cc98) 100%);
   border-radius: 3px;
   box-shadow: inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07);
@@ -2199,13 +2201,15 @@
 .pg-sponsor .pg-body p {
   margin: 0;
 }
-/* The letter, then the case study under it: the same in every slip, at its
-   foot, so the slips in a row line up however long their words run */
+/* The button, then the way to the case study beside it: the same in every
+   slip, at its foot, so the slips in a row line up however long their words
+   run */
 .pg-sponsor-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.85rem;
+  /* side by side where they fit, the case study under the button where not */
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.85rem 1rem;
   margin: auto 0 0;
   padding-top: 1.25rem;
 }
@@ -2960,10 +2964,16 @@
   font-size: 0.95rem;
   line-height: 1.6;
 }
+/* on a wide screen the names share one column, as wide as the longest
+   name, so every step's words start just after it (a subgrid) */
 @media (min-width: 900px) {
+  .sv-steps {
+    grid-template-columns: 1.75rem max-content minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
   .sv-step {
-    grid-template-columns: 1.75rem minmax(0, 17rem) minmax(0, 1fr);
-    column-gap: 1rem;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
   .sv-step .sv-item-text {
     grid-column: 3;

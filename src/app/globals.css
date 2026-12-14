@@ -2696,7 +2696,12 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
   flex: 1;
   flex-direction: column;
   gap: 0.7rem;
-  padding: 1.75rem 1.75rem 2rem;
+  padding: 1.75rem 2.25rem 2.5rem;
+}
+/* a card with no picture on top has its sprig in the corner: the date line
+   starts clear of it, with room to breathe */
+.fn-card-link:not(:has(.fn-card-cover)) .fn-card-body {
+  padding-top: 3.25rem;
 }
 .fn-card-meta {
   font-size: 0.6rem;
@@ -3652,7 +3657,10 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
 
 @media (max-width: 768px) {
   .fn-card-body {
-    padding: 1.5rem 1.35rem 1.75rem;
+    padding: 1.5rem 1.75rem 2.25rem;
+  }
+  .fn-card-link:not(:has(.fn-card-cover)) .fn-card-body {
+    padding-top: 3rem;
   }
   .fn-cover img {
     padding: 5px;
