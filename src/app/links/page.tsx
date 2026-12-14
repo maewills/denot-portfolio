@@ -59,7 +59,7 @@ export default async function LinksPage() {
   return (
     <main id={MAIN_ID} className="bio" data-track-location="links">
       <BioScene />
-      <Link href="/" className="bio-home" data-bio-home="">
+      <Link href="/" className="btn btn-primary bio-home" data-bio-home="">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/denot-stamp.svg" alt="" width={24} height={24} />
         <span>{t("links.ui.homeTop")}</span>
@@ -170,7 +170,7 @@ export default async function LinksPage() {
           <figcaption>
             <span className="bio-qr-title">{t("links.ui.qr.title")}</span>
             <span className="bio-qr-note">{t("links.ui.qr.note")}</span>
-            <a className="bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
+            <a className="btn btn-primary bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
               {t("links.ui.vcard")}
             </a>
           </figcaption>

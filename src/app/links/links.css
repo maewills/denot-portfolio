@@ -448,48 +448,38 @@
   animation-delay: 0.9s;
 }
 
-/* ── Home: a pill in the top left corner, the way back to denot.app ───── */
+/* ── Home: the site's primary button in the top left corner, the way back
+   to denot.app (.btn .btn-primary, its corners notched like a bookplate) ── */
 
 .bio-home {
   position: absolute;
   z-index: 5;
   top: max(0.9rem, env(safe-area-inset-top));
   left: max(0.9rem, env(safe-area-inset-left));
-  display: inline-flex;
-  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem 0.35rem 0.6rem;
   gap: 0.5rem;
-  min-height: 2.25rem;
-  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.18em;
-  line-height: 1;
   text-transform: uppercase;
-  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   animation: bio-fade 1s ease-out var(--bio-deal) both;
-  transition:
-    background-color 0.3s,
-    translate 0.5s var(--bio-spring);
+}
+/* On a phone it stands centred over the portrait */
+@media (max-width: 639px) {
+  .bio-home {
+    right: 0;
+    left: 0;
+    width: fit-content;
+    margin-inline: auto;
+  }
 }
 .bio-home img {
   width: 1.55rem;
   height: 1.55rem;
   border-radius: 50%;
   background: var(--color-paper);
-}
-@media (hover: hover) {
-  .bio-home:hover {
-    background: var(--color-pumpkin);
-    translate: 0 -2px;
-  }
-}
-.bio-home:focus-visible {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
 }
 
 /* ── The buttons ──────────────────────────────────────────────────────── */
@@ -1056,31 +1046,16 @@
   font-weight: 500;
   line-height: 1.15;
 }
+/* Save my contact: the site's primary button (.btn .btn-primary) */
 .bio-qr-save {
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
   min-height: 2.75rem;
   margin-top: 0.2rem;
-  padding: 0 1rem;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  padding: 0 1.1rem;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color 0.3s;
-}
-@media (hover: hover) {
-  .bio-qr-save:hover {
-    background: var(--color-pumpkin);
-  }
-}
-.bio-qr-save:focus-visible {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
 }
 .bio-qr-note {
   max-width: 13rem;
@@ -1187,7 +1162,7 @@
   }
 }
 
-/* Still, the pictures and the home pill change colour at most, never move */
+/* Still, the pictures and the home button change colour at most, never move */
 @media (prefers-reduced-motion: reduce) {
   .bio-link-pic,
   .bio-home {
@@ -1196,6 +1171,7 @@
   @media (hover: hover) {
     .bio-link:hover .bio-link-pic,
     .bio-home:hover {
+      transform: none;
       rotate: none;
       scale: none;
       translate: none;
