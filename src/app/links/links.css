@@ -505,9 +505,11 @@
   min-height: 4rem;
   padding: 0.8rem 3.1rem;
   background: color-mix(in srgb, var(--color-slip) 94%, transparent);
-  /* a paper slip, its edge a hairline: flat, as the site draws no drop
-     shadows */
-  border: 1px solid rgb(var(--k-26-15-2) / 0.06);
+  /* a paper slip, outlined in pumpkin, the site's accent: flat, as the site
+     draws no drop shadows. The owner chose the outline on every slip over a
+     dark one, or one on the picture slips alone (14 December 2026); until
+     then the edge was a hairline. */
+  border: 1.5px solid var(--color-pumpkin);
   border-radius: 10px 10px 2px 2px;
   color: var(--color-ink);
   text-align: center;
