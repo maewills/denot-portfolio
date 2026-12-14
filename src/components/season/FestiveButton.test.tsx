@@ -1,6 +1,9 @@
 /**
- * Festive's switch: a lightbulb in the bottom right-hand corner,
- * which pulses twice once the visitor has scrolled past the storybook.
+ * The glow's (Festive's) switch: a lightbulb in the bottom right-hand
+ * corner, drawn as the season picker's glyphs are. Its note says what
+ * pressing it does; turned on away from the landscapes it takes the visitor
+ * to the nearer one; it breathes while one is in view; and it pulses twice
+ * once the visitor has scrolled past the storybook.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -9,9 +12,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
 
 vi.mock("@/lib/analytics", () => ({ EVENTS: {}, track: vi.fn() }));
-vi.mock("next/image", () => ({
-  // eslint-disable-next-line @next/next/no-img-element
-  default: ({ src, alt, className, loading }: { src: string; alt: string; className?: string; loading?: "eager" | "lazy" }) => <img src={src} alt={alt} className={className} loading={loading} />,
+const scrolledTo = vi.hoisted(() => [] as { top: number; instant: boolean }[]);
+vi.mock("@/lib/motion/page-hold", () => ({
+  scrollPageTo: (top: number, { instant = false }: { instant?: boolean } = {}) => scrolledTo.push({ top, instant }),
 }));
 
 import { FestiveButton, scrolledPast } from "./FestiveButton";
@@ -38,6 +41,15 @@ function render() {
   return host.querySelector<HTMLButtonElement>("[data-festive-button]")!;
 }
 
+/** A landscape (the hero, the band) wherever the test puts it on screen. */
+function landscape(top: number, bottom: number) {
+  const land = document.body.appendChild(document.createElement("section"));
+  land.setAttribute("data-landscape", "");
+  const at = { top, bottom };
+  land.getBoundingClientRect = () => ({ top: at.top, bottom: at.bottom }) as DOMRect;
+  return at;
+}
+
 /** Frames asked for, drawn when the test says the browser would draw them. */
 let frames: FrameRequestCallback[] = [];
 /** The visitor scrolls, and the browser draws the next frame. */
@@ -56,6 +68,9 @@ beforeEach(() => {
   root.setAttribute("data-deco", "off");
   window.matchMedia = ((query: string) => ({ matches: reduced && query.includes("reduce"), media: query })) as typeof window.matchMedia;
   frames = [];
+  scrolledTo.length = 0;
+  Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true });
+  Object.defineProperty(window, "scrollY", { value: 0, configurable: true, writable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((frame) => frames.push(frame));
   vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
 });
@@ -67,22 +82,36 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("the Festive lightbulb", () => {
-  it("is a switch named Festive, the bulb its only picture, its tooltip the season's", () => {
+describe("the glow's lightbulb", () => {
+  it("is a switch named Glow, drawn as the season glyphs are, saying what the season brings out", () => {
     const button = render();
     expect(button.getAttribute("role")).toBe("switch");
-    expect(button.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.festive"]);
-    expect(button.title).toBe(DEFAULT_COPY["nav.season.festive.winter"]);
+    expect(button.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.glow"]);
     expect(button.getAttribute("aria-checked")).toBe("false");
-    const bulb = button.querySelector("img")!;
-    expect(bulb.getAttribute("src")).toBe("/festive/lightbulb.png");
-    expect(bulb.getAttribute("alt")).toBe("");
-    // on the first screen, so never left to load when it nears it
-    expect(bulb.getAttribute("loading")).toBe("eager");
-    expect(button.textContent).toBe("");
+    expect(button.hasAttribute("title")).toBe(false);
+    // a glyph on the picker's 24-unit square, its glass, filament and rays, hidden from a screen reader
+    const bulb = button.querySelector("svg.festive-bulb")!;
+    expect(bulb.getAttribute("viewBox")).toBe("0 0 24 24");
+    expect(bulb.getAttribute("aria-hidden")).toBe("true");
+    for (const part of [".festive-glass", ".festive-filament", ".festive-rays"]) expect(bulb.querySelector(part)).not.toBeNull();
+    expect(button.querySelector("img")).toBeNull();
+    // what the season brings out, read as its description
+    const about = document.getElementById(button.getAttribute("aria-describedby")!)!;
+    expect(about.textContent).toBe(DEFAULT_COPY["nav.season.festive.winter"]);
   });
 
-  it("turns Festive on with a burst of sparkles, and off again", () => {
+  it("notes what pressing it does: Add glow while off, No glow while on", () => {
+    const button = render();
+    const tip = button.querySelector(".festive-tip")!;
+    expect(tip.getAttribute("aria-hidden")).toBe("true");
+    expect(tip.textContent).toBe(DEFAULT_COPY["nav.season.glow.add"]);
+    act(() => button.click());
+    expect(tip.textContent).toBe(DEFAULT_COPY["nav.season.glow.remove"]);
+    act(() => button.click());
+    expect(tip.textContent).toBe(DEFAULT_COPY["nav.season.glow.add"]);
+  });
+
+  it("turns the glow on with a burst of sparkles, and off again", () => {
     const button = render();
     act(() => button.click());
     expect(root.getAttribute("data-deco")).toBe("on");
@@ -91,6 +120,63 @@ describe("the Festive lightbulb", () => {
     act(() => button.click());
     expect(root.getAttribute("data-deco")).toBe("off");
     expect(button.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("turned on away from the landscapes, takes the visitor to the nearer one, under the bar", () => {
+    const nav = document.body.appendChild(document.createElement("nav"));
+    nav.getBoundingClientRect = () => ({ height: 64 }) as DOMRect;
+    // scrolled 2000 px down: the hero above, the band 900 px below the window
+    (window as { scrollY: number }).scrollY = 2000;
+    landscape(-2000, -1100);
+    landscape(1900, 4900);
+    const button = render();
+    act(() => button.click());
+    expect(scrolledTo).toEqual([{ top: 2000 + 1900 - 64, instant: false }]);
+    // turning it off goes nowhere
+    act(() => button.click());
+    expect(scrolledTo).toHaveLength(1);
+  });
+
+  it("stays where the visitor is when a landscape is in view, and jumps rather than glides with reduced motion", () => {
+    const hero = { top: -300, bottom: 600 };
+    landscape(hero.top, hero.bottom);
+    let button = render();
+    act(() => button.click());
+    expect(scrolledTo).toEqual([]);
+    act(() => button.click());
+    act(() => mounted!.unmount());
+    document.body.innerHTML = "";
+
+    // scrolled 2000 px down, the hero 600 px above the window, no bar
+    reduced = true;
+    (window as { scrollY: number }).scrollY = 2000;
+    hero.top = -1500;
+    hero.bottom = -600;
+    landscape(hero.top, hero.bottom);
+    button = render();
+    act(() => button.click());
+    expect(scrolledTo).toEqual([{ top: 500, instant: true }]);
+  });
+
+  it("knows when a landscape is in view, as the page scrolls", () => {
+    const hero = landscape(0, 900);
+    const button = render();
+    expect(button.hasAttribute("data-on-landscape")).toBe(true);
+    // scrolled on: the hero's last 300 px, under the IN_VIEW share
+    hero.top = -600;
+    hero.bottom = 300;
+    scroll();
+    expect(button.hasAttribute("data-on-landscape")).toBe(false);
+    hero.top = -400;
+    hero.bottom = 500;
+    scroll();
+    expect(button.hasAttribute("data-on-landscape")).toBe(true);
+  });
+
+  it("is never on a landscape on a page with none", () => {
+    const button = render();
+    scroll();
+    expect(button.hasAttribute("data-on-landscape")).toBe(false);
   });
 
   it("pulses once the visitor has scrolled past the storybook, and only then", () => {

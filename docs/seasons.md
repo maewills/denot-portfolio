@@ -38,7 +38,7 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    sewn in at the very top of the page, under a stitched headband, and runs
    behind the picker, which holds it like a clasp (a band of the same slip
    paper while the bookmark is out); the sheet hangs just below the nav bar
-   (22 px, a length of ribbon showing, so its close X is clear of the bar)
+   (22 px, a length of ribbon showing)
    and swings from the top as it settles, on a phone as on a desktop (the
    picker is in the bar at every width; on a phone it sits in the middle of
    the bar, so the bookmark hangs at the centre of the screen,
@@ -57,22 +57,24 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    thing, centred under its swash: **Update season?**, and below it a
    switch to the season outside their window
    (by their own clock, and their hemisphere from their time zone). It does
-   not ask about Festive: that is the lightbulb in the corner, an easter egg
+   not ask about the glow: that is the lightbulb in the corner, an easter egg
    (point 3).
 
    **Changing season answers it**, with its switch or the picker (its
    clasp): it rolls up as night falls, its switch showing the choice, and
    the page that starts again in the new season (point 4) does not bring it
-   back. **Its close X** puts it away at once, the season left as it is:
-   a disc of the same slip paper with two pencil strokes in it, pinned
-   over the sheet's top edge near its right corner like a tack, above the
-   corner sprig and wholly below the nav bar (whose controls lie over the
-   bookmark, and would take a press there). It is 32 px across (WCAG 2.2
-   asks 24), named "Close" for a screen reader (`nav.season.prompt.close`),
-   turns a quarter and goes pumpkin under the pointer (not with reduced
-   motion), and takes the site's pumpkin ring, as round as the disc, from
-   the keyboard; Tab reaches it after the switch. Until 13 December 2026
-   it had none, and only answering it, Escape or browsing on put it away.
+   back. **Its "Not now"** puts it away at once, the season left as it is:
+   printed as the sheet's last line, centred under the switch and between
+   the corner sprigs, in small spaced capitals like the motto's, a small
+   pencilled X before them and a pumpkin rule under them, as a printed
+   link (`nav.season.prompt.later`, which is also its name to a screen
+   reader). It is 32 px tall (WCAG 2.2 asks 24); under the pointer the
+   words and their rule go pumpkin and the X turns a quarter (not with
+   reduced motion), and it takes the site's pumpkin ring from the
+   keyboard; Tab reaches it after the switch. Until 13 December 2026 it
+   had no way out of its own, and only answering it, Escape or browsing on
+   put it away; until 14 December it was a round X pinned over the sheet's
+   top right corner like a tack, which looked out of place there.
    Escape puts it away too, at once. After either, the keyboard goes back
    to the picker. A visitor who goes on browsing instead of answering it does
    not have to, but it is never snatched away: **it stays out for at least
@@ -143,24 +145,43 @@ Festive decorations are switched on and off by a lightbulb in the corner.
      first (a pointer over it or on it, or the keyboard's focus in it) is
      not shown it, then or ever (`inviteDue`, `markPickerFound` in
      `storage.ts`; `use-season-invite.ts`).
-   **Festive** is an easter egg, and not in the nav: a lightbulb (an Edison
-   bulb, amber glass and a looped filament, `public/festive/lightbulb.png`),
-   small, in the bottom right-hand corner of the home page, where a chat helper
-   usually sits (`FestiveButton.tsx`). It is on the home page only, because
-   that is where the Festive pieces are; no other page has it (`Nav.tsx`
-   draws it when the home page says it is home). Replace the PNG (square, transparent,
-   at least 96 px) to change the drawing; nothing else needs to change. It
-   is a switch with no words of its own; its tooltip names what the season
-   brings out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim.
-   Turned on, it flickers alight, a warm glow with the season's colour
-   round its edge comes up behind it, and it throws off eight four-point
-   sparkles, up and to the left: a gold, a pale gold and the season's
-   colour. Once a visitor has **scrolled past the storybook** (the home
-   page's Selected Works book, marked `data-festive-nudge`), the bulb
-   pulses twice, a ring of the season's colour going out from it each
-   time: once a page, only while Festive is off. No flicker, no sparkles
-   and no pulse with reduced motion. While the phone menu is open the bulb
-   is under it, out of reach.
+   **The glow** (Festive, in the code) is an easter egg, and not in the
+   nav: a lightbulb, small, in the bottom right-hand corner of the home
+   page, where a chat helper usually sits (`FestiveButton.tsx`). It is drawn
+   as the picker's season glyphs are (`BULB_GLYPH`: a 24-unit square,
+   stroked 1.5 in the colour round it, round ends; its glass, a looped
+   filament, its screw base and four short rays), on a round of the slip
+   paper. It is on the home page only, because that is where the glow is
+   drawn; no other page has it (`Nav.tsx` draws it when the home page says
+   it is home). It is a switch named **Glow** (`nav.season.glow`); a pointer
+   resting on it, or the keyboard's focus, shows a slip-paper note to its
+   left saying what pressing it does, **Add glow** or **No glow**
+   (`nav.season.glow.add`, `nav.season.glow.remove`), and a screen reader
+   hears what the season brings out (in autumn, "Eyes, jack-o'-lanterns
+   and a bat", `nav.season.festive.<season>`). Until 14 December 2026 it
+   was a painted Edison bulb (`public/festive/lightbulb.png`, gone; `git
+   checkout 3b4d9e1 -- public/festive/lightbulb.png` brings it back) named
+   "Festive", its tooltip the season's pieces.
+   Off, the bulb is quiet ash. Turned on, it flickers alight: its glass
+   warm, its filament gold, its rays out in the season's colour, the glyph
+   in the season's deep colour, a warm glow with the season's colour round
+   its edge behind it, and it throws off eight four-point sparkles, up and
+   to the left: a gold, a pale gold and the season's colour.
+   **Turned on away from the landscapes** (the hero and the "How we work"
+   band, each marked `data-landscape`), it takes the visitor to the nearer
+   one, its top edge under the bar, so they see what it did; with one in
+   view they stay where they are, and turning it off never moves the page
+   (`landscape-view.ts`: in view is filling 40% of the window, `IN_VIEW`).
+   **While a landscape is in view the bulb breathes**: off, a soft warm
+   light swells round it and ebbs, to say there is glow to add; on, its
+   lamplight swells brighter and its rays twinkle (2.8 s a breath). Once a
+   visitor has **scrolled past the storybook** (the home page's Selected
+   Works book, marked `data-festive-nudge`), the bulb pulses twice, a ring
+   of the season's colour going out from it each time: once a page, only
+   while the glow is off. With reduced motion there is no flicker, no
+   sparkles, no pulse and no breathing (on a landscape, a steady warm
+   light instead), and the trip to a landscape is a jump. While the phone
+   menu is open the bulb is under it, out of reach.
 4. **A change of season passes through night**: dusk falls, the moon shows,
    the season swaps under the dark, day breaks. It is never a colour fade.
    **On the home page the page starts again**: at full dark it reloads at
@@ -733,8 +754,8 @@ transparent. They sit only on foliage cells inside the tree's ellipse
 as fractions of the picture), fewer and smaller towards a ragged edge, so
 the crown reads round rather than blocky. They are sized to the picture,
 not the screen, so the crown is as full on a phone as on a wide desktop.
-On a phone the band's picture is cropped to the river, so its tree is off
-screen.
+On a phone the band shows the right bank (below), so its tree is in the
+middle of the screen.
 
 **More trees flower in the band**: the six the owner picked out (the two
 round trees on the left bank, behind the words; the bush at the foot of the
@@ -852,9 +873,9 @@ wood laid over it. Paste the rows in and run `npm test`.
 
 Every word is a Site Copy slot, edited in Notion like the rest of the site
 ([site-copy.md](site-copy.md)). They all start with `nav.season.`: the
-seasons' names, "Festive", what Festive means in each season, and the
-bookmark's motto, questions, switch and close X (`nav.season.prompt.close`,
-read only by screen readers). `{season}` in
+seasons' names, the lightbulb's name ("Glow"), its tip ("Add glow",
+"No glow"), what the glow brings out in each season, and the bookmark's
+motto, questions, switch and "Not now" (`nav.season.prompt.later`). `{season}` in
 `nav.season.prompt.update.switch` is filled with the season's name. On a
 phone the picker's one glyph is named by `nav.season.turn`, "Season:
 {season}. Tap for {next}": `{season}` the season it shows, `{next}` the one
@@ -926,6 +947,14 @@ pointer.
   low resolution; covering the screen it is drawn at the size it is on a
   desktop. On a phone it is as tall as the screen with the browser's bars
   tucked away (`100lvh`), so it holds still, unscaled, as they come and go.
+  On a phone, which sees a third of the picture's width, it shows the
+  **right bank** (`background-position: 78% 50%`, `phoneFocusX` of
+  `ABOUT_LANDSCAPE` in `scenery.ts`, which lays the pieces out to match;
+  `landMap` in `scene.ts`), where the glow is: its lit trees, the tree in
+  flower, the lanterns and the pumpkins. There the pieces are at 0.85, the
+  words lying over the whole picture. Until 14 December 2026 a phone saw
+  the river's middle third, which has almost none of them, at 0.45, and the
+  glow there could barely be seen.
   The band's Festive pieces are laid out against the same fixed box. Its
   paper colour is part of the layer, since the picture's left half fades
   into it and the season's grade tints both. It is clipped twice: `clip-path`
@@ -958,7 +987,7 @@ next load is a first visit, as the visitor meant it to be.
 `source`), `decorations_toggled` (`on`, `season`, `source`) and
 `season_prompt_shown` (`outside`) and `season_prompt_closed` (`how`:
 `switched` (a season chosen with its switch or the picker), `closed` (its
-close X) or `escape` when answered; `clicked_away`, `scrolled` or `tabbed_away` (the action
+"Not now") or `escape` when answered; `clicked_away`, `scrolled` or `tabbed_away` (the action
 that rolled it up, the third once `STAY_MS` was up) or `left_page`
 (another page, a reload, the tab closed) when the visitor went on
 browsing; always with `out_ms`, how long it had been out, and `actions`,
@@ -1008,7 +1037,8 @@ whole table.
 | `src/components/season/` | Picker and switch, bookmark, night, decorations, drifting pieces, ground, the ground's glow |
 | `src/lib/analytics/leaving.ts` | How a page went, as far as the page can tell: who took it (`left_by`, `left_from`, `pulled_down`) and what the visitor's hands were doing (`reload_key`, `pointer`) |
 | `src/lib/analytics/reloads.ts` | `page_reloaded`: every page keeps watch, and a page that came by a reload says how the page before it went |
-| `src/components/season/FestiveButton.tsx`, `public/festive/lightbulb.png` | The Festive lightbulb in the corner, and its nudge past the storybook |
+| `src/components/season/FestiveButton.tsx` | The glow's lightbulb in the corner: its glyph, its note, the trip to a landscape, its breathing on one, and its nudge past the storybook |
+| `src/lib/season/landscape-view.ts` | Whether a landscape is in view, and which to take the visitor to as the glow goes on |
 | `src/lib/motion/entrance.ts` | What is unseen until script brings it in, so the page that starts again opens without a flash ([entrances.md](entrances.md)) |
 | `src/app/seasons.css`, `src/app/season-tokens.css` | Styles; generated colours |
 | `src/lib/site/illustrations.ts` | Characters and their `OUTFITS` |
@@ -1098,8 +1128,8 @@ whole table.
   (on a phone too, where a swipe is not a click away) and as long as they
   keep still, then rolls up on the third scroll, click elsewhere or Tab
   (not counting the picker, its clasp), turns round if put away while
-  still unrolling, is put away at once by its close X (pinned over the
-  sheet's top edge, below the bar and clear of the sprig, at five widths
+  still unrolling, is put away at once by its "Not now" (the sheet's last
+  line, centred under the switch and clear of the sprigs, at five widths
   from 320 to 1440 px; a press anywhere on it lands on it; by keyboard the
   focus goes back to the picker), is answered by changing season (it rolls up under
   the dusk and the page starts again without it), is put away for good by
@@ -1108,8 +1138,10 @@ whole table.
   top, and never drops twice; a stored season applies before paint even with scripts
   blocked; the home page and three others hydrate without a hitch and keep
   a stored season and Festive; the picker passes through night, persists
-  and carries to Field Notes; the Festive lightbulb in its corner, its glow,
-  flicker, sparkles and keyboard, and its two pulses past the storybook (and none
+  and carries to Field Notes; the glow's lightbulb in its corner, drawn as
+  the glyphs are, its "Add glow" / "No glow" note, its glow, flicker,
+  sparkles and keyboard, its trip to the nearer landscape (the hero, the
+  band) and its breathing there, and its two pulses past the storybook (and none
   before it, none when Festive is on, none with reduced motion); spring's
   one tree in blossom right of the hero's words, soft and a little
   see-through, its small lanterns right of the words and above the stamp, on no
@@ -1173,9 +1205,12 @@ whole table.
   page starting again, frame by frame: the dusk's last frame holds none of
   the page's pieces and is the very night the new page opens on, and no
   piece shows, goes and comes back. `FestiveButton.test.tsx` holds the bulb's
-  sparkles and nudge in isolation; `SeasonPrompt.test.tsx` holds the
-  bookmark's one question, its answer by changing season, its close X
-  (after the switch for Tab, named, putting it away at once with the season
+  glyph, name, note, sparkles, trip to a landscape, breathing and nudge in
+  isolation, and `landscape-view.test.ts` the sums behind the trip;
+  `scene.test.ts` holds the band's phone focus to its CSS and its glow
+  there; `SeasonPrompt.test.tsx` holds the
+  bookmark's one question, its answer by changing season, its "Not now"
+  (after the switch for Tab, named by its own words, putting it away at once with the season
   left be, said as `closed`, the keyboard back to the picker), its staying out
   `STAY_MS` to the millisecond whatever the visitor does and for ever while
   they keep still, its rolling up on the third action after that (a

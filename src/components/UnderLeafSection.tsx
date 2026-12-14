@@ -56,7 +56,7 @@ export function UnderLeafSection({ words }: { words: Words }) {
       data-entrance="desktop"
       style={{
         backgroundColor: "var(--strip)",
-        paddingTop: "3rem",
+        // its top padding is the stylesheet's (globals.css, .footer-strip): more on a phone
         paddingBottom: "5rem",
         position: "relative",
         zIndex: 20,

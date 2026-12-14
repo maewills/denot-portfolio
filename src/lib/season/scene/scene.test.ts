@@ -10,7 +10,7 @@ import sharp from "sharp";
 import { GROUND_ART, GROUND_ART_SEASONS, PILE_STRIP, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { SEASONS } from "../season";
 import { CIRCUITS } from "./lights";
-import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, sparkle, spreadOnFoliage } from "./scene";
+import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, landMap, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
@@ -21,7 +21,7 @@ const LANDS: [string, Landscape][] = [["hero", HERO_LANDSCAPE], ["about", ABOUT_
 
 /** A box point as fractions of the picture. */
 function toPicture(land: Landscape, w: number, h: number, x: number, y: number): [number, number] {
-  const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
+  const map = landMap(land, w, h);
   return [(x - map.x(0)) / (map.x(1) - map.x(0)), (y - map.y(0)) / (map.y(1) - map.y(0))];
 }
 
@@ -325,7 +325,7 @@ describe("drawScene", () => {
       }
       // Heavy wherever the tree is on screen. A phone crops the sides of the
       // picture: it shows part of the hero's crown, and the band's tree not at all.
-      const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
+      const map = landMap(land, w, h);
       const middle = map.x(land.blossomTree[0]);
       const shown = middle > 0 && middle < w ? (w >= 1280 ? 60 : 25) : -1;
       expect(blossom.length, `${w}x${h}`).toBeGreaterThan(shown);
@@ -373,7 +373,7 @@ describe("drawScene", () => {
       expect(html.match(/class="season-paper-lantern"/g) ?? []).toHaveLength(lanterns.length);
       // no line strung between them
       expect(html).not.toMatch(/season-lantern-line|<polyline points="[^"]{40,}"/);
-      const map = coverMap(w, h, land.width, land.height, land.focusX, land.focusY);
+      const map = landMap(land, w, h);
       const tall = land.height * map.scale * land.lanternSize;
       // small: a fiftieth of the picture's height or so, well under a tree-top cell and a half
       expect(land.lanternSize).toBeLessThan(0.016);
@@ -1226,5 +1226,34 @@ describe("ground artwork", () => {
 
   it("has nothing for autumn, whose piles are untouched", () => {
     expect(Object.keys(GROUND_ART)).not.toContain("autumn");
+  });
+});
+
+describe("the \"How we work\" band on a phone", () => {
+  /** How many of a season's pieces a scene draws. */
+  const count = (markup: string, piece: RegExp) => (markup.match(piece) ?? []).length;
+  const draw = (season: "winter" | "spring", land: Landscape) => String(drawScene(season, land, "t", 390, 844));
+  const centred = { ...ABOUT_LANDSCAPE, phoneFocusX: undefined };
+
+  it("shows the right bank, where the glow is, and lays the pieces out to match the picture", () => {
+    expect(ABOUT_LANDSCAPE.phoneFocusX).toBeDefined();
+    // the picture's own position on a phone says the same as the pieces' map
+    const phone = rule(media(seasons, "(max-width: 767px)"), ".season-band-bg");
+    expect(phone["background-position"]).toBe(`${Math.round(ABOUT_LANDSCAPE.phoneFocusX! * 100)}% 50%`);
+    // at a phone's width the map takes the phone focus; past it, the picture's own
+    expect(landMap(ABOUT_LANDSCAPE, 390, 844).x(ABOUT_LANDSCAPE.phoneFocusX!)).toBeCloseTo(390 * ABOUT_LANDSCAPE.phoneFocusX!, 0);
+    expect(landMap(ABOUT_LANDSCAPE, 1280, 800).x(0.5)).toBeCloseTo(640, 0);
+    // the hero keeps its middle third
+    expect(landMap(HERO_LANDSCAPE, 390, 844).x(0.5)).toBeCloseTo(195, 0);
+  });
+
+  it("has far more of each season's glow on screen than the river's middle third did", () => {
+    expect(count(draw("winter", ABOUT_LANDSCAPE), /season-light-lit/g)).toBeGreaterThan(3 * Math.max(1, count(draw("winter", centred), /season-light-lit/g)));
+    expect(draw("spring", ABOUT_LANDSCAPE).length).toBeGreaterThan(2 * draw("spring", centred).length);
+  });
+
+  it("draws the pieces at 0.85 there, under the words, where they were 0.45", () => {
+    const phone = rule(media(seasons, "(max-width: 767px)"), ".season-band-layer .season-scene");
+    expect(Number(phone.opacity)).toBe(0.85);
   });
 });

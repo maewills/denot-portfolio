@@ -301,12 +301,12 @@ export function Nav({ words, home = false }: { words: Words; home?: boolean }) {
         {home && <SeasonPrompt words={words} />}
       </nav>
 
-      {/* Festive, an easter egg: the lightbulb in the bottom right-hand corner,
-          home page only, where the Festive pieces are. Its own landmark, so a
+      {/* The glow (Festive), an easter egg: the lightbulb in the bottom
+          right-hand corner, home page only, where the glow is drawn. Its own landmark, so a
           screen reader's list of the page's parts has it; outside the nav,
           whose entrance may move it, as the bulb is fixed to the screen. */}
       {home && (
-        <aside aria-label={t("nav.season.festive")}>
+        <aside aria-label={t("nav.season.glow")}>
           <FestiveButton words={words} ref={bulbRef} />
         </aside>
       )}

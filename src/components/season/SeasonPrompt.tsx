@@ -27,7 +27,7 @@ const pickerControl = () =>
 /**
  * How the bookmark was put away (season_prompt_closed's `how`): answered
  * by changing season (with its switch or the picker, its clasp), with its
- * close X (`closed`) or with Escape, or rolled up because the visitor went
+ * "Not now" (`closed`) or with Escape, or rolled up because the visitor went
  * on browsing (named for the action that rolled it up).
  */
 export type PutAway = "escape" | "closed" | "switched" | "clicked_away" | "scrolled" | "tabbed_away" | "left_page";
@@ -78,7 +78,7 @@ function leftBehind(going: Going, { watch, shownAt, actions }: Outing, cleared: 
  * is the lightbulb in the corner, an easter egg.)
  *
  * It is not a modal: the page stays usable. Changing season answers it
- * (below); its close X, in the paper's top corner, and Escape put it away
+ * (below); its "Not now", the sheet's last line, and Escape put it away
  * at once, the keyboard going back to the picker; so does going on browsing without answering it, but not in a hurry: it
  * stays out for `STAY_MS` whatever the visitor does, and after that rolls
  * back up into the top of the page on their third action on the page
@@ -400,12 +400,14 @@ export function SeasonPrompt({ words }: { words: Words }) {
                   </span>
                   <Switch on={shown === outside} label={t("nav.season.prompt.update.label")} onChange={(on) => setSeason(on ? outside : "autumn", "prompt")} />
                 </div>
+                {/* Its way out, printed as the sheet's last line: a small
+                    pencilled X and "Not now", under the switch, so Tab
+                    reaches the question first. */}
+                <button type="button" className="bm-close" onClick={() => close("closed")}>
+                  <i className="bm-cross" aria-hidden="true" />
+                  {t("nav.season.prompt.later")}
+                </button>
               </div>
-              {/* Its close X, pencilled in the paper's top corner. After the
-                  switch in the page, so Tab reaches the question first. */}
-              <button type="button" className="bm-close" aria-label={t("nav.season.prompt.close")} onClick={() => close("closed")}>
-                <i className="bm-cross" aria-hidden="true" />
-              </button>
             </div>
           </div>
           <div ref={rollRef} className="bm-roll" aria-hidden="true" />

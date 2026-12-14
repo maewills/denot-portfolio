@@ -1,14 +1,34 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { makeT, type Words } from "@/lib/copy/words";
 import { setFestive, useFestive, useSeason } from "@/lib/season/store";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
+import { scrollPageTo } from "@/lib/motion/page-hold";
+import { LANDSCAPE, inView, landingTop, landscapeToVisit, type Span } from "@/lib/season/landscape-view";
 
-/** The lightbulb: an Edison bulb, its filament alight. Replace the file to
- *  change the drawing; nothing else needs to change. */
-const BULB = "/festive/lightbulb.png";
+/**
+ * The lightbulb, drawn as the season picker's glyphs are (src/lib/season/
+ * glyphs.tsx): on a 24-unit square, stroked 1.5 in the colour round it,
+ * round ends. Its glass, its screw base, a looped filament, and four short
+ * rays that show only while it is lit (seasons.css).
+ */
+export const BULB_GLYPH = (
+  <>
+    <path className="festive-rays" d="M12 1.6v1.6M4.7 4.6l1.1 1.1M19.3 4.6l-1.1 1.1M2.4 10.2h1.5M20.1 10.2h1.5" />
+    <path className="festive-glass" d="M9.2 17.2c0-2.3-3.4-3.9-3.4-7.6a6.2 6.2 0 0 1 12.4 0c0 3.7-3.4 5.3-3.4 7.6Z" />
+    <path className="festive-filament" d="M10.4 17.2v-3.6l.8-1.6.8 1.2.8-1.2.8 1.6v3.6" />
+    <path d="M9.4 19.4h5.2M10.2 21.6h3.6" />
+  </>
+);
+
+/** The window's spans of the page's landscapes, in the page's order. */
+function landscapeSpans(): { el: HTMLElement; span: Span }[] {
+  return [...document.querySelectorAll<HTMLElement>(LANDSCAPE)].map((el) => {
+    const rect = el.getBoundingClientRect();
+    return { el, span: { top: rect.top, bottom: rect.bottom } };
+  });
+}
 
 /** The sparkles thrown off when the light goes on: where each lands (px from
  *  the middle of the glass), how it turns, its colour. Up and to the left,
@@ -30,17 +50,27 @@ export function scrolledPast(el: Element): boolean {
 }
 
 /**
- * Festive, as an easter egg: a lightbulb, small, in the bottom right-hand
- * corner, where a chat helper usually sits. It is a switch (Festive on or
- * off) with no words of its own; its tooltip names what the season brings
- * out (in autumn, "Eyes, jack-o'-lanterns and a bat"). Off, the bulb is dim. On, it
- * flickers alight, glows warm with the season's colour round it, and throws
- * off a few sparkles.
+ * The glow (Festive), as an easter egg: a lightbulb, small, in the bottom
+ * right-hand corner, where a chat helper usually sits, drawn as the season
+ * picker's glyphs are, on a round of the slip paper. It is a switch named
+ * "Glow"; a pointer resting on it, or the keyboard's focus, shows a note
+ * beside it saying what pressing it does ("Add glow", "No glow"), and a
+ * screen reader hears what the season brings out (in autumn, "Eyes,
+ * jack-o'-lanterns and a bat"). Off, the bulb is quiet. On, it flickers
+ * alight, glows warm with the season's colour round it, and throws off a
+ * few sparkles.
+ *
+ * The glow is drawn in the page's landscapes (the hero and the "How we
+ * work" band, marked `data-landscape`). Turned on away from both, it takes
+ * the visitor to the nearer one, so they see what it did. While one is in
+ * view the bulb breathes: lit and glowing when the glow is on, a soft warm
+ * light round it when it is off, to say there is glow to add. With reduced
+ * motion it holds still, and the page jumps rather than glides.
  *
  * Where a page marks a part of itself `data-festive-nudge` (the home page's
  * storybook), the bulb pulses twice once the visitor has scrolled past
- * that part: once a page, only while Festive is off, and never with reduced
- * motion.
+ * that part: once a page, only while the glow is off, and never with
+ * reduced motion.
  *
  * It comes in with the nav's season picker (Nav.tsx, which holds `ref`):
  * unseen from the first paint until then (globals.css, "Entrances").
@@ -49,9 +79,12 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
   const t = makeT(words);
   const season = useSeason();
   const festive = useFestive();
+  const about = useId();
   // A new burst each time it goes on, so the sparkles fly again.
   const [bursts, setBursts] = useState(0);
   const [nudging, setNudging] = useState(false);
+  // Whether one of the page's landscapes is in view (landscape-view.ts)
+  const [onLandscape, setOnLandscape] = useState(false);
   // What the scroll watcher reads: whether Festive is on now
   const on = useRef(festive);
   useEffect(() => {
@@ -80,22 +113,56 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
     return stop;
   }, []);
 
+  // Watches whether a landscape is in view, as the page scrolls or the window changes.
+  useEffect(() => {
+    if (!document.querySelector(LANDSCAPE)) return;
+    let frame = 0;
+    const look = () => {
+      frame = 0;
+      setOnLandscape(landscapeSpans().some(({ span }) => inView(span, window.innerHeight)));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(look);
+    };
+    look();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  /** Turned on away from the landscapes: to the nearer one, under the bar. */
+  const visitLandscape = () => {
+    const spans = landscapeSpans();
+    const to = landscapeToVisit(spans.map(({ span }) => span), window.innerHeight);
+    if (to === null) return;
+    const bar = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
+    scrollPageTo(landingTop(spans[to].span, window.scrollY, bar), { instant: prefersReducedMotion() });
+  };
+
   return (
     <button
       ref={ref}
       type="button"
       role="switch"
       aria-checked={festive}
-      aria-label={t("nav.season.festive")}
-      title={t(`nav.season.festive.${season}`)}
+      aria-label={t("nav.season.glow")}
+      aria-describedby={about}
       className="festive-button"
       data-festive-button=""
       data-entrance="motion"
       data-enter=""
       data-nudging={nudging ? "" : undefined}
+      data-on-landscape={onLandscape ? "" : undefined}
       onClick={() => {
         setNudging(false);
-        if (!festive) setBursts((n) => n + 1);
+        if (!festive) {
+          setBursts((n) => n + 1);
+          visitLandscape();
+        }
         setFestive(!festive, "picker");
       }}
       onAnimationEnd={(event) => {
@@ -103,8 +170,17 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
       }}
     >
       <span className="festive-ring" aria-hidden="true" />
-      {/* on the first screen wherever it shows, and a few KB: fetched at once */}
-      <Image className="festive-bulb" src={BULB} alt="" width={48} height={48} loading="eager" draggable={false} />
+      <svg className="festive-bulb" viewBox="0 0 24 24" aria-hidden="true">
+        {BULB_GLYPH}
+      </svg>
+      {/* What pressing it does, to a pointer resting on it or the keyboard's focus */}
+      <span className="festive-tip" aria-hidden="true">
+        {t(festive ? "nav.season.glow.remove" : "nav.season.glow.add")}
+      </span>
+      {/* What the season's glow brings out, for a screen reader */}
+      <span id={about} className="sr-only">
+        {t(`nav.season.festive.${season}`)}
+      </span>
       {bursts > 0 && (
         <span key={bursts} className="festive-sparks" aria-hidden="true">
           {SPARKS.map((piece, i) => (

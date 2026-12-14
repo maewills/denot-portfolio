@@ -63,20 +63,22 @@ const WRITTEN = {
   // On a phone the picker is one glyph, tapped through the seasons: its name
   // to a screen reader, {season} the one it shows and {next} the next tap's
   "nav.season.turn": "Season: {season}. Tap for {next}",
-  "nav.season.festive": "Festive",
+  "nav.season.glow": "Glow",
+  "nav.season.glow.add": "Add glow",
+  "nav.season.glow.remove": "No glow",
   "nav.season.festive.autumn": "Eyes, jack-o'-lanterns and a bat",
   "nav.season.festive.winter": "Christmas lights in the trees",
   "nav.season.festive.spring": "Blossom, paper lanterns and glittering dew",
   "nav.season.festive.summer": "Fireflies",
-  "nav.season.prompt.motto.1": "Autumn",
-  "nav.season.prompt.motto.2": "is where",
-  "nav.season.prompt.motto.3": ". Denot .",
-  "nav.season.prompt.motto.4": "lives",
+  "nav.season.prompt.motto.1": "It started",
+  "nav.season.prompt.motto.2": "one",
+  "nav.season.prompt.motto.3": "autumn",
+  "nav.season.prompt.motto.4": "day",
   "nav.season.prompt.update": "Update season?",
   "nav.season.prompt.update.label": "Update season",
   "nav.season.prompt.update.switch": "Switch from autumn to {season}",
   // The bookmark's close X, for screen readers
-  "nav.season.prompt.close": "Close",
+  "nav.season.prompt.later": "Not now",
 
   // Home: the hero (Hero.tsx)
   "hero.prehead": "MAKE A MARK",

@@ -29,6 +29,8 @@ export function HowWeWork({ words }: { words: Words }) {
     <section
       ref={sectionRef}
       id="about"
+      // A landscape the glow is drawn in (landscape-view.ts, FestiveButton.tsx)
+      data-landscape=""
       data-entrance="desktop"
       className="section season-band"
     >

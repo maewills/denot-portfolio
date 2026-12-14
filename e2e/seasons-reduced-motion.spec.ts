@@ -72,13 +72,37 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     expect(new Set(all.map(([name, opacity]) => `${name} ${opacity}`))).toEqual(new Set(["none 1"]));
   });
 
-  test("turns Festive on with no flicker and no sparkles", async ({ page }) => {
+  test("turns the glow on with no flicker and no sparkles, and on a landscape holds a steady light rather than breathing", async ({ page }) => {
     await returning(page);
     await page.goto("/");
-    await bulb(page).click({ timeout: 15_000 });
+    const festive = bulb(page);
+    const halo = festive.locator(".festive-ring");
+    // off, on the hero: a steady warm light round it, not a breath
+    await expect(festive).toHaveAttribute("data-on-landscape", "", { timeout: 15_000 });
+    await expect(halo).toHaveCSS("animation-name", "none");
+    await expect(halo).not.toHaveCSS("box-shadow", "none");
+    await festive.click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
-    await expect(bulb(page).locator("img")).toHaveCSS("animation-name", "none");
-    await expect(bulb(page).locator(".festive-sparks")).toBeHidden();
+    await expect(festive.locator("svg.festive-bulb")).toHaveCSS("animation-name", "none");
+    await expect(halo).toHaveCSS("animation-name", "none");
+    await expect(festive.locator(".festive-rays")).toHaveCSS("animation-name", "none");
+    await expect(festive.locator(".festive-sparks")).toBeHidden();
+  });
+
+  test("turned on away from the landscapes, jumps to the nearer one rather than gliding", async ({ page }) => {
+    await returning(page);
+    await page.goto("/");
+    const festive = bulb(page);
+    await expect(festive).toBeVisible({ timeout: 15_000 });
+    const band = page.locator("#about");
+    const bandTop = await band.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), bandTop - 1200);
+    await expect(festive).not.toHaveAttribute("data-on-landscape");
+    await festive.click();
+    // there at once: the very next look finds it landed
+    const bar = await page.locator("nav").first().evaluate((el) => el.getBoundingClientRect().height);
+    expect(await band.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(Math.round(bar));
+    await expect(festive).toHaveAttribute("data-on-landscape", "");
   });
 
   test("spring's dew holds still: there with its point of light, but not glittering", async ({ page }) => {

@@ -15,6 +15,20 @@ export function setSmoothScroll(lenis: Lenis | null): void {
   smooth = lenis;
 }
 
+/**
+ * Scrolls the page to `top` (px from the top of the page): smoothly, by the
+ * smooth scroller when there is one so it and the page agree, or by the
+ * browser's own smooth scroll; at once with `instant` (reduced motion).
+ */
+export function scrollPageTo(top: number, { instant = false }: { instant?: boolean } = {}): void {
+  if (smooth && !instant) {
+    smooth.scrollTo(top, { duration: 1.1 });
+    return;
+  }
+  if (smooth) smooth.scrollTo(top, { immediate: true });
+  else window.scrollTo({ top, behavior: instant ? "instant" : "smooth" });
+}
+
 /** Never made inert: they draw nothing and take no input. */
 const UNDRAWN = new Set(["SCRIPT", "STYLE", "LINK", "META", "TEMPLATE", "NOSCRIPT"]);
 

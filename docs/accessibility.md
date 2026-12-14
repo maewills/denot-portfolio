@@ -48,8 +48,8 @@ words needs measuring again.
   (`src/components/UnderLeafSection.tsx`). The leaf pile above it is the
   ground it stands on, a picture, so its `<footer>` is `role="presentation"`
   (`src/components/chrome/Footer.tsx`).
-- The Festive lightbulb has a landmark of its own, an `aside` named
-  "Festive", outside the nav (`src/components/chrome/Nav.tsx`).
+- The glow's lightbulb has a landmark of its own, an `aside` named
+  "Glow", outside the nav (`src/components/chrome/Nav.tsx`).
 - The cookie banner is a labelled region, its heading an `h2`.
 
 ## Names

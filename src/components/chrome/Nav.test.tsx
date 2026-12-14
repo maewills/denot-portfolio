@@ -69,7 +69,7 @@ describe("the nav, as served", () => {
     where.path = "/";
     const page = new DOMParser().parseFromString(renderToStaticMarkup(<Nav words={DEFAULT_COPY} home />), "text/html");
     const aside = page.querySelector("[data-festive-button]")!.closest("aside")!;
-    expect(aside.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.festive"]);
+    expect(aside.getAttribute("aria-label")).toBe(DEFAULT_COPY["nav.season.glow"]);
     expect(aside.closest("nav")).toBeNull();
   });
 });

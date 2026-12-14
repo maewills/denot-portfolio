@@ -5,7 +5,7 @@ four links (Intro, Work, About, Field Notes), and the season picker. On a
 phone the links are in a menu behind a button, and the picker stays in the
 bar, in its middle.
 
-Festive is not in the nav. It is the lightbulb in the bottom right-hand
+The glow (Festive) is not in the nav. It is the lightbulb in the bottom right-hand
 corner ([seasons.md](seasons.md)), in a landmark of its own.
 
 Before the nav, first in the page, is the skip link: out of sight until

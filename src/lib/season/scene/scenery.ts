@@ -14,6 +14,9 @@ import { ABOUT_TRUNKS, HERO_TRUNKS } from "./trunks";
 export const MASK_COLS = 64;
 export const MASK_ROWS = 43;
 
+/** The widest window that is a phone's, as the stylesheets' `max-width: 767px`. */
+export const PHONE_MAX = 767;
+
 export type Landscape = {
   /** The picture, for the record: the mask and the positions below belong to it. */
   image: string;
@@ -22,6 +25,10 @@ export type Landscape = {
   /** background-position, as fractions. */
   focusX: number;
   focusY: number;
+  /** background-position across on a phone (up to PHONE_MAX px wide), where
+   *  it differs: a phone shows only a third of the picture's width, and this
+   *  says which third. Its CSS must say the same (seasons.css). */
+  phoneFocusX?: number;
   /** MASK_ROWS rows of MASK_COLS cells; "1" is foliage. */
   mask: string;
   /** Canopy and trunk-side zones for fireflies: [x0, x1, y0, y1]. */
@@ -223,6 +230,10 @@ export const ABOUT_LANDSCAPE: Landscape = {
   height: 1024,
   focusX: 0.5,
   focusY: 0.5,
+  // a phone sees the right bank, where the glow is: its lit trees, the
+  // tree in flower, the lanterns and the pumpkins (the middle third, the
+  // river and the bridge, has almost none of it)
+  phoneFocusX: 0.78,
   mask: ABOUT_MASK,
   trunks: ABOUT_TRUNKS,
   zones: [
