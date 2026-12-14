@@ -1,7 +1,8 @@
 # The nav
 
 The bar along the top of every page but the link-in-bio page: the logo,
-four links (Intro, Work, About, Field Notes), and the season picker. On a
+four links (Work, About, Services, Field Notes; the Intro link went in
+December 2026, at the owner's ask), and the season picker. On a
 phone the links are in a menu behind a button, and the picker stays in the
 bar, in its middle.
 
@@ -123,5 +124,5 @@ phone's one glyph's name, "Season: {season}. Tap for {next}")
   the logo's left edge, Contents's rules, a sprig 10 px into each corner
   and nothing touching them, no scrolling, the paper running on below; the
   page held still and out of reach, and given back where it was; Escape
-  and Tab; the cookie pop-up; the home page's logo and its Intro link;
+  and Tab; the cookie pop-up; the home page's logo and its Services link;
   closing at desktop width; a phone held sideways).

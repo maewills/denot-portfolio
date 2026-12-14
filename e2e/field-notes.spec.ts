@@ -268,7 +268,7 @@ test.describe("getting there", { tag: "@smoke" }, () => {
     await returning(page);
     await page.goto("/");
     const nav = page.locator("nav").first();
-    await expect(nav.getByRole("link", { name: "Intro" })).toHaveAttribute("href", "#intro");
+    await expect(nav.getByRole("link", { name: "Services" })).toHaveAttribute("href", "/services");
     await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("href", "/field-notes");
     await expect(page.locator('[data-track-location="footer"]').getByRole("link", { name: "Field Notes" })).toHaveAttribute("href", "/field-notes");
     await nav.getByRole("link", { name: "Field Notes" }).click();
@@ -276,16 +276,16 @@ test.describe("getting there", { tag: "@smoke" }, () => {
     await expect(page.getByRole("heading", { level: 1, name: "Field Notes" })).toBeVisible();
   });
 
-  test("from a note, the nav leads back to the home page's sections", async ({ page }) => {
+  test("from a note, the nav leads to the site's other pages", async ({ page }) => {
     await returning(page);
     await page.goto("/field-notes/small-spells");
     const nav = page.locator("nav").first();
     await expect(nav.getByRole("link", { name: "Field Notes" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("href", "/work");
-    await expect(nav.getByRole("link", { name: "Intro" })).toHaveAttribute("href", "/#intro");
-    await nav.getByRole("link", { name: "Intro" }).click();
-    await expect(page).toHaveURL(/\/#intro$/);
-    await expect(page.locator("#intro")).toBeInViewport();
+    await expect(nav.getByRole("link", { name: "Services" })).toHaveAttribute("href", "/services");
+    await nav.getByRole("link", { name: "Services" }).click();
+    await expect(page).toHaveURL(/\/services$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Services" })).toBeVisible();
   });
 
   test("the phone menu has Field Notes too", async ({ browser }) => {

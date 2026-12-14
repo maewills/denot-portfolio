@@ -42,16 +42,16 @@ beforeEach(() => {
 });
 
 describe("the nav, as served", () => {
-  it("on the home page links to its sections by their hash, whatever path the server is given", () => {
+  it("serves the same links on the home page, whatever path the server is given", () => {
     for (const path of ["/", "/index", null, "/ingest/e"]) {
       where.path = path;
-      expect(served(true), String(path)).toEqual({ hrefs: ["#intro", "/work", "/about", "/field-notes"], current: [] });
+      expect(served(true), String(path)).toEqual({ hrefs: ["/work", "/about", "/services", "/field-notes"], current: [] });
     }
   });
 
-  it("anywhere else leads back to the home page's sections, and marks the page it is on", () => {
+  it("anywhere else marks the page it is on", () => {
     where.path = "/about";
-    expect(served(false)).toEqual({ hrefs: ["/#intro", "/work", "/about", "/field-notes"], current: ["About"] });
+    expect(served(false)).toEqual({ hrefs: ["/work", "/about", "/services", "/field-notes"], current: ["About"] });
     where.path = "/field-notes/haunting-the-grid";
     expect(served(false).current).toEqual(["Field Notes"]);
   });
@@ -112,8 +112,8 @@ describe("the phone menu", () => {
     const menu = document.getElementById("nav-menu")!;
     expect(menu.querySelector("h2")!.textContent).toBe(DEFAULT_COPY["nav.menu.contents"]);
     const chapters = [...menu.querySelectorAll("ol > li > a")];
-    expect(chapters.map((a) => a.textContent)).toEqual(["Intro", "Work", "About", "Field Notes"]);
-    expect(chapters.map((a) => a.getAttribute("href"))).toEqual(["/#intro", "/work", "/about", "/field-notes"]);
+    expect(chapters.map((a) => a.textContent)).toEqual(["Work", "About", "Services", "Field Notes"]);
+    expect(chapters.map((a) => a.getAttribute("href"))).toEqual(["/work", "/about", "/services", "/field-notes"]);
     expect(chapters.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["About"]);
     // a floral sprig in each of its four corners, drawn and not read out
     const corners = [...menu.querySelectorAll(".nav-menu-corner")];
