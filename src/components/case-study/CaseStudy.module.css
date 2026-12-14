@@ -26,7 +26,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-paper);
-  box-shadow: -30px 0 60px -30px rgb(var(--k-40-20-4) / 0.7);
+  box-shadow: var(--shadow-side);
   animation: slideIn 0.45s var(--ease-out-expo) both;
 }
 
@@ -40,7 +40,7 @@
   gap: 16px;
   padding: 10px clamp(16px, 5vw, 48px);
   background: var(--color-paper);
-  box-shadow: 0 8px 16px -14px rgb(var(--k-26-15-2) / 0.5);
+  box-shadow: var(--shadow-small);
 }
 
 .back {

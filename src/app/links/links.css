@@ -386,6 +386,35 @@
   /* a paper ring round it; no drop shadow, as nowhere on the site */
   box-shadow: 0 0 0 4px rgb(var(--k-242-228-196) / 0.85);
 }
+/* The portrait is a link to the About page: under the mouse or the keyboard
+   it leans in a little, as the slips' pictures do */
+.bio-portrait {
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bio-portrait .bio-avatar {
+  transition: scale 0.45s var(--bio-spring), rotate 0.45s var(--bio-spring);
+}
+@media (hover: hover) {
+  .bio-portrait:hover .bio-avatar {
+    rotate: -4deg;
+    scale: 1.05;
+  }
+}
+.bio-portrait:focus-visible {
+  outline: none;
+}
+.bio-portrait:focus-visible .bio-avatar {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 7px;
+  rotate: -4deg;
+  scale: 1.05;
+}
+.bio-portrait:active .bio-avatar {
+  scale: 0.97;
+}
 .bio-sigil {
   display: flex;
   align-items: center;
@@ -505,9 +534,11 @@
   min-height: 4rem;
   padding: 0.8rem 3.1rem;
   background: color-mix(in srgb, var(--color-slip) 94%, transparent);
-  /* a paper slip, its edge a hairline: flat, as the site draws no drop
-     shadows */
-  border: 1px solid rgb(var(--k-26-15-2) / 0.06);
+  /* a paper slip, outlined in pumpkin, the site's accent: flat, as the site
+     draws no drop shadows. The owner chose the outline on every slip over a
+     dark one, or one on the picture slips alone (14 December 2026); until
+     then the edge was a hairline. */
+  border: 1.5px solid var(--color-pumpkin);
   border-radius: 10px 10px 2px 2px;
   color: var(--color-ink);
   text-align: center;
@@ -1151,11 +1182,18 @@
 /* Still, the pictures and the home button change colour at most, never move */
 @media (prefers-reduced-motion: reduce) {
   .bio-link-pic,
-  .bio-home {
+  .bio-home,
+  .bio-portrait .bio-avatar {
     transition-property: background-color, color;
+  }
+  .bio-portrait:focus-visible .bio-avatar,
+  .bio-portrait:active .bio-avatar {
+    rotate: none;
+    scale: none;
   }
   @media (hover: hover) {
     .bio-link:hover .bio-link-pic,
+    .bio-portrait:hover .bio-avatar,
     .bio-home:hover {
       transform: none;
       rotate: none;

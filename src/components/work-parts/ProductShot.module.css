@@ -12,7 +12,7 @@
   border: 1px solid var(--color-charcoal);
   border-radius: calc(var(--u) * 0.9);
   background: var(--card);
-  box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.2) calc(var(--u) * -1.2) rgb(var(--shade) / 0.55);
+  box-shadow: var(--shadow-small);
 }
 
 .bar {

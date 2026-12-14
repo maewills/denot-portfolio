@@ -50,9 +50,10 @@ Club 5, Say hello 7, Sponsor 8. Moving a button in the code never hands it
 another button's words from Notion. In the Links page body, a `[Latest]`
 line marks the newest note's place and is never read as a button.
 
-Every button but the first is a paper slip, its edge a faint hairline, with
-no drop shadow (the site draws none), its words centred. About me, Work
-with me and Say hello have a pumpkin sprig in their top left and bottom
+Every button but the first is a paper slip, outlined in pumpkin (1.5px, the
+site's accent; the owner chose it for every slip), with no drop shadow (the
+site draws none), its words centred. About me, Work with me and Say hello
+have a pumpkin sprig in their top left and bottom
 right corners (`floral`). The swash (`--orn-flourish`) falls above the first
 button with a picture or a mark, wherever that is. Starboard and The Dead
 Good Club have their own mark on their left, bare on the paper, their words
@@ -86,11 +87,15 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
 - **Home**, "Home · Denot" (`links.ui.homeTop`), is the site's secondary
   button (`.btn .btn-secondary`, never a pill), centred under the QR card,
   where the ground is calm enough to read it.
+- **The profile picture** opens the About page (named for the About me
+  button, in its words). Under the mouse or the keyboard it leans in a little,
+  as the slips' pictures do; with reduced motion it stays still.
 - **Her profiles**, ringed in ink, swell with pumpkin from the middle under the mouse, the
   icon turns a little, and the profile's name appears on a slip above it.
 
 Analytics are untouched: the buttons keep `bio-link`, `data-bio-position` and
-`data-bio-label` for `link_in_bio_clicked`
+`data-bio-label` for `link_in_bio_clicked`; the profile picture is position 0,
+labelled "Profile picture"
 ([analytics.md](analytics.md#custom-events-same-name-in-both-tools)).
 
 ### Reduced motion, no script
@@ -200,6 +205,9 @@ leaves live in one place, `src/lib/bio-scene/scene.json`, which the script and
 
 ## Tests
 
+- `src/app/links/slip-outline.test.ts`: every paper slip outlined in
+  pumpkin, the dark first button not, no outline change under the mouse and
+  no shadow.
 - `src/lib/bio-scene/parallax.test.ts`: the sums (easing that is the same at any
   frame rate, scroll progress, pointer and tilt, each layer's shift, the
   button's lean), and that the script, the stylesheet and the code agree on

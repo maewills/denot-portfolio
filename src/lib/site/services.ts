@@ -76,6 +76,7 @@ export const OFFERS: readonly Offer[] = [
   {
     id: "product",
     title: "Apps and interactive experiences",
+    who: "people and organisations with an idea for an app, a useful tool, or an interactive experience.",
     body: "I design and build small digital products, from early prototypes to web apps and interactive tools. That could be a practical tool for your audience, a playful way to explore a subject, or an app built around your idea.",
     exampleLabel: "See it in practice",
     example: "I designed and built Starboard Manifest, my own vision-board app, using AI-assisted development. Sea-Buddies and AI Writing Tells are interactive projects I made to encourage exploration and curiosity.",
@@ -86,7 +87,15 @@ export const OFFERS: readonly Offer[] = [
       "Testing and review as the product takes shape, with opportunities for your feedback.",
       "A handover covering how to use and maintain what we’ve made.",
     ],
-    facts: [{ label: "Price and timeline", value: "Quoted per project, once we’ve worked out the scope." }],
+    facts: [
+      { label: "Price", value: "quoted per project" },
+      { label: "Timeline", value: "agreed once we’ve worked out the scope" },
+      {
+        label: "I need from you",
+        value: "your idea, who it’s for, any content you already have, and one person to coordinate feedback and decisions.",
+      },
+    ],
+    note: "Hosting, app store, and third-party service costs may apply. I’ll explain what your project needs in the proposal.",
   },
   {
     id: "care",
