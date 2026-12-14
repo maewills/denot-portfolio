@@ -837,7 +837,7 @@ test.describe("the link-in-bio page on a phone", () => {
     await expect(page.locator(".bio-qr img")).toHaveAccessibleName("QR code for denot.app/links");
     // and her contact card, to save, served as a vCard
     const save = page.locator("[data-bio-vcard]");
-    await expect(save).toHaveText("Save my contact");
+    await expect(save).toHaveText("Save my contact details");
     await expect(save).toHaveAttribute("href", "/links/megan-aileen-williams.vcf");
     await expect(save).toHaveAttribute("download", /\.vcf$/);
     const card = await page.request.get("/links/megan-aileen-williams.vcf");

@@ -75,7 +75,7 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
 - **The QR code** under her profiles opens this page, denot.app/links, to
   show someone in person (`public/links/denot-qr.svg`, drawn by `npm run
   links:qr`; `links.ui.qr.title`, `.note`, `.alt`). Beside it, **Save my
-  contact** (`links.ui.vcard`, the site's secondary button) downloads her contact card,
+  contact details** (`links.ui.vcard`, the site's secondary button) downloads her contact card,
   `public/links/megan-aileen-williams.vcf`, served as `text/vcard`
   (next.config.ts), so a phone offers to add it to its contacts. It began as
   her Gravatar export: its link moved to denot.app, her address cut to
