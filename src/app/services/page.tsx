@@ -102,7 +102,10 @@ function OfferChapter({ offer, who, get }: { offer: Offer; who: string; get: str
               <ul className="sv-get">
                 {offer.get.map((item, i) => (
                   <li key={i}>
-                    <Lines text={item} />
+                    {/* one flex item, so a line break in Notion's words stays a line break */}
+                    <span>
+                      <Lines text={item} />
+                    </span>
                   </li>
                 ))}
               </ul>

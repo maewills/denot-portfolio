@@ -826,7 +826,10 @@ test.describe("the link-in-bio page on a phone", () => {
     await expect(home).toHaveText("Home · Denot");
     await expect(home).toHaveClass(/\bbtn-secondary\b/);
     await expect(page.locator("[data-bio-vcard]")).toHaveClass(/\bbtn-secondary\b/);
-    for (const own of [home, page.locator("[data-bio-vcard]")]) await expect(own).toHaveCSS("border-top-left-radius", "0px");
+    await expect(page.locator("[data-bio-vcard]")).toHaveCSS("border-top-left-radius", "0px");
+    // Home sits on a paper slip, as the buttons do, so it reads over the landscape
+    await expect(home).toHaveCSS("border-top-left-radius", "10px");
+    await expect(home).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const [pill, ring] = [(await home.boundingBox())!, (await page.locator(".bio-portrait").boundingBox())!];
     expect(pill.y + pill.height).toBeLessThanOrEqual(ring.y + 2);
     expect(pill.height).toBeGreaterThanOrEqual(44);

@@ -70,6 +70,14 @@ describe("the Services page", () => {
     expect(text(".sv-fold-words")).toEqual(["What you get", "What you get", "What you get"]);
   });
 
+  it("keeps a line break in what you get as one item, its words in one span beside the numeral", async () => {
+    await draw({ "services.offer.care.get.1": "A speed check\nand a written report" });
+    const first = $("#care .sv-get li")!;
+    expect(first.children).toHaveLength(1);
+    expect(first.children[0].tagName).toBe("SPAN");
+    expect(first.children[0].querySelectorAll("br")).toHaveLength(1);
+  });
+
   it("folds what you get, and the work it points to, shut behind a button that opens it", async () => {
     await draw();
     const folds = $$(".sv-offer details.sv-fold");
