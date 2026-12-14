@@ -54,8 +54,8 @@ export function scrolledPast(el: Element): boolean {
  * The glow (Festive), as an easter egg: a lightbulb, small, in the bottom
  * right-hand corner, where a chat helper usually sits, drawn as the season
  * picker's glyphs are: a bare glyph, nothing round it. It is a switch named
- * "Glow"; a pointer resting on it, or the keyboard's focus, shows a note
- * beside it saying what pressing it does ("Add glow", "No glow"), and a
+ * "Glow"; a note always stands beside it saying what pressing it does
+ * ("Add glow", "No glow"; the owner chose it over a note on hover), and a
  * screen reader hears what the season brings out (in autumn, "Eyes,
  * jack-o'-lanterns and a bat"). Off, the bulb is quiet. On, it flickers
  * alight, glows warm with the season's colour round it, and throws off a

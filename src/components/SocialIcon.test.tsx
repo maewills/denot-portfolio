@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ICON_NAMES, type IconName } from "@/lib/site/icons";
-import { ICONS, SocialIcon } from "./SocialIcon";
+import { ICONS, KOFI_CUP, KOFI_HEART, KOFI_RED, SocialIcon } from "./SocialIcon";
 
-const svg = (name: IconName, props: { className?: string; size?: string | number } = {}) =>
+const svg = (name: IconName, props: { className?: string; size?: string | number; tinted?: boolean } = {}) =>
   new DOMParser().parseFromString(renderToStaticMarkup(<SocialIcon name={name} {...props} />), "image/svg+xml").documentElement;
 
 describe("SocialIcon", () => {
@@ -23,6 +23,21 @@ describe("SocialIcon", () => {
       expect(paths[0].getAttribute("fill")).toBe("currentColor");
       expect(mark.getAttribute("data-icon")).toBe(name);
     }
+  });
+
+  it("draws Ko-fi tinted as its symbol is: the cup in the ink round it, the heart in Ko-fi's red", () => {
+    const paths = svg("kofi", { tinted: true }).getElementsByTagName("path");
+    expect(paths).toHaveLength(2);
+    expect(paths[0].getAttribute("fill")).toBe("currentColor");
+    expect(paths[0].getAttribute("d")).toBe(KOFI_CUP);
+    expect(paths[1].getAttribute("fill")).toBe(KOFI_RED);
+    expect(paths[1].getAttribute("d")).toBe(KOFI_HEART);
+    // the two parts are the whole mark: the heart starts where the mark's last shape does
+    expect(KOFI_CUP).toMatch(/2\.026$/);
+    expect(KOFI_HEART).toMatch(/^M7\.508 7\.131c-1\.818 0-3\.013 1\.48/);
+    expect(KOFI_CUP.length + KOFI_HEART.length).toBe(ICONS.kofi.length + "M7.508 7.131".length - "m-10.39.182".length);
+    // other marks take no tint
+    expect(svg("github", { tinted: true }).getElementsByTagName("path")).toHaveLength(1);
   });
 
   it("draws mail as an envelope in strokes, unfilled", () => {

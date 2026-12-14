@@ -561,6 +561,10 @@ const WRITTEN = {
   "links.ui.social": "Social profiles",
   "links.ui.profile": "{label}: {handle}",
   "links.ui.home": "denot.app",
+  "links.ui.homeTop": "Home · denot.app",
+  "links.ui.qr.title": "Scan for denot.app",
+  "links.ui.qr.note": "Show this to someone in person: their camera opens the site.",
+  "links.ui.qr.alt": "QR code for denot.app",
 } as const;
 
 /** A key written above, which always has the code's words. */

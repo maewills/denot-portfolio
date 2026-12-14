@@ -44,7 +44,7 @@ describe("npm run notion:page-body", () => {
     const out = await run();
     expect(Object.keys(out)).toEqual([...PAGE_SLUGS]);
     for (const slug of PAGE_SLUGS) expect(out[slug].length, slug).toBeGreaterThan(0);
-    expect(texts(out.links)).toContain(`${DEFAULT_COPY["links.item.2.label"]}: ${DEFAULT_COPY["links.item.2.note"]}`);
+    expect(texts(out.links)).toContain(`${DEFAULT_COPY["links.item.3.label"]}: ${DEFAULT_COPY["links.item.3.note"]}`);
   });
 
   it("prints only the pages asked for", async () => {
@@ -53,11 +53,11 @@ describe("npm run notion:page-body", () => {
 
   it("writes Site Copy's words from --copy over the code's, trimmed and without em dashes", async () => {
     const file = path.join(dir, "copy.json");
-    writeFileSync(file, JSON.stringify({ "links.item.2.note": "  Old jobs \u2014 new jobs  " }));
+    writeFileSync(file, JSON.stringify({ "links.item.3.note": "  Old jobs \u2014 new jobs  " }));
     const out = await run("--copy", file, "links");
     expect(Object.keys(out)).toEqual(["links"]);
     const line = texts(out.links)[1];
-    expect(line.startsWith(`${DEFAULT_COPY["links.item.2.label"]}: Old jobs`)).toBe(true);
+    expect(line.startsWith(`${DEFAULT_COPY["links.item.3.label"]}: Old jobs`)).toBe(true);
     expect(line).not.toMatch(/\u2014|\s$/);
   });
 

@@ -13,8 +13,24 @@ const textOf = (b: NewBlock) => (b[b.type] as { rich_text: { text: { content: st
 
 describe("LINKS_PAGE.words", () => {
   it("reads each list item as a button, matched to the site's by its label", () => {
-    const { slots } = LINKS_PAGE.words(body([["My CV: Updated this month", true]]), {});
-    expect(slots).toEqual({ "links.item.2.label": "My CV", "links.item.2.note": "Updated this month" });
+    const { slots } = LINKS_PAGE.words(body([["About me: Updated this month", true]]), {});
+    expect(slots).toEqual({ "links.item.3.label": "About me", "links.item.3.note": "Updated this month" });
+  });
+
+  it("gives each button its own slot, wherever the code puts it, so a move hands no button another's words", () => {
+    // Say hello is fifth on the page and keeps slot 7; Sponsor, sixth, keeps 8
+    const { slots } = LINKS_PAGE.words(body([["Say hello: Write", true], ["Sponsor my work: Coffee", true]]), {});
+    expect(slots).toEqual({ "links.item.7.label": "Say hello", "links.item.7.note": "Write", "links.item.8.label": "Sponsor my work", "links.item.8.note": "Coffee" });
+    expect(new Set(BIO_LINKS.map((link) => link.slot)).size).toBe(BIO_LINKS.length);
+  });
+
+  it("reads a [Latest] line as the newest Field Note's place, never a button, however it is written", () => {
+    for (const mark of ["[Latest]", "[ latest ]", "[LATEST]"]) {
+      const { slots } = LINKS_PAGE.words(body([["See my work: Opening", true], [mark, true], ["Portfolio: x", true]]), {});
+      expect(Object.values(slots), mark).not.toContain(mark);
+      // the line after it takes the place it is at, as if the mark were not there
+      expect(slots["links.item.3.label"], mark).toBe("Portfolio");
+    }
   });
 
   it("reads buttons under a Links heading too, after the opening's", () => {
@@ -34,17 +50,17 @@ describe("LINKS_PAGE.words", () => {
   });
 
   it("matches a button by its Site Copy label, leaving out one whose place that takes", () => {
-    const { slots } = LINKS_PAGE.words(body([["Other: x", true], ["Résumé: PDF too", true]]), { "links.item.2.label": "Résumé" });
-    expect(slots["links.item.2.note"]).toBe("PDF too");
+    const { slots } = LINKS_PAGE.words(body([["Other: x", true], ["Who I am: PDF too", true]]), { "links.item.3.label": "Who I am" });
+    expect(slots["links.item.3.note"]).toBe("PDF too");
     expect(slots["links.item.1.label"]).toBe("Other");
-    const moved = LINKS_PAGE.words(body([["Résumé: PDF too", true], ["Other: x", true]]), { "links.item.2.label": "Résumé" }).slots;
-    expect(moved["links.item.2.label"]).toBe("Résumé");
+    const moved = LINKS_PAGE.words(body([["Who I am: PDF too", true], ["Other: x", true]]), { "links.item.3.label": "Who I am" }).slots;
+    expect(moved["links.item.3.label"]).toBe("Who I am");
     expect(Object.values(moved)).not.toContain("Other");
   });
 
   it("leaves a note slot empty when the line has no note, and gives no lists", () => {
-    const words = LINKS_PAGE.words(body([["My CV", true]]), {});
-    expect(words.slots).toEqual({ "links.item.2.label": "My CV" });
+    const words = LINKS_PAGE.words(body([["About me", true]]), {});
+    expect(words.slots).toEqual({ "links.item.3.label": "About me" });
     expect(words.lists).toEqual({});
   });
 
@@ -58,15 +74,15 @@ describe("LINKS_PAGE.blocks", () => {
     const blocks = LINKS_PAGE.blocks(makeT(resolveCopy({}, LINKS_PAGE.slots)));
     expect(blocks).toHaveLength(BIO_LINKS.length);
     expect(blocks.every((b) => b.type === "bulleted_list_item")).toBe(true);
-    expect(textOf(blocks[1])).toBe("My CV: Experience, skills and education");
+    expect(textOf(blocks[1])).toBe("About me: Founder, builder, designer, artist");
   });
 
   it("writes Site Copy's words, and they read back to the same slots", () => {
-    const copy = { "links.item.2.note": "Reworded" };
+    const copy = { "links.item.3.note": "Reworded" };
     const blocks = LINKS_PAGE.blocks(makeT(resolveCopy(copy, LINKS_PAGE.slots)));
-    expect(textOf(blocks[1])).toBe("My CV: Reworded");
+    expect(textOf(blocks[1])).toBe("About me: Reworded");
     const lines = blocks.map((b): [string, boolean] => [textOf(b), true]);
-    expect(LINKS_PAGE.words(body(lines), copy).slots["links.item.2.note"]).toBe("Reworded");
+    expect(LINKS_PAGE.words(body(lines), copy).slots["links.item.3.note"]).toBe("Reworded");
   });
 
   it("is read from the links slots", () => {

@@ -526,19 +526,21 @@ test.describe("the picker", () => {
     await expect(festive).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(festive).toHaveCSS("border-style", "none");
     await expect(festive).toHaveCSS("box-shadow", "none");
-    // Its note says what pressing it does, to a pointer resting on it.
+    // Its note says what pressing it does, always, beside it: plain words, no box
     const tip = festive.locator(".festive-tip");
-    await expect(tip).toHaveCSS("opacity", "0");
-    await festive.hover();
     await expect(tip).toHaveText(DEFAULT_COPY["nav.season.glow.add"]);
     await expect(tip).toHaveCSS("opacity", "1");
+    await expect(tip).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(tip).toHaveCSS("border-top-width", "0px");
     // beside it, to its left, on screen
     const [tipBox, bulbBox] = [(await tip.boundingBox())!, (await festive.boundingBox())!];
     expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(bulbBox.x);
     expect(tipBox.x).toBeGreaterThanOrEqual(0);
-    // let go, it settles back from its lift
+    expect(Math.abs(tipBox.y + tipBox.height / 2 - (bulbBox.y + bulbBox.height / 2))).toBeLessThan(3);
+    // a pointer resting on it changes nothing about the note; let go, the bulb settles back from its lift
+    await festive.hover();
+    await expect(tip).toHaveCSS("opacity", "1");
     await page.mouse.move(5, 5);
-    await expect(tip).toHaveCSS("opacity", "0");
     await expect(festive).toHaveCSS("translate", "none");
 
     // Where a chat helper sits: in the corner, small, and there wherever the page is scrolled

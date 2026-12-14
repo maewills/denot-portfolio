@@ -156,9 +156,9 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    paper on its lines so it reads over any picture, and its light a glow on
    those lines. It is on the home page only, because that is where the glow is
    drawn; no other page has it (`Nav.tsx` draws it when the home page says
-   it is home). It is a switch named **Glow** (`nav.season.glow`); a pointer
-   resting on it, or the keyboard's focus, shows a slip-paper note to its
-   left saying what pressing it does, **Add glow** or **No glow**
+   it is home). It is a switch named **Glow** (`nav.season.glow`); a note
+   always stands to its left, in small capitals on the page with no box
+   round it, saying what pressing it does, **Add glow** or **No glow**
    (`nav.season.glow.add`, `nav.season.glow.remove`), and a screen reader
    hears what the season brings out (in autumn, "Eyes, jack-o'-lanterns
    and a bat", `nav.season.festive.<season>`). Until 14 December 2026 it

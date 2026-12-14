@@ -505,8 +505,9 @@ describe("a Links body", () => {
   it("reads each list item as a button, matched to the site's by its label, moved or renamed in place", () => {
     const words = read("links", [
       p("These are the buttons: a paragraph, so a note to herself."),
-      li("my cv: The whole story"), // moved first, the code's label in another case
-      li("See all my work: Renamed in place"), // no name matches: the second place's button is the CV's, named above, so nowhere
+      li("about me: The whole story"), // moved first, the code's label in another case
+      li("See all my work: Renamed in place"), // no name matches: the second place's button is About's, named above, so nowhere
+      li("[Latest]"), // the newest Field Note's place, not a button
       h2("Links"),
       ni("Say hello: Write any time"),
       h2("Private"),
@@ -514,8 +515,8 @@ describe("a Links body", () => {
     ]);
     expect(words).toEqual({
       slots: {
-        "links.item.2.label": "my cv",
-        "links.item.2.note": "The whole story",
+        "links.item.3.label": "about me",
+        "links.item.3.note": "The whole story",
         "links.item.7.label": "Say hello",
         "links.item.7.note": "Write any time",
       },
