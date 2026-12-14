@@ -490,7 +490,7 @@ test.describe("her art elsewhere, as chapters of the Art page", () => {
   const SHOP = "https://www.etsy.com/shop/ilfuoco";
   /** The YouTube chapter's Art row, as ART_PLACE in e2e/support/fake-notion-data.mts holds it. */
   const ROW = { channel: "https://www.youtube.com/@denot-art-row", label: "Watch the films", caption: "Serendipity Stream, in its row" };
-  const BANDCAMP = "https://jungrdryas.bandcamp.com";
+  const BANDCAMP = "https://birdiejung.bandcamp.com";
   /** Birdie Jung's row, as ART_MUSIC in e2e/support/fake-notion-data.mts holds it: its Description, its Link, its page's paragraph. */
   const MUSIC = { description: "Sound baths for the stand-in.", link: "https://denot-test.bandcamp.com/track/a-drum", home: "https://denot-test.bandcamp.com", paragraph: "Recorded at home, at night." };
   const chapter = (page: Page, id: string) => page.locator(`section[aria-labelledby="${id}"]`);
@@ -788,39 +788,56 @@ test.describe("the link-in-bio page on a phone", () => {
     const buttons = page.locator(".bio-link");
     await expect(buttons.first()).toHaveText(/See my work/);
     await expect(buttons.nth(1)).toHaveText(/Latest Field Note/);
-    await expect(buttons.nth(-2)).toHaveAttribute("href", "mailto:hello@denot.app");
-    await expect(buttons.last()).toHaveAttribute("href", "/sponsor");
-    await expect(buttons.last()).toHaveText(/Sponsor my work/);
+    await expect(buttons.nth(4)).toHaveAttribute("href", "mailto:hello@denot.app");
+    await expect(buttons.nth(5)).toHaveAttribute("href", "/sponsor");
     // in her order, with Work with me after About me
-    await expect(buttons).toHaveText([/See my work/, /Latest Field Note/, /About me/, /Work with me/, /Starboard Manifest/, /The Dead Good Club/, /Say hello/, /Sponsor my work/]);
+    await expect(buttons).toHaveText([/See my work/, /Latest Field Note/, /About me/, /Work with me/, /Say hello/, /Sponsor my work/, /Starboard Manifest/, /The Dead Good Club/]);
     await expect(page.locator('.bio-link[href="/services"]')).toHaveCount(1);
-    // flat, ruled in pumpkin: no drop shadows
+    // paper slips, flat: no drop shadows, and every one's words centred
+    for (const align of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).textAlign))) expect(align).toBe("center");
     for (const shadow of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).boxShadow))) expect(shadow).toBe("none");
-    // a picture on the left of the projects and Say hello, Ko-fi's cup on Sponsor, every one served
-    await expect(page.locator("img.bio-link-pic")).toHaveCount(3);
+    // a picture on the left of the projects, Ko-fi's cup on Sponsor, every one served
+    await expect(page.locator("img.bio-link-pic")).toHaveCount(2);
     for (const img of await page.locator("img.bio-link-pic").all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
-    await expect(buttons.last().locator('.bio-link-mark svg[data-icon="kofi"] path')).toHaveCount(2);
+    await expect(buttons.nth(5).locator('.bio-link-mark svg[data-icon="kofi"] path')).toHaveCount(2);
     // the picture sits left of the words, inside the button
     const star = page.locator(".bio-link", { hasText: "Starboard Manifest" });
     const [pic, words, slip] = [await star.locator(".bio-link-pic").boundingBox(), await star.locator(".bio-link-label").boundingBox(), await star.boundingBox()];
     expect(pic!.x).toBeGreaterThan(slip!.x);
     expect(pic!.x + pic!.width).toBeLessThan(words!.x);
-    // home, prominent: a pill at the top, clear of the portrait
+    // its words centred in the room right of the picture
+    const room = { left: pic!.x + pic!.width, right: slip!.x + slip!.width };
+    expect(words!.x - room.left).toBeGreaterThan(0);
+    expect(words!.x + words!.width).toBeLessThan(room.right);
+    // a pumpkin sprig in two corners of About me, Work with me and Say hello, and no other
+    await expect(page.locator(".bio-link-corner")).toHaveCount(6);
+    for (const name of ["About me", "Work with me", "Say hello"]) await expect(page.locator(".bio-link", { hasText: name }).locator(".bio-link-corner")).toHaveCount(2);
+    // and the swash above the first button with a picture, dividing them from the pages above
+    const swash = (li: string) => page.locator(li).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
+    expect(await swash('.bio-links li:has(> .bio-link[href="/sponsor"])')).toContain("svg");
+    expect(await swash('.bio-links li:has(> .bio-link[href*="starboard"])')).toBe("none");
+    // home: the site's quiet secondary button under the QR card, above the foot
+    // (no pills: Home and Save my contact are the site's own buttons)
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");
-    await expect(home).toHaveText(/denot\.app/i);
-    const [pill, ring] = [(await home.boundingBox())!, (await page.locator(".bio-portrait").boundingBox())!];
-    expect(pill.y + pill.height).toBeLessThanOrEqual(ring.y + 2);
-    expect(pill.height).toBeGreaterThanOrEqual(36);
+    await expect(home).toHaveText("Home · Denot");
+    await expect(home).toHaveClass(/\bbtn-secondary\b/);
+    await expect(page.locator("[data-bio-vcard]")).toHaveClass(/\bbtn-secondary\b/);
+    await expect(page.locator("[data-bio-vcard]")).toHaveCSS("border-top-left-radius", "0px");
+    const [homeBox, qrBox, footBox] = [(await home.boundingBox())!, (await page.locator(".bio-qr").boundingBox())!, (await page.locator(".bio-foot").boundingBox())!];
+    expect(homeBox.y).toBeGreaterThanOrEqual(qrBox.y + qrBox.height);
+    expect(homeBox.y + homeBox.height).toBeLessThanOrEqual(footBox.y);
+    expect(homeBox.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(homeBox.x + homeBox.width / 2 - (qrBox.x + qrBox.width / 2))).toBeLessThan(2);
     // and the QR code for the site, named for a screen reader
     await expect(page.locator(".bio-qr img")).toHaveAttribute("src", "/links/denot-qr.svg");
     await expect(page.locator(".bio-qr img")).toHaveAccessibleName("QR code for denot.app/links");
     // and her contact card, to save, served as a vCard
     const save = page.locator("[data-bio-vcard]");
-    await expect(save).toHaveText("Save my contact");
+    await expect(save).toHaveText("Save my contact details");
     await expect(save).toHaveAttribute("href", "/links/megan-aileen-williams.vcf");
     await expect(save).toHaveAttribute("download", /\.vcf$/);
     const card = await page.request.get("/links/megan-aileen-williams.vcf");

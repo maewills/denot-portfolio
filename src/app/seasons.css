@@ -402,6 +402,7 @@ nav[data-paper] .season-picker {
 }
 /* Its light: a glow on the glyph's own lines, never a round behind it */
 .festive-lamp {
+  position: relative;
   display: grid;
   place-items: center;
   filter: var(--edge);
@@ -462,19 +463,12 @@ nav[data-paper] .season-picker {
 .festive-button[aria-checked="true"] {
   color: var(--season-deep);
 }
-/* on, the glass is lamplight gold and the filament burns pale */
-.festive-button[aria-checked="true"] .festive-glass {
-  fill: #f2b840;
-}
-.festive-button[aria-checked="true"] .festive-filament {
-  stroke: #fff4cf;
-}
-.festive-button[aria-checked="true"] .festive-rays {
-  opacity: 1;
-}
+/* on, it stays the same solid glyph, the season glyph's own colour; only
+   lamplight shines from behind it. No gold glass, no rays (the owner's
+   choice, December 2026) */
 .festive-button[aria-checked="true"] .festive-lamp {
-  filter: var(--edge) drop-shadow(0 0 4px rgb(var(--lamp) / 0.9))
-    drop-shadow(0 0 9px color-mix(in srgb, var(--season-accent) 55%, transparent));
+  filter: var(--edge) drop-shadow(0 0 6px rgb(var(--lamp) / 1))
+    drop-shadow(0 0 16px rgb(var(--lamp) / 0.85));
 }
 .festive-button[aria-checked="true"] .festive-bulb {
   /* and as it goes on, a flicker, as a filament catches */
@@ -490,37 +484,79 @@ nav[data-paper] .season-picker {
 }
 /* On a landscape (the hero, the "How we work" band), where the glow is
    drawn, the bulb breathes. Off, a soft warm light swells on its lines and
-   ebbs, to say there is glow to add; on, its lamplight swells brighter and
-   its rays twinkle. */
-.festive-button[data-on-landscape] .festive-lamp {
+   ebbs, to say there is glow to add; on, the lamplight behind it swells
+   brighter.
+
+   Each breath is drawn once and only faded: the light is a layer of its
+   own behind the bulb (.festive-halo, its outline in lamplight, blurred),
+   and the keyframes move nothing but its opacity,
+   which the graphics chip does by itself, with no repaint and nothing on
+   the page's own thread. Until 14 December 2026 the breath animated the
+   lamp's drop-shadows, which redrew the bulb every frame, for as long as a
+   landscape was in view, from the moment the home page opened, and made
+   it stutter on a phone. The layer is not inside .festive-lamp, whose
+   filter would otherwise run again each frame over it. */
+.festive-halo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+.festive-halo svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 50% 92%;
+  transition: rotate 0.25s;
+}
+@media (min-width: 768px) {
+  .festive-halo svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (hover: hover) {
+  .festive-button:hover .festive-halo svg {
+    rotate: -8deg;
+  }
+}
+/* off: the warm light the old breath swelled to, drop-shadow(0 0 5px), as
+   a blur of the outline in lamplight (a drop-shadow's radius is twice its
+   blur's) */
+.festive-halo svg {
+  fill: rgb(var(--lamp) / 0.95);
+  stroke: rgb(var(--lamp) / 0.95);
+  stroke-width: 1.5;
+  filter: blur(2.5px);
+}
+/* on: what the old breath added at its height over the lamp's own light
+   behind it, a wider, fuller lamplight */
+.festive-button[aria-checked="true"] .festive-halo svg {
+  fill: rgb(var(--lamp));
+  stroke: rgb(var(--lamp));
+  filter: blur(2px) drop-shadow(0 0 12px rgb(var(--lamp)));
+}
+.festive-button[data-on-landscape] .festive-halo {
   animation: festive-breathe-off 2.8s ease-in-out infinite;
 }
-.festive-button[data-on-landscape][aria-checked="true"] .festive-lamp {
+.festive-button[data-on-landscape][aria-checked="true"] .festive-halo {
   animation: festive-breathe-on 2.8s ease-in-out infinite;
-}
-.festive-button[data-on-landscape][aria-checked="true"] .festive-rays {
-  animation: festive-twinkle 2.8s ease-in-out infinite;
 }
 .festive-button[data-on-landscape]:not([aria-checked="true"]) {
   color: var(--color-ink);
 }
 @keyframes festive-breathe-off {
-  0%, 100% { filter: var(--edge) drop-shadow(0 0 0 rgb(var(--lamp) / 0)); }
-  50% { filter: var(--edge) drop-shadow(0 0 5px rgb(var(--lamp) / 0.95)); }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 @keyframes festive-breathe-on {
-  0%, 100% {
-    filter: var(--edge) drop-shadow(0 0 4px rgb(var(--lamp) / 0.9))
-      drop-shadow(0 0 9px color-mix(in srgb, var(--season-accent) 55%, transparent));
-  }
-  50% {
-    filter: var(--edge) drop-shadow(0 0 6px rgb(var(--lamp) / 1))
-      drop-shadow(0 0 14px color-mix(in srgb, var(--season-accent) 75%, transparent));
-  }
-}
-@keyframes festive-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.8; }
 }
 /* What pressing it does, to its left: a slip-paper note like the picker's
    names, to a pointer resting on it or the keyboard's focus */
@@ -1264,9 +1300,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   .season-picker[data-inviting]::after,
   .season-turn[data-turning] .season-turn-glyphs > span,
   .festive-button[aria-checked="true"] .festive-bulb,
-  .festive-button[data-on-landscape] .festive-lamp,
-  .festive-button[data-on-landscape][aria-checked="true"] .festive-lamp,
-  .festive-button[data-on-landscape][aria-checked="true"] .festive-rays,
+  .festive-button[data-on-landscape] .festive-halo,
+  .festive-button[data-on-landscape][aria-checked="true"] .festive-halo,
   .festive-button[data-nudging],
   .festive-button[data-nudging] .festive-lamp {
     animation: none;
@@ -1275,6 +1310,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   .festive-bulb,
   .festive-bulb *,
   .festive-lamp,
+  .festive-halo svg,
   .season-glyph,
   .season-dot,
   .season-turn {

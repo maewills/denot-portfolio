@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { bandcampArtistHome, bandcampPlayerUrl, bandcampTrackFor, isBandcampTrack, PLAYER_LINK, PLAYER_PAPER, readBandcampPage, slugWords } from "./bandcamp";
 
-const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+const DRUM = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
 
 /** A track's page, as Bandcamp writes its head: the metas the player is found by. */
 const page = (metas: Record<string, string>, { by = "property" }: { by?: "property" | "name" } = {}) =>
@@ -19,8 +19,8 @@ const PROPERTIES = "{&quot;item_type&quot;:&quot;t&quot;,&quot;item_id&quot;:202
 
 describe("bandcampTrackFor", () => {
   it("knows a track on an artist's own address, tidied to https with no tags", () => {
-    expect(bandcampTrackFor(DRUM)).toEqual({ url: DRUM, host: "jungrdryas.bandcamp.com", slug: "tonights-a-drum" });
-    for (const copied of [`${DRUM}?from=embed`, `${DRUM}/`, `${DRUM}#t=30`, ` ${DRUM} `, "http://jungrdryas.bandcamp.com/track/tonights-a-drum", "https://JungRDryas.Bandcamp.com/track/Tonights-A-Drum"]) {
+    expect(bandcampTrackFor(DRUM)).toEqual({ url: DRUM, host: "birdiejung.bandcamp.com", slug: "tonights-a-drum" });
+    for (const copied of [`${DRUM}?from=embed`, `${DRUM}/`, `${DRUM}#t=30`, ` ${DRUM} `, "http://birdiejung.bandcamp.com/track/tonights-a-drum", "https://BirdieJung.Bandcamp.com/track/Tonights-A-Drum"]) {
       expect(bandcampTrackFor(copied)?.url, copied).toBe(DRUM);
     }
     expect(isBandcampTrack(DRUM)).toBe(true);
@@ -28,21 +28,21 @@ describe("bandcampTrackFor", () => {
 
   it("knows nothing else: an album, an artist's page, Bandcamp's own pages, another site, a slip", () => {
     for (const other of [
-      "https://jungrdryas.bandcamp.com/album/meditations",
-      "https://jungrdryas.bandcamp.com",
-      "https://jungrdryas.bandcamp.com/track",
-      "https://jungrdryas.bandcamp.com/track/a/b",
+      "https://birdiejung.bandcamp.com/album/meditations",
+      "https://birdiejung.bandcamp.com",
+      "https://birdiejung.bandcamp.com/track",
+      "https://birdiejung.bandcamp.com/track/a/b",
       "https://www.bandcamp.com/track/x",
       "https://bandcamp.com/track/x",
       "https://bandcamp.com/EmbeddedPlayer/track=1/",
-      "https://jungrdryas.bandcamp.com.evil.example/track/x",
+      "https://birdiejung.bandcamp.com.evil.example/track/x",
       "https://a.b.bandcamp.com/track/x",
-      "https://jungrdryas.bandcamp.com:8443/track/x",
-      "https://user:pass@jungrdryas.bandcamp.com/track/x",
-      "https://jungrdryas.bandcamp.com/track/%2e%2e",
-      "ftp://jungrdryas.bandcamp.com/track/x",
+      "https://birdiejung.bandcamp.com:8443/track/x",
+      "https://user:pass@birdiejung.bandcamp.com/track/x",
+      "https://birdiejung.bandcamp.com/track/%2e%2e",
+      "ftp://birdiejung.bandcamp.com/track/x",
       "javascript:alert(1)",
-      "jungrdryas.bandcamp.com/track/x",
+      "birdiejung.bandcamp.com/track/x",
       "",
       undefined,
     ]) {
@@ -54,13 +54,13 @@ describe("bandcampTrackFor", () => {
 
 describe("bandcampArtistHome", () => {
   it("is the artist's home page for any address of theirs on Bandcamp", () => {
-    for (const theirs of [DRUM, `${DRUM}?from=embed#t=1`, "https://jungrdryas.bandcamp.com/album/meditations", "https://jungrdryas.bandcamp.com/music", "https://jungrdryas.bandcamp.com", " https://JungrDryas.bandcamp.com/ "]) {
-      expect(bandcampArtistHome(theirs), theirs).toBe("https://jungrdryas.bandcamp.com");
+    for (const theirs of [DRUM, `${DRUM}?from=embed#t=1`, "https://birdiejung.bandcamp.com/album/meditations", "https://birdiejung.bandcamp.com/music", "https://birdiejung.bandcamp.com", " https://BirdieJung.bandcamp.com/ "]) {
+      expect(bandcampArtistHome(theirs), theirs).toBe("https://birdiejung.bandcamp.com");
     }
   });
 
   it("is nothing for Bandcamp itself, another site, plain http or a slip", () => {
-    for (const other of ["https://bandcamp.com/jungrdryas", "https://www.bandcamp.com/x", "https://bandcamp.com.evil.example/x", "https://notbandcamp.com", "http://jungrdryas.bandcamp.com", "https://a:b@jungrdryas.bandcamp.com", "https://jungrdryas.bandcamp.com:8443", "javascript:alert(1)", "", undefined]) {
+    for (const other of ["https://bandcamp.com/jungrdryas", "https://www.bandcamp.com/x", "https://bandcamp.com.evil.example/x", "https://notbandcamp.com", "http://birdiejung.bandcamp.com", "https://a:b@birdiejung.bandcamp.com", "https://birdiejung.bandcamp.com:8443", "javascript:alert(1)", "", undefined]) {
       expect(bandcampArtistHome(other), String(other)).toBeUndefined();
     }
   });

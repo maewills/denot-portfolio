@@ -2482,46 +2482,144 @@
 }
 .sv-offers {
   display: grid;
-  gap: clamp(3.5rem, 8vw, 6rem);
+  max-width: 60rem;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: offer;
 }
+/* each offer an entry, set off from the one before by three of the site's
+   little marks (the ones that stand for bullets), in line with its words */
 .sv-offer {
-  display: grid;
-  gap: 2rem;
+  padding: 0 0 2.25rem;
   counter-increment: offer;
   scroll-margin-top: 6rem;
 }
-@media (min-width: 960px) {
-  .sv-offer {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 4.5rem;
-    align-items: start;
-  }
+.sv-offer + .sv-offer::before {
+  content: "";
+  display: block;
+  width: 2.85rem;
+  height: 0.75rem;
+  margin: 0 0 2.25rem;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
+  mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
 }
 .sv-offer-title {
   margin-bottom: 0.4rem;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
-/* the chapter's number over its title, after a fleuron, as the About page's facets */
+/* the entry's number over its title: the site's italic pumpkin numeral, as the home page's builds */
 .sv-offer-title::before {
-  content: counter(offer, decimal-leading-zero);
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 0.75rem;
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
+  content: counter(offer, upper-roman) ".";
+  content: counter(offer, upper-roman) "." / "";
+  display: block;
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-style: italic;
+  font-weight: 400;
   line-height: 1;
-  color: var(--k-8a3a05);
+  color: var(--color-pumpkin);
 }
 .sv-offer-who {
-  max-width: 40rem;
-  margin: 0 0 1.25rem;
+  max-width: 48rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
   text-wrap: pretty;
+}
+.sv-offer-body .pg-body {
+  max-width: 46rem;
+  margin-bottom: 0.6rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* price, timeline and what is needed, side by side in one strip */
+.sv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+}
+.sv-facts div {
+  flex: 0 1 auto;
+  max-width: 24rem;
+}
+.sv-facts dt {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--k-6b5030);
+}
+.sv-facts dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+.sv-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--k-6b5030);
+  text-wrap: pretty;
+}
+/* What you get, folded shut: an accordion row, its words underlined in
+   pencil and an italic pumpkin + beside them, turning to a - when open; inside, the list hangs off a
+   margin line with a pumpkin thread, each line marked with a numeral, as the
+   home page's builds */
+.sv-fold {
+  margin-top: 0.9rem;
+}
+.sv-fold-words {
+  padding-bottom: 0.2em;
+  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
+}
+.sv-fold-button {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--color-ink);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.2s var(--ease-smooth);
+}
+.sv-fold-button::-webkit-details-marker {
+  display: none;
+}
+.sv-fold-mark::before {
+  content: "+";
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--color-pumpkin);
+}
+.sv-fold[open] .sv-fold-mark::before {
+  content: "\2212";
+}
+.sv-fold-button:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .sv-fold-button:hover {
+    color: var(--k-8a3a05);
+  }
+}
+.sv-fold-inner {
+  padding: 0.5rem 0 0.25rem;
 }
 .sv-label {
   display: block;
@@ -2533,64 +2631,60 @@
   color: var(--k-6b5030);
 }
 .sv-example {
-  margin-top: 1.5rem;
-  padding-left: 1.1rem;
-  border-left: 2px solid var(--color-pumpkin);
+  max-width: 46rem;
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
 }
-.sv-h3 {
-  margin: 2rem 0 0.75rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.35rem;
-  font-weight: 400;
-  color: var(--k-8a3a05);
-}
-/* what you get: the site's own bullet before each line */
 .sv-get {
-  max-width: 40rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-.sv-get li {
   position: relative;
-  margin: 0 0 0.6rem;
-  padding-left: 1.6rem;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--color-charcoal);
+  display: grid;
+  gap: 0.55rem;
+  max-width: 46rem;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  list-style: none;
+  counter-reset: get;
 }
-.sv-get li::before {
+/* the margin line, and the pumpkin thread over it */
+.sv-get::before,
+.sv-get::after {
   content: "";
   position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
   left: 0;
-  top: 0.45em;
-  width: 0.8rem;
-  height: 0.8rem;
+  width: 1px;
+  background: rgb(var(--k-26-15-2) / 0.15);
+}
+.sv-get::after {
+  bottom: auto;
+  left: -0.25px;
+  width: 1.5px;
+  height: 2.25rem;
   background: var(--color-pumpkin);
-  -webkit-mask: var(--orn-bullet) center / contain no-repeat;
-  mask: var(--orn-bullet) center / contain no-repeat;
 }
-@media (min-width: 960px) {
-  .sv-offer-side {
-    position: sticky;
-    top: 7rem;
-  }
+.sv-get li {
+  counter-increment: get;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-charcoal);
 }
-.sv-facts dd {
-  font-size: 1.2rem;
-  text-wrap: pretty;
-}
-.sv-note {
-  margin: 0.75rem 0 0;
-  padding: 0 0.5rem;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--k-6b5030);
-  text-wrap: pretty;
+/* drawn, not read: the list's words are its only text */
+.sv-get li::before {
+  content: counter(get, lower-roman) ".";
+  content: counter(get, lower-roman) "." / "";
+  flex: none;
+  width: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--color-pumpkin);
 }
 
-/* Start small: slips, as the Sponsor page's */
+/* Smaller projects: paper slips with sprigs, as the link-in-bio page's */
 .sv-small > .orn-flourish,
 .sv-start > .orn-flourish {
   margin-bottom: clamp(2.5rem, 6vw, 4rem);
@@ -2608,13 +2702,38 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* a slip in the page's own colour (cards never take another): its edge a
+   hairline, the link-in-bio page's corners, no shadow,
+   and a pumpkin sprig in two corners, the site's botanical corner */
 .sv-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: clamp(1.4rem, 3vw, 2rem);
-  background: rgb(var(--k-232-212-160) / 0.4);
-  border: 1px solid var(--color-rule);
+  padding: clamp(1.6rem, 3.4vw, 2.4rem) clamp(1.8rem, 4vw, 2.75rem);
+  border: 1px solid rgb(var(--k-26-15-2) / 0.12);
+  border-radius: 10px 10px 2px 2px;
+}
+.sv-card::before,
+.sv-card::after {
+  content: "";
+  position: absolute;
+  width: 2.1rem;
+  height: 2.1rem;
+  pointer-events: none;
+  background: var(--color-pumpkin);
+  opacity: 0.85;
+  -webkit-mask: var(--orn-corner) center / contain no-repeat;
+  mask: var(--orn-corner) center / contain no-repeat;
+}
+.sv-card::before {
+  top: 6px;
+  left: 6px;
+}
+.sv-card::after {
+  right: 6px;
+  bottom: 6px;
+  rotate: 180deg;
 }
 .sv-card .sv-item-name {
   font-family: var(--font-display);
@@ -2655,7 +2774,7 @@
   color: var(--color-ink);
 }
 
-/* How it goes: numbered entries, their numbers in the display face */
+/* How it works: numbered entries, their numbers in the display face */
 .sv-steps {
   display: grid;
   gap: 1.75rem;
@@ -2724,6 +2843,6 @@
   }
 }
 /* an offer that says no one in particular opens straight on its words */
-.sv-offer-title + .pg-body {
-  margin-top: 1rem;
+.sv-offer-title + .sv-offer-body {
+  margin-top: 0.75rem;
 }

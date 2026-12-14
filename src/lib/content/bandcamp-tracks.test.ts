@@ -14,8 +14,8 @@ import { outbound } from "@/lib/http/outbound";
 import { verifyMedia } from "@/lib/media/media";
 import { bandcampStandIn, cachedBandcampPage, coverUrl, fetchBandcampPage, framedTrack, framedTracks } from "./bandcamp-tracks";
 
-const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
-const SCIENCE = "https://jungrdryas.bandcamp.com/track/1015-con-science";
+const DRUM = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
+const SCIENCE = "https://birdiejung.bandcamp.com/track/1015-con-science";
 const COVER = "https://f4.bcbits.com/img/a2024000002_10.jpg";
 const PLAYER = "https://bandcamp.com/EmbeddedPlayer/track=2024000002/size=large/bgcol=fbf3dc/linkcol=c4520a/tracklist=false/transparent=true/";
 const address = (url: string) => ({ url, host: new URL(url).hostname, slug: url.split("/").pop()! });
@@ -109,7 +109,7 @@ describe("fetchBandcampPage", () => {
       return new Response(drumPage);
     });
     expect((await fetchBandcampPage(address(DRUM)))?.id).toBe("2024000002");
-    expect(fetched).toEqual(["http://127.0.0.1:3199/bandcamp/jungrdryas.bandcamp.com/track/tonights-a-drum"]);
+    expect(fetched).toEqual(["http://127.0.0.1:3199/bandcamp/birdiejung.bandcamp.com/track/tonights-a-drum"]);
     expect(asked).toEqual([]);
     vi.unstubAllGlobals();
   });
@@ -167,6 +167,6 @@ describe("framedTracks", () => {
   });
 
   it("refuses anything that is not a track on Bandcamp", async () => {
-    await expect(framedTracks([{ url: "https://jungrdryas.bandcamp.com/album/x", caption: "x" }])).rejects.toThrow("not a Bandcamp track");
+    await expect(framedTracks([{ url: "https://birdiejung.bandcamp.com/album/x", caption: "x" }])).rejects.toThrow("not a Bandcamp track");
   });
 });

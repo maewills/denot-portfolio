@@ -13,7 +13,7 @@ import { ArtTrack } from "./ArtTrack";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const URL_ = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+const URL_ = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
 const PLAYER = "https://bandcamp.com/EmbeddedPlayer/track=2024000002/size=large/bgcol=fbf3dc/linkcol=c4520a/tracklist=false/transparent=true/";
 const COVER = "/media/abc.def/tonights-a-drum.jpg";
 const LABEL = "Listen to Tonight’s a drum";

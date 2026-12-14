@@ -54,7 +54,7 @@ describe("the Services page", () => {
   it("numbers the three offers in their order, each a heading the page's outline can find", async () => {
     await draw();
     expect($("ol.sv-offers")).not.toBeNull();
-    expect(text(".sv-offer h2")).toEqual(["A website with character", "A small world of your own", "A site that needs some care"]);
+    expect(text(".sv-offer h2")).toEqual(["Custom websites", "Apps and interactive experiences", "Website improvements"]);
     expect($$(".sv-offer").map((el) => el.id)).toEqual(["website", "product", "care"]);
   });
 
@@ -67,7 +67,29 @@ describe("the Services page", () => {
     expect(text("#website .sv-get li")).toHaveLength(6);
     expect(text("#product .sv-get li")).toHaveLength(5);
     expect(text("#care .sv-get li")).toEqual(OFFERS[2].get);
-    expect(text(".sv-h3")).toEqual(["What you get", "What you get", "What you get"]);
+    expect(text(".sv-fold-words")).toEqual(["What you get", "What you get", "What you get"]);
+  });
+
+  it("keeps a line break in what you get as one item, its words in one span beside the numeral", async () => {
+    await draw({ "services.offer.care.get.1": "A speed check\nand a written report" });
+    const first = $("#care .sv-get li")!;
+    expect(first.children).toHaveLength(1);
+    expect(first.children[0].tagName).toBe("SPAN");
+    expect(first.children[0].querySelectorAll("br")).toHaveLength(1);
+  });
+
+  it("folds what you get, and the work it points to, shut behind a button that opens it", async () => {
+    await draw();
+    const folds = $$(".sv-offer details.sv-fold");
+    expect(folds).toHaveLength(3);
+    for (const fold of folds) {
+      expect(fold.hasAttribute("open")).toBe(false);
+      expect(fold.firstElementChild?.tagName).toBe("SUMMARY");
+      expect(fold.querySelector(".sv-get")).not.toBeNull();
+    }
+    expect($("#website details .sv-example")).not.toBeNull();
+    // what it costs stays in sight
+    expect($("#website details .sv-facts")).toBeNull();
   });
 
   it("gives each offer's price, timeline and what is needed as a list of terms", async () => {
@@ -83,7 +105,7 @@ describe("the Services page", () => {
     expect(facts("care")[0][1]).toContain("A site rescue starts from £1,750");
     // the small print sits under its offer's facts
     expect(text("#website .sv-note")[0]).toMatch(/^Copywriting is quoted separately\./);
-    expect(text("#care .sv-offer-main .pg-body").at(-1)).toMatch(/^I can also review whether content is accessible/);
+    expect(text("#care .sv-offer-body .pg-body").at(-1)).toMatch(/^I can also review whether content is accessible/);
   });
 
   it("links the work each example names to its case study", async () => {
@@ -110,9 +132,9 @@ describe("the Services page", () => {
       "AI workflows for small teams.",
     ]);
     expect($("ol.sv-steps")).not.toBeNull();
-    expect(text(".sv-step .sv-item-name")).toEqual(["Tell me about your idea.", "We work out the shape.", "You get a proposal.", "I get to work.", "I hand it over."]);
+    expect(text(".sv-step .sv-item-name")).toEqual(["Tell me about your project.", "We agree what you need.", "Receive a proposal.", "See the work take shape.", "Get your handover."]);
     expect(text(".sv-step .sv-item-text")[1]).toBe(
-      "We can start in writing, with questions about your audience, your content, and what the project needs to do. If I’m not the right person, I’ll say so.",
+      "We can start in writing, with questions about your audience, content, and goals. If I’m not the right person, I’ll say so.",
     );
   });
 

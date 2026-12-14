@@ -387,10 +387,9 @@ describe("AI search", () => {
 });
 
 describe("the link-in-bio page", () => {
-  it("features the work first and ends on hello, then the sponsor page", () => {
+  it("features the work first, with hello among the site's own pages and the sponsor page leading her places", () => {
     expect(BIO_LINKS[0]).toMatchObject({ href: "/work", featured: true });
-    expect(BIO_LINKS.at(-2)!.href).toBe("mailto:hello@denot.app");
-    expect(BIO_LINKS.at(-1)!.href).toBe("/sponsor");
+    expect(BIO_LINKS.map((link) => link.href).slice(3, 5)).toEqual(["mailto:hello@denot.app", "/sponsor"]);
     expect(BIO_LINKS.filter((link) => link.featured)).toHaveLength(1);
   });
 });

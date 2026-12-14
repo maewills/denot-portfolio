@@ -116,7 +116,7 @@ describe("the film on an Art row's page", () => {
 });
 
 describe("readArtLines", () => {
-  const TRACK = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
+  const TRACK = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
   const runs = (...parts: { plain_text: string; href?: string | null; text?: { content?: string; link?: { url?: string } | null } }[]): ReadBlock =>
     ({ id: `r${++n}`, type: "paragraph", paragraph: { rich_text: parts } }) as unknown as ReadBlock;
 
@@ -143,7 +143,7 @@ describe("readArtLines", () => {
   });
 
   it("takes a link to the web over https only", () => {
-    for (const slip of ["http://jungrdryas.bandcamp.com/track/x", "javascript:alert(1)", "mailto:someone@example.com", "/about", "#top", ""]) {
+    for (const slip of ["http://birdiejung.bandcamp.com/track/x", "javascript:alert(1)", "mailto:someone@example.com", "/about", "#top", ""]) {
       expect(readArtLines([runs({ plain_text: "A track", href: slip })]), slip).toEqual([{ text: "A track" }]);
     }
   });
@@ -161,8 +161,8 @@ describe("readArtLines", () => {
 });
 
 describe("an Art row's page in a chapter with tracks", () => {
-  const DRUM = "https://jungrdryas.bandcamp.com/track/tonights-a-drum";
-  const CON_SCIENCE = "https://jungrdryas.bandcamp.com/track/1015-con-science";
+  const DRUM = "https://birdiejung.bandcamp.com/track/tonights-a-drum";
+  const CON_SCIENCE = "https://birdiejung.bandcamp.com/track/1015-con-science";
   /** A run of words, linked or not. */
   const run = (text: string, url?: string) => ({ type: "text", plain_text: text, href: url ?? null, text: { content: text, link: url ? { url } : null } });
   /** A link pasted as a mention: Notion shows the page's title, its plain text the address. */
@@ -197,10 +197,10 @@ describe("an Art row's page in a chapter with tracks", () => {
   });
 
   it("hangs a bookmark, embed or link preview of a track, its caption the words", () => {
-    expect(withTracks([linkBlock("bookmark", DRUM, "Drum"), linkBlock("embed", CON_SCIENCE), linkBlock("link_preview", "http://jungrdryas.bandcamp.com/track/static")]).tracks).toEqual([
+    expect(withTracks([linkBlock("bookmark", DRUM, "Drum"), linkBlock("embed", CON_SCIENCE), linkBlock("link_preview", "http://birdiejung.bandcamp.com/track/static")]).tracks).toEqual([
       { url: DRUM, words: "Drum" },
       { url: CON_SCIENCE, words: "" },
-      { url: "https://jungrdryas.bandcamp.com/track/static", words: "" },
+      { url: "https://birdiejung.bandcamp.com/track/static", words: "" },
     ]);
   });
 
@@ -212,14 +212,14 @@ describe("an Art row's page in a chapter with tracks", () => {
     const body = withTracks([
       line(run("Listen to "), run("Tonight\u2019s a drum", DRUM)),
       line(run("One", DRUM), run(" and "), run("two", CON_SCIENCE)),
-      line(run("The album", "https://jungrdryas.bandcamp.com/album/meditations")),
-      linkBlock("bookmark", "https://jungrdryas.bandcamp.com"),
+      line(run("The album", "https://birdiejung.bandcamp.com/album/meditations")),
+      linkBlock("bookmark", "https://birdiejung.bandcamp.com"),
     ]);
     expect(body.tracks).toEqual([]);
     expect(body.lines).toEqual([
       { text: "Listen to Tonight\u2019s a drum" },
       { text: "One and two" },
-      { text: "The album", href: "https://jungrdryas.bandcamp.com/album/meditations" },
+      { text: "The album", href: "https://birdiejung.bandcamp.com/album/meditations" },
     ]);
   });
 

@@ -178,8 +178,8 @@ export const SECTIONS: ArtSection[] = [
     pictures: [],
     place: "bandcamp",
     tracks: [
-      { url: "https://jungrdryas.bandcamp.com/track/1015-con-science", caption: "1015 Con Science" },
-      { url: "https://jungrdryas.bandcamp.com/track/tonights-a-drum", caption: "Tonight’s a drum" },
+      { url: "https://birdiejung.bandcamp.com/track/1015-con-science", caption: "1015 Con Science" },
+      { url: "https://birdiejung.bandcamp.com/track/tonights-a-drum", caption: "Tonight’s a drum" },
     ],
   },
   {
@@ -208,7 +208,7 @@ export const SECTIONS: ArtSection[] = [
  */
 export const ELSEWHERE = [
   { id: "youtube", url: "https://www.youtube.com/@hiraesu.cafe.dreamwave", hosts: ["youtube.com", "youtu.be"] },
-  { id: "bandcamp", url: "https://jungrdryas.bandcamp.com", hosts: ["bandcamp.com"] },
+  { id: "bandcamp", url: "https://birdiejung.bandcamp.com", hosts: ["bandcamp.com"] },
   { id: "etsy", url: "https://www.etsy.com/shop/ilfuoco", hosts: ["etsy.com"] },
 ] as const satisfies readonly { id: IconName; url: string; hosts: readonly string[] }[];
 export type Elsewhere = (typeof ELSEWHERE)[number]["id"];

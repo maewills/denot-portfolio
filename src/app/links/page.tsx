@@ -59,11 +59,6 @@ export default async function LinksPage() {
   return (
     <main id={MAIN_ID} className="bio" data-track-location="links">
       <BioScene />
-      <Link href="/" className="bio-home" data-bio-home="">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/denot-stamp.svg" alt="" width={24} height={24} />
-        <span>{t("links.ui.homeTop")}</span>
-      </Link>
       <div className="bio-card" style={{ "--n": links.length } as Vars}>
         <header className="bio-head">
           <div className="bio-portrait">
@@ -111,6 +106,7 @@ export default async function LinksPage() {
                   data-bio-label={link.label}
                   data-bio-latest={link.latest ? "" : undefined}
                   data-bio-pic={link.picture || link.icon ? "" : undefined}
+                  data-bio-floral={link.floral ? "" : undefined}
                   style={{ "--i": i } as Vars}
                   {...(isExternal(link.href) ? { target: "_blank", rel: "noopener" } : {})}
                 >
@@ -127,6 +123,12 @@ export default async function LinksPage() {
                     <span className="bio-link-pic bio-link-mark" aria-hidden="true">
                       <SocialIcon name={link.icon} tinted />
                     </span>
+                  ) : null}
+                  {link.floral ? (
+                    <>
+                      <span className="bio-link-corner bio-link-corner-tl" aria-hidden="true" />
+                      <span className="bio-link-corner bio-link-corner-br" aria-hidden="true" />
+                    </>
                   ) : null}
                   <span className="bio-link-label">
                     <span className="bio-link-words">{link.label}</span>
@@ -163,11 +165,15 @@ export default async function LinksPage() {
           <figcaption>
             <span className="bio-qr-title">{t("links.ui.qr.title")}</span>
             <span className="bio-qr-note">{t("links.ui.qr.note")}</span>
-            <a className="bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
+            <a className="btn btn-secondary bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
               {t("links.ui.vcard")}
             </a>
           </figcaption>
         </figure>
+
+        <Link href="/" className="btn btn-secondary bio-home" data-bio-home="">
+          <span>{t("links.ui.homeTop")}</span>
+        </Link>
 
         <p className="bio-foot">
           <Link href="/">{t("links.ui.home")}</Link>

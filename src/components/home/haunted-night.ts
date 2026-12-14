@@ -43,7 +43,13 @@ function pointCloud(count: number, [x, y, z, zOffset]: [number, number, number, 
  * undefined where the
  * browser will not make a WebGL context after all.
  */
-export type Night = { pointer: (e: MouseEvent) => void; resize: () => void; stop: () => void };
+export type Night = {
+  pointer: (e: MouseEvent) => void;
+  resize: () => void;
+  /** Whether it draws: false holds it still, asking for no frames, until true again. */
+  drawing: (on: boolean) => void;
+  stop: () => void;
+};
 
 export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): Night | undefined {
   let renderer: WebGLRenderer;
@@ -118,11 +124,16 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): Night 
     renderer.setSize(w, h);
   };
 
-  let frameId: number;
+  let frameId = 0;
+  // Drawn only while it is on screen (HauntedScene.tsx says when): until 14
+  // December 2026 it drew every frame from the moment the home page opened
+  // to the moment it closed, scrolled far past the hero or not, and a
+  // phone's graphics chip, never let rest, made the page stutter as it scrolled.
+  let on = true;
   const clock = new Clock();
 
   const animate = () => {
-    frameId = requestAnimationFrame(animate);
+    frameId = on ? requestAnimationFrame(animate) : 0;
     const t = clock.getElapsedTime();
 
     targetX += (mouseX - targetX) * 0.04;
@@ -149,7 +160,19 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): Night 
   };
   animate();
 
+  const drawing = (want: boolean) => {
+    if (want === on) return;
+    on = want;
+    if (!on) {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+    } else if (!frameId) {
+      frameId = requestAnimationFrame(animate);
+    }
+  };
+
   const stop = () => {
+    on = false;
     cancelAnimationFrame(frameId);
     for (const cloud of [stars, fogParticles]) {
       cloud.geometry.dispose();
@@ -160,5 +183,5 @@ export function startNight(canvas: HTMLCanvasElement, isMobile: boolean): Night 
     orbGeometry.dispose();
     renderer.dispose();
   };
-  return { pointer: handleMouseMove, resize: handleResize, stop };
+  return { pointer: handleMouseMove, resize: handleResize, drawing, stop };
 }

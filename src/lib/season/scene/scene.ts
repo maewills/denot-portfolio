@@ -22,6 +22,8 @@ import { madeHere, type Markup } from "@/lib/html/markup";
 type Point = [number, number];
 
 const n = (value: number) => Math.round(value * 10) / 10;
+/** A share (an offset, an opacity) to three places. */
+const fine = (value: number) => Math.round(value * 1000) / 1000;
 
 /** An ellipse, as fractions of the picture: [x, y of its middle, radius across, radius down]. */
 type Ellipse = [number, number, number, number];
@@ -490,11 +492,48 @@ function spring(stage: Stage): string {
   return svg(id, w, h, map.unit, body);
 }
 
+/** The blur of the eyes' glow, per unit of the picture: the halo filter's (svg()). */
+const EYE_GLOW_BLUR = 6;
+
+/** How far the glow round a pair of eyes of radius `R` reaches: its disc
+ *  (3.6 R) and two of its blur's spreads past it, where it has all but gone. */
+export function eyeGlowReach(R: number, unit: number): number {
+  return R * 3.6 + 2 * EYE_GLOW_BLUR * unit;
+}
+
+/**
+ * The glow round a pair of eyes, as a radial gradient: what blurring a disc
+ * of 3.6 R by the halo filter looks like (half strength amber, fading over
+ * a blur's spread either side of the disc's edge), with no filter.
+ *
+ * The eyes blink, and a blink redraws everything in them each frame: drawn
+ * through the blur filter, as it was until 14 December 2026, the glow was
+ * blurred afresh every frame of every blink, which a phone felt.
+ */
+export function eyeGlow(gradientId: string, R: number, unit: number): string {
+  const disc = R * 3.6;
+  const blur = EYE_GLOW_BLUR * unit;
+  const reach = eyeGlowReach(R, unit);
+  // a blurred disc's strength at a distance d from its middle: half the
+  // fill's 0.5 at its edge, all of it well inside, a normal curve's tail past it
+  const at = (d: number) => {
+    const z = (disc - d) / blur;
+    const phi = 0.5 * (1 + Math.tanh(0.7978845608 * (z + 0.044715 * z ** 3)));
+    return 0.5 * phi;
+  };
+  const stops = [0, disc - 2 * blur, disc - blur, disc, disc + blur, reach]
+    .filter((d, i) => i === 0 || d > 0)
+    .map((d) => `<stop offset="${fine(Math.max(0, d) / reach)}" stop-color="#f6b53c" stop-opacity="${fine(d >= reach ? 0 : at(d))}"/>`)
+    .join("");
+  return `<radialGradient id="${gradientId}">${stops}</radialGradient>`;
+}
+
 /** Autumn's eyes in the trees: a pair of slanted almonds, glowing, with slit
  *  pupils that glance about as the eyes open, blink and close. */
 function autumn(stage: Stage): string {
   const { id, land, map, w, h } = stage;
-  let body = "";
+  // each pair's glow, a gradient drawn once (eyeGlow)
+  let body = `<defs>${land.eyes.map(([, , radius], i) => eyeGlow(`${id}-eye-glow-${i}`, radius * map.unit, map.unit)).join("")}</defs>`;
   land.eyes.forEach(([fx, fy, radius], i) => {
     const x = map.x(fx);
     const y = map.y(fy);
@@ -502,7 +541,7 @@ function autumn(stage: Stage): string {
     const gap = R * 1.45;
     const timing = `animation-duration:${n(6 + ((i * 1.7) % 5))}s;animation-delay:${n(-i * 2.3)}s`;
     const paint = `fill="${EYE_COLOUR}" stroke="#5a2a08" stroke-width=".7"`;
-    body += `<g class="season-eyes" style="${timing}"><circle cx="${n(x)}" cy="${n(y)}" r="${n(R * 3.6)}" fill="#f6b53c" fill-opacity=".5" filter="url(#${id}-halo)"/>`;
+    body += `<g class="season-eyes" style="${timing}"><circle cx="${n(x)}" cy="${n(y)}" r="${n(eyeGlowReach(R, map.unit))}" fill="url(#${id}-eye-glow-${i})"/>`;
     for (const side of [-1, 1]) {
       const ex = x + side * gap;
       body += `<path d="M${n(-R)} 0Q0 ${n(-R * 0.95)} ${n(R)} 0Q0 ${n(R * 0.65)} ${n(-R)} 0Z" ${paint} transform="translate(${n(ex)} ${n(y)}) rotate(${-side * 20})"/>`;

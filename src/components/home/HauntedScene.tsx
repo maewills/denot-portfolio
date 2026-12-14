@@ -13,7 +13,8 @@ function subscribeToPointer(onChange: () => void) {
 }
 
 /** The night over the hero: stars, mist and drifting lights on a WebGL
- *  canvas (haunted-night.ts), where the browser has WebGL. */
+ *  canvas (haunted-night.ts), where the browser has WebGL, drawn only while
+ *  the canvas is on screen. */
 export function HauntedScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Samsung Galaxy displays can show a black overlay with mix-blend-mode: screen on WebGL,
@@ -48,9 +49,13 @@ export function HauntedScene() {
     // page's first download (haunted-night.ts).
     let night: Night | undefined;
     let gone = false;
+    // Whether the canvas is on screen: the night draws only then (haunted-night.ts)
+    let seen = true;
     import("./haunted-night").then(
       ({ startNight }) => {
-        if (!gone) night = startNight(canvas, isMobileWidth());
+        if (gone) return;
+        night = startNight(canvas, isMobileWidth());
+        night?.drawing(seen);
       },
       () => {}, // not loaded: the CSS backgrounds carry the look, as without WebGL
     );
@@ -70,8 +75,18 @@ export function HauntedScene() {
     };
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    // Scrolled past the hero, the night rests, and wakes as it comes back
+    const watch =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver((entries) => {
+            seen = entries[entries.length - 1].isIntersecting;
+            night?.drawing(seen);
+          });
+    watch?.observe(canvas);
     return () => {
       gone = true;
+      watch?.disconnect();
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("resize", onResize);
       night?.stop();

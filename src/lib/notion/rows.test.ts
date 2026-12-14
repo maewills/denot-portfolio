@@ -472,13 +472,13 @@ describe("readContent", () => {
       art("a4", "youtube", { title: "A second row", description: "Never read." }), // the first ticked row wins
       art("a5", "fiction", { title: "Unticked", published: false }),
       art("a6", "world-zombie-day", { title: "Hidden", hidden: true }),
-      art("a7", "music", { title: "Birdie Jung", link: " https://jungrdryas.bandcamp.com/track/tonights-a-drum " }), // its Link: where its button goes
+      art("a7", "music", { title: "Birdie Jung", link: " https://birdiejung.bandcamp.com/track/tonights-a-drum " }), // its Link: where its button goes
     ]);
     expect(content.artWords).toEqual({
       // trimmed, and no em dash in the site's words
       youtube: { title: "Hiraesu Caf\u00e9 // Dreamwave LoFi", description: "A meadow, at the edge of the map." },
       etsy: { title: "Il Fuoco Designs" },
-      music: { title: "Birdie Jung", link: "https://jungrdryas.bandcamp.com/track/tonights-a-drum" },
+      music: { title: "Birdie Jung", link: "https://birdiejung.bandcamp.com/track/tonights-a-drum" },
     });
     expect(Object.keys(content.artPages)).toEqual(["youtube", "etsy", "dance", "music"]);
     expect(content.artPages.youtube).toEqual({ id: "a1", lastEdited: expect.any(String) });
@@ -495,13 +495,13 @@ describe("readContent", () => {
         // the Link: line inside a picture's paragraph, and between them: neither is a picture's words
         text: "The shirt\nAlt: A black T-shirt\nlink: Visit the shop\n\nThe tote\nAlt: A canvas tote",
       }),
-      art("a3", "music", { link: "https://jungrdryas.bandcamp.com/track/tonights-a-drum" }),
+      art("a3", "music", { link: "https://birdiejung.bandcamp.com/track/tonights-a-drum" }),
     ]);
     expect(content.artWords).toEqual({
       youtube: { link: "https://www.youtube.com/@hiraesu.cafe.dreamwave", linkLabel: "Watch the films, all of them" },
       etsy: { linkLabel: "Visit the shop" },
       // kept as typed: whether a button can take it is the site's to say (src/lib/site/art.ts, placeUrl)
-      music: { link: "https://jungrdryas.bandcamp.com/track/tonights-a-drum" },
+      music: { link: "https://birdiejung.bandcamp.com/track/tonights-a-drum" },
     });
     expect(content.artPictures.etsy.map(({ caption, alt }) => ({ caption, alt }))).toEqual([
       { caption: "The shirt", alt: "A black T-shirt" },

@@ -10,6 +10,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { keyframes, media, rules, styleOf, stylesheet } from "@/test/css";
 
 vi.mock("@/lib/analytics", () => ({ EVENTS: {}, track: vi.fn() }));
 const scrolledTo = vi.hoisted(() => [] as { top: number; instant: boolean }[]);
@@ -239,6 +240,57 @@ describe("the glow's lightbulb", () => {
     button = render();
     scroll();
     expect(nudging(button)).toBe(false);
+  });
+});
+
+describe("its breath, on a phone", () => {
+  const seasons = stylesheet("src/app/seasons.css");
+  /** What a phone's graphics chip moves by itself, with no repaint. */
+  const COMPOSITED = new Set(["opacity", "transform", "scale", "translate", "rotate"]);
+
+  it("is a light behind the bulb, a layer of its own outside the lamp's filter", () => {
+    const button = render();
+    const lamp = button.querySelector(".festive-lamp")!;
+    const halo = button.querySelector(".festive-halo")!;
+    // a child of the button, behind the lamp, never inside its filter
+    expect(halo.parentElement).toBe(button);
+    expect([...button.children].indexOf(halo)).toBeLessThan([...button.children].indexOf(lamp));
+    expect(lamp.contains(halo)).toBe(false);
+    expect(halo.getAttribute("aria-hidden")).toBe("true");
+    expect(halo.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 24 24");
+    // the light is the bulb's outline (glass and base), with no rays or filament
+    const glass = button.querySelector(".festive-glass")!.getAttribute("d");
+    const drawn = [...halo.querySelectorAll("path")].map((path) => path.getAttribute("d"));
+    expect(drawn).toContain(glass);
+    expect(drawn).not.toContain(button.querySelector(".festive-rays")!.getAttribute("d"));
+    expect(drawn).not.toContain(button.querySelector(".festive-filament")!.getAttribute("d"));
+  });
+
+  it("moves nothing but opacity: no infinite animation of the bulb repaints it, as its drop-shadows did", () => {
+    const looping = rules(seasons).filter(({ selector, declarations }) => selector.includes("festive") && /infinite/.test(declarations.animation ?? ""));
+    // the light, off and on
+    expect(looping.map(({ selector }) => selector)).toEqual([
+      ".festive-button[data-on-landscape] .festive-halo",
+      '.festive-button[data-on-landscape][aria-checked="true"] .festive-halo',
+    ]);
+    for (const { selector, declarations } of looping) {
+      const name = declarations.animation.split(/\s+/)[0];
+      const moved = new Set(keyframes(seasons, name).flatMap(({ declarations: frame }) => Object.keys(frame)));
+      expect([...moved].filter((prop) => !COMPOSITED.has(prop)), `${selector}: ${name}`).toEqual([]);
+    }
+    // kept on the chip, ready to fade, and unseen until it does
+    const style = styleOf(seasons, ".festive-halo");
+    expect(style["will-change"]).toBe("opacity");
+    expect(style.opacity).toBe("0");
+    expect(style.position).toBe("absolute");
+  });
+
+  it("holds still with reduced motion: the light never fades in", () => {
+    const still = media(seasons, "(prefers-reduced-motion: reduce)");
+    const stopped = rules(still)
+      .filter(({ declarations }) => declarations.animation === "none")
+      .flatMap(({ selector }) => selector.split(",").map((one) => one.trim()));
+    expect(stopped).toEqual(expect.arrayContaining([".festive-button[data-on-landscape] .festive-halo", '.festive-button[data-on-landscape][aria-checked="true"] .festive-halo']));
   });
 });
 

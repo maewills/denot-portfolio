@@ -23,7 +23,7 @@ import { llmsText } from "@/lib/seo/llms";
 
 const CHANNEL = "https://www.youtube.com/@hiraesu.cafe.dreamwave";
 const SHOP = "https://www.etsy.com/shop/ilfuoco";
-const BANDCAMP = "https://jungrdryas.bandcamp.com";
+const BANDCAMP = "https://birdiejung.bandcamp.com";
 const CON_SCIENCE = `${BANDCAMP}/track/1015-con-science`;
 const DRUM = `${BANDCAMP}/track/tonights-a-drum`;
 const FILM = "UqOwXgdIz-o";
@@ -125,7 +125,7 @@ describe("the tracks in Birdie Jung's frames", () => {
   });
 
   it("hang the track in each slot's Link, keeping its words, however its address is written", () => {
-    const links = { "art.section.music.track.2": " http://jungrdryas.bandcamp.com/track/night-bus?from=embed#t=1 " };
+    const links = { "art.section.music.track.2": " http://birdiejung.bandcamp.com/track/night-bus?from=embed#t=1 " };
     expect(chapterTracks(chapter("music"), links)).toEqual([
       { url: CON_SCIENCE, caption: "1015 Con Science" },
       { url: `${BANDCAMP}/track/night-bus`, caption: "Tonight\u2019s a drum" },
@@ -133,7 +133,7 @@ describe("the tracks in Birdie Jung's frames", () => {
   });
 
   it("keep the code's track when the Link is not a track on Bandcamp, as the film keeps its own", () => {
-    for (const slip of [`${BANDCAMP}/album/meditations`, BANDCAMP, "https://bandcamp.com/EmbeddedPlayer/track=1", "https://www.youtube.com/watch?v=x", "javascript:alert(1)", "https://jungrdryas.bandcamp.com.evil.example/track/x", "not an address"]) {
+    for (const slip of [`${BANDCAMP}/album/meditations`, BANDCAMP, "https://bandcamp.com/EmbeddedPlayer/track=1", "https://www.youtube.com/watch?v=x", "javascript:alert(1)", "https://birdiejung.bandcamp.com.evil.example/track/x", "not an address"]) {
       expect(chapterTracks(chapter("music"), { "art.section.music.track.1": slip })[0], slip).toEqual({ url: CON_SCIENCE, caption: "1015 Con Science" });
     }
   });
@@ -194,7 +194,7 @@ describe("where the buttons go, as Notion moves them", () => {
 
   it("lands Bandcamp's button on the artist's home page, whatever of theirs the Link names", () => {
     // her tracks hang in frames of their own: the button is for the rest of her music
-    for (const link of [`${DRUM}?from=embed`, `${BANDCAMP}/album/meditations`, `${BANDCAMP}/music`, `${BANDCAMP}/`, " https://JungrDryas.bandcamp.com/track/x "]) {
+    for (const link of [`${DRUM}?from=embed`, `${BANDCAMP}/album/meditations`, `${BANDCAMP}/music`, `${BANDCAMP}/`, " https://BirdieJung.bandcamp.com/track/x "]) {
       expect(moved("bandcamp", link), link).toBe(BANDCAMP);
     }
     expect(moved("bandcamp", "https://birdiejung.bandcamp.com/track/static")).toBe("https://birdiejung.bandcamp.com");
@@ -220,7 +220,7 @@ describe("where the buttons go, as Notion moves them", () => {
     for (const slip of ["https://etsy.com.evil.example/shop/x", "https://notetsy.com/shop/x", "http://ilfuoco.etsy.com", CHANNEL]) {
       expect(moved("etsy", slip), slip).toBe(SHOP);
     }
-    for (const slip of ["http://jungrdryas.bandcamp.com", "https://bandcamp.com.evil.example/x", "https://bandcamp.com.evil.example/track/x", "https://notbandcamp.com/x", SHOP]) {
+    for (const slip of ["http://birdiejung.bandcamp.com", "https://bandcamp.com.evil.example/x", "https://bandcamp.com.evil.example/track/x", "https://notbandcamp.com/x", SHOP]) {
       expect(moved("bandcamp", slip), slip).toBe(BANDCAMP);
     }
     // one place's row never moves the other

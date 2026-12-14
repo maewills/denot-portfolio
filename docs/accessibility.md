@@ -95,6 +95,10 @@ own accessibility tree, and these hold it (`e2e/accessibility.spec.ts`,
 - The phone menu makes the page behind inert while it is open, and Escape
   closes it with the focus back on its button. The Ko-fi popup and the
   panel are native modal dialogs.
+- On `/services`, each offer's "What you get" is a native `<details>`: its
+  summary is the button, reached by Tab and opened with Enter or Space, and
+  a screen reader says whether it is open. Its +/- mark, the offers'
+  numerals and the list's numerals are drawn (`/ ""`), not read.
 
 Some names are her words in Notion, and are hers to change: the slider is
 "Slide the page to see the world beneath" (`xd.handle.alt`), the cat "A

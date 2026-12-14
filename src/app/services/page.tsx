@@ -53,54 +53,65 @@ function RunIn({ item, className }: { item: string; className: string }) {
   );
 }
 
-/** One of the three offers: who it is for and what it is on the left, what it
- *  costs and takes in the botanical box on the right. */
+/**
+ * One of the three offers, set compactly: its title, who it is for and what
+ * it is; then its price, timeline and what is needed in one ruled strip, and
+ * the small print. What you get, and the work it points to, are folded shut
+ * behind a button (a native <details>, so it opens by keyboard and a screen
+ * reader says whether it is open, and a search engine still reads it).
+ */
 function OfferChapter({ offer, who, get }: { offer: Offer; who: string; get: string }) {
   const id = offer.id;
   return (
     <li className="sv-offer" id={id} data-enter="">
-      <div className="sv-offer-main">
-        <h2 className="pg-h2 sv-offer-title" id={`${id}-title`}>
-          {offer.title}
-        </h2>
-        {offer.who ? <p className="pg-card-tagline sv-offer-who">{fillIn(who, { who: offer.who })}</p> : null}
+      <h2 className="pg-h2 sv-offer-title" id={`${id}-title`}>
+        {offer.title}
+      </h2>
+      {offer.who ? <p className="pg-card-tagline sv-offer-who">{fillIn(who, { who: offer.who })}</p> : null}
+      <div className="sv-offer-body">
         <Paragraphs className="pg-body" text={offer.body} />
-        {offer.example ? (
-          <p className="pg-body sv-example">
-            <span className="sv-label">{offer.exampleLabel}</span>
-            <Example text={offer.example} />
-          </p>
-        ) : null}
-        {offer.get.length ? (
-          <>
-            <h3 className="sv-h3">{get}</h3>
-            <ul className="sv-get">
-              {offer.get.map((item, i) => (
-                <li key={i}>
-                  <Lines text={item} />
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
         {offer.more ? <Paragraphs className="pg-body" text={offer.more} /> : null}
       </div>
-      {offer.facts.length || offer.note ? (
-        <aside className="sv-offer-side" aria-labelledby={`${id}-title`}>
-          {offer.facts.length ? (
-            <dl className="pg-facts sv-facts">
-              {offer.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>
-                    <Lines text={fact.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {offer.note ? <Paragraphs className="sv-note" text={offer.note} /> : null}
-        </aside>
+      {offer.facts.length ? (
+        <dl className="sv-facts">
+          {offer.facts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>
+                <Lines text={fact.value} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {offer.note ? <Paragraphs className="sv-note" text={offer.note} /> : null}
+      {offer.get.length || offer.example ? (
+        <details className="sv-fold">
+          <summary className="sv-fold-button">
+            <span className="sv-fold-words">{get}</span>
+            <span className="sv-fold-mark" aria-hidden="true" />
+          </summary>
+          <div className="sv-fold-inner">
+            {offer.example ? (
+              <p className="pg-body sv-example">
+                <span className="sv-label">{offer.exampleLabel}</span>
+                <Example text={offer.example} />
+              </p>
+            ) : null}
+            {offer.get.length ? (
+              <ul className="sv-get">
+                {offer.get.map((item, i) => (
+                  <li key={i}>
+                    {/* one flex item, so a line break in Notion's words stays a line break */}
+                    <span>
+                      <Lines text={item} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </details>
       ) : null}
     </li>
   );

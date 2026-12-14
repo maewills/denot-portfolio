@@ -79,8 +79,10 @@ describe("supporting the work", () => {
     expect(involvedUrl("mobilefreemondays", { "support.involved.mobilefreemondays": "https://mobilefreemondays.com/pledge" })).toBe("https://mobilefreemondays.com/pledge");
   });
 
-  it("is linked from the link-in-bio page, after its older buttons", () => {
-    expect(BIO_LINKS.at(-1)?.href).toBe(SPONSOR_PATH);
-    expect(BIO_LINKS.findIndex((link) => link.href === SPONSOR_PATH)).toBe(BIO_LINKS.length - 1);
+  it("is linked from the link-in-bio page, first under the swash, before her own sites", () => {
+    const at = BIO_LINKS.findIndex((link) => link.href === SPONSOR_PATH);
+    expect(BIO_LINKS[at - 1].href).toBe("mailto:hello@denot.app");
+    expect(BIO_LINKS[at].icon).toBe("kofi");
+    expect(BIO_LINKS.slice(0, at).every((link) => !link.picture && !link.icon)).toBe(true);
   });
 });

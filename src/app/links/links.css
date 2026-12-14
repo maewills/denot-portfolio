@@ -291,12 +291,6 @@
   width: 100%;
   max-width: 27rem;
 }
-/* On a phone the home pill takes the top line, and the portrait starts under it */
-@media (max-width: 639px) {
-  .bio-card {
-    padding-top: 2.6rem;
-  }
-}
 
 .bio-head {
   position: relative;
@@ -448,48 +442,19 @@
   animation-delay: 0.9s;
 }
 
-/* ── Home: a pill in the top left corner, the way back to denot.app ───── */
+/* ── Home: the site's secondary button under the QR card, the way back to
+   denot.app (.btn .btn-secondary, its words underlined in pencil), where
+   the ground is calm enough to read it (the owner's choice, December 2026) */
 
 .bio-home {
-  position: absolute;
-  z-index: 5;
-  top: max(0.9rem, env(safe-area-inset-top));
-  left: max(0.9rem, env(safe-area-inset-left));
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.25rem;
-  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  line-height: 1;
-  text-transform: uppercase;
-  text-decoration: none;
+  display: flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin: 1.6rem auto 0;
+  font-size: 1.1rem;
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
-  animation: bio-fade 1s ease-out var(--bio-deal) both;
-  transition:
-    background-color 0.3s,
-    translate 0.5s var(--bio-spring);
-}
-.bio-home img {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 50%;
-  background: var(--color-paper);
-}
-@media (hover: hover) {
-  .bio-home:hover {
-    background: var(--color-pumpkin);
-    translate: 0 -2px;
-  }
-}
-.bio-home:focus-visible {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
+  animation: bio-fade 1s ease-out calc(var(--bio-deal) + (var(--n, 8) + 5) * var(--bio-step)) both;
 }
 
 /* ── The buttons ──────────────────────────────────────────────────────── */
@@ -525,9 +490,10 @@
   min-height: 4rem;
   padding: 0.8rem 3.1rem;
   background: color-mix(in srgb, var(--color-slip) 94%, transparent);
-  /* flat, ruled in pumpkin: the site draws no drop shadows */
-  border: 2px solid var(--color-pumpkin);
-  border-radius: 14px;
+  /* a paper slip, its edge a hairline: flat, as the site draws no drop
+     shadows */
+  border: 1px solid rgb(var(--k-26-15-2) / 0.06);
+  border-radius: 10px 10px 2px 2px;
   color: var(--color-ink);
   text-align: center;
   text-decoration: none;
@@ -617,19 +583,51 @@
     opacity 0.35s,
     translate 0.6s var(--bio-spring);
 }
-/* Every button but the first reads from the left: its picture (BioLink.picture)
-   or its mark (BioLink.icon) in a frame on the left, then its name and note */
-.bio-link:not(.bio-link-featured) {
-  align-items: flex-start;
+/* A button with a picture (BioLink.picture) or a mark (BioLink.icon) holds
+   it in a frame on the left; its words stay centred in the room beside it */
+.bio-link[data-bio-pic] {
   min-height: 4.6rem;
-  padding: 0.85rem 3.2rem 0.85rem 1.4rem;
-  text-align: left;
-}
-.bio-link[data-bio-pic]:not(.bio-link-featured) {
   padding-left: 5.4rem;
 }
-.bio-link:not(.bio-link-featured) .bio-link-label {
-  font-size: 1.28rem;
+/* A pumpkin sprig in two corners of a button with no picture (BioLink.floral),
+   the site's botanical corner, as on the book's pages */
+.bio-link-corner {
+  position: absolute;
+  z-index: 2;
+  width: 2.1rem;
+  height: 2.1rem;
+  pointer-events: none;
+  background: var(--color-pumpkin);
+  opacity: 0.85;
+  -webkit-mask: var(--orn-corner) center / contain no-repeat;
+  mask: var(--orn-corner) center / contain no-repeat;
+}
+.bio-link-corner-tl {
+  top: 6px;
+  left: 6px;
+}
+.bio-link-corner-br {
+  right: 6px;
+  bottom: 6px;
+  rotate: 180deg;
+}
+/* The swash dividing the site's own pages above from the buttons with a
+   picture, the places of their own, below */
+.bio-links li:not(:has(> [data-bio-pic])) + li:has(> [data-bio-pic]) {
+  padding-top: 2.6rem;
+}
+.bio-links li:not(:has(> [data-bio-pic])) + li:has(> [data-bio-pic])::before {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: 50%;
+  width: min(70%, 12rem);
+  aspect-ratio: 300 / 44;
+  translate: -50% 0;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-flourish) center / contain no-repeat;
+  mask: var(--orn-flourish) center / contain no-repeat;
+  animation: bio-fade 1s ease-out calc(var(--bio-deal) + 4 * var(--bio-step)) both;
 }
 .bio-link-pic {
   position: absolute;
@@ -639,10 +637,10 @@
   left: 0.6rem;
   width: 3.9rem;
   height: calc(100% - 1.2rem);
-  border-radius: 9px;
-  object-fit: cover;
-  object-position: 50% 0;
-  border: 1px solid rgb(var(--k-26-15-2) / 0.15);
+  /* each place's own mark, drawn bare on the paper (the Starboard star,
+     the Dead Good Club ghost) */
+  object-fit: contain;
+  object-position: 50% 50%;
   transition:
     rotate 0.6s var(--bio-spring),
     scale 0.6s var(--bio-spring);
@@ -1023,31 +1021,12 @@
   font-weight: 500;
   line-height: 1.15;
 }
+/* Save my contact: the site's secondary button (.btn .btn-secondary), its
+   words underlined in pencil */
 .bio-qr-save {
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
   min-height: 2.75rem;
-  margin-top: 0.2rem;
-  padding: 0 1rem;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color 0.3s;
-}
-@media (hover: hover) {
-  .bio-qr-save:hover {
-    background: var(--color-pumpkin);
-  }
-}
-.bio-qr-save:focus-visible {
-  outline: 2px solid var(--color-pumpkin);
-  outline-offset: 3px;
+  margin-top: 0.1rem;
 }
 .bio-qr-note {
   max-width: 13rem;
@@ -1154,7 +1133,7 @@
   }
 }
 
-/* Still, the pictures and the home pill change colour at most, never move */
+/* Still, the pictures and the home button change colour at most, never move */
 @media (prefers-reduced-motion: reduce) {
   .bio-link-pic,
   .bio-home {
@@ -1163,6 +1142,7 @@
   @media (hover: hover) {
     .bio-link:hover .bio-link-pic,
     .bio-home:hover {
+      transform: none;
       rotate: none;
       scale: none;
       translate: none;
