@@ -794,7 +794,8 @@ test.describe("the link-in-bio page on a phone", () => {
     // in her order, with Work with me after About me
     await expect(buttons).toHaveText([/See my work/, /Latest Field Note/, /About me/, /Work with me/, /Starboard Manifest/, /The Dead Good Club/, /Say hello/, /Sponsor my work/]);
     await expect(page.locator('.bio-link[href="/services"]')).toHaveCount(1);
-    // flat, ruled in pumpkin: no drop shadows
+    // paper slips, flat: no drop shadows, and every one's words centred
+    for (const align of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).textAlign))) expect(align).toBe("center");
     for (const shadow of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).boxShadow))) expect(shadow).toBe("none");
     // a picture on the left of the projects and Say hello, Ko-fi's cup on Sponsor, every one served
     await expect(page.locator("img.bio-link-pic")).toHaveCount(3);
@@ -808,6 +809,10 @@ test.describe("the link-in-bio page on a phone", () => {
     const [pic, words, slip] = [await star.locator(".bio-link-pic").boundingBox(), await star.locator(".bio-link-label").boundingBox(), await star.boundingBox()];
     expect(pic!.x).toBeGreaterThan(slip!.x);
     expect(pic!.x + pic!.width).toBeLessThan(words!.x);
+    // its words centred in the room right of the picture
+    const room = { left: pic!.x + pic!.width, right: slip!.x + slip!.width };
+    expect(words!.x - room.left).toBeGreaterThan(0);
+    expect(words!.x + words!.width).toBeLessThan(room.right);
     // home, prominent: a pill at the top, clear of the portrait
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");

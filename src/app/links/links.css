@@ -525,9 +525,10 @@
   min-height: 4rem;
   padding: 0.8rem 3.1rem;
   background: color-mix(in srgb, var(--color-slip) 94%, transparent);
-  /* flat, ruled in pumpkin: the site draws no drop shadows */
-  border: 2px solid var(--color-pumpkin);
-  border-radius: 14px;
+  /* a paper slip, its edge a hairline: flat, as the site draws no drop
+     shadows */
+  border: 1px solid rgb(var(--k-26-15-2) / 0.06);
+  border-radius: 10px 10px 2px 2px;
   color: var(--color-ink);
   text-align: center;
   text-decoration: none;
@@ -617,19 +618,11 @@
     opacity 0.35s,
     translate 0.6s var(--bio-spring);
 }
-/* Every button but the first reads from the left: its picture (BioLink.picture)
-   or its mark (BioLink.icon) in a frame on the left, then its name and note */
-.bio-link:not(.bio-link-featured) {
-  align-items: flex-start;
+/* A button with a picture (BioLink.picture) or a mark (BioLink.icon) holds
+   it in a frame on the left; its words stay centred in the room beside it */
+.bio-link[data-bio-pic] {
   min-height: 4.6rem;
-  padding: 0.85rem 3.2rem 0.85rem 1.4rem;
-  text-align: left;
-}
-.bio-link[data-bio-pic]:not(.bio-link-featured) {
   padding-left: 5.4rem;
-}
-.bio-link:not(.bio-link-featured) .bio-link-label {
-  font-size: 1.28rem;
 }
 .bio-link-pic {
   position: absolute;

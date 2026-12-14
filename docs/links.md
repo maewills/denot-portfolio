@@ -50,9 +50,9 @@ Club 5, Say hello 7, Sponsor 8. Moving a button in the code never hands it
 another button's words from Notion. In the Links page body, a `[Latest]`
 line marks the newest note's place and is never read as a button.
 
-Every button but the first is flat paper, ruled in pumpkin, with no drop
-shadow (the site draws none), its words reading from the left. Starboard,
-The Dead Good Club and Say hello have a picture on their left
+Every button but the first is a paper slip, its edge a faint hairline, with
+no drop shadow (the site draws none), its words centred. Starboard,
+The Dead Good Club and Say hello have a picture on their left, their words centred in the room beside it
 (`public/links/thumb-*.webp`: the top of each site's phone screenshot, and
 the stamp). Sponsor has Ko-fi's cup, bare, its heart in Ko-fi's red
 (`SocialIcon` `tinted`). About me and Work with me have neither.
