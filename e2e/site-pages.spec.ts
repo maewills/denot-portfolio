@@ -989,6 +989,36 @@ test.describe("the link-in-bio page's landscape on a desktop", () => {
   });
 });
 
+test.describe("the link-in-bio page's landscape on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test.beforeEach(({ page }) => answered(page));
+
+  // A finger scrolls the page off the browser's own thread, and a phone's bars
+  // change how far it can scroll as they slide away: a picture walking with
+  // the scroll there stuttered and jolted (links.css, "Walking into the picture").
+  test("holds still as the page scrolls over it, and keeps no picture on the graphics chip it never moves", async ({ page }) => {
+    // as an iPhone: its tilt is there only for a page that asks
+    await page.addInitScript(() => {
+      (window.DeviceOrientationEvent as unknown as { requestPermission: () => Promise<string> }).requestPermission = () => Promise.resolve("denied");
+    });
+    await page.goto("/links");
+    const scene = page.locator("[data-bio-scene]");
+    await expect(scene).toHaveAttribute("data-motion", "on");
+    const boxes = () => page.locator("[data-bio-scene] .bio-layer").evaluateAll((els) => els.map((el) => getComputedStyle(el).transform));
+    const top = await boxes();
+    await jumpBy(page, 1e6);
+    await frames(page, 5);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    expect(await boxes()).toEqual(top);
+    expect(new Set(top)).toEqual(new Set(["none"]));
+    // an iPhone (its tilt must be asked for, and is not): nothing moves the pictures, so none is held ready
+    await expect(scene).not.toHaveAttribute("data-follow", "on");
+    const held = await page.locator("[data-bio-scene] .bio-layer-art").evaluateAll((els) => els.map((el) => getComputedStyle(el).willChange));
+    expect(new Set(held)).toEqual(new Set(["auto"]));
+  });
+});
+
 test.describe("the link-in-bio page with reduced motion", () => {
   test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
 

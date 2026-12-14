@@ -5,8 +5,9 @@
 
    The landscape is five layers cut from the painting by
    scripts/links-scene.py. Each is three boxes (BioScene.tsx):
-     .bio-layer       rises as the page scrolls (here, or BioMotion.tsx
-                      where the browser cannot tie an animation to scroll)
+     .bio-layer       rises as the page scrolls, with a mouse (here, or
+                      BioMotion.tsx where the browser cannot tie an
+                      animation to scroll); still on a touch screen
      .bio-layer-pose  the entrance, and the branch's sway
      .bio-layer-art   the picture; follows the pointer (BioMotion.tsx)
    Everything here reads without script; reduced motion stills it all. */
@@ -80,7 +81,12 @@
   /* The hero's own focus (src/lib/season/scene/scenery.ts), unless a layer moves it */
   background-position: var(--fx, 50%) 60%;
 }
-.bio-scene[data-motion="on"] .bio-layer-art {
+/* Kept on the graphics chip, ready to move, only where something moves it:
+   a mouse, or an Android phone's tilt (BioMotion.tsx). On an iPhone nothing
+   does, and five screen-sized layers held there for nothing (some 20 MB
+   each at a phone's pixel density) made it flash and stutter as it
+   scrolled; until 14 December 2026 they were held on every device. */
+.bio-scene[data-follow="on"] .bio-layer-art {
   will-change: transform;
 }
 
@@ -174,11 +180,20 @@
 
 /* Walking into the picture as the page scrolls: each layer rises by its
    depth times 90px and grows by its depth times 5% from the top of the page
-   to its foot (TRAVEL and DOLLY in src/lib/bio-scene/parallax.ts). */
+   to its foot (TRAVEL and DOLLY in src/lib/bio-scene/parallax.ts).
+
+   With a mouse or a trackpad only. On a touch screen the picture holds
+   still as the page scrolls over it: there a finger scrolls the page off the
+   browser's own thread while the walk followed a step behind, a phone's bars
+   sliding away changed how far the page could scroll and jolted every layer
+   mid-swipe, and the whole picture was redrawn at a new size each frame. The
+   page stuttered and glitched on a phone until 14 December 2026. */
 @supports (animation-timeline: scroll()) {
-  .bio-layer {
-    animation: bio-walk linear both;
-    animation-timeline: scroll(root block);
+  @media (pointer: fine) {
+    .bio-layer {
+      animation: bio-walk linear both;
+      animation-timeline: scroll(root block);
+    }
   }
 }
 @keyframes bio-walk {
