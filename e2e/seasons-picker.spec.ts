@@ -569,7 +569,6 @@ test.describe("the picker", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5_000 }).toBe(0);
     await expect(festive).toHaveAttribute("data-on-landscape", "");
     await expect(halo).toHaveCSS("animation-name", "festive-breathe-on");
-    await expect(festive.locator(".festive-shine")).toHaveCSS("animation-name", "festive-twinkle");
     // the lamp itself lit, and still: only the layers round it move
     expect(await lamp.evaluate((el) => getComputedStyle(el).filter)).not.toBe(quiet);
     await expect(lamp).toHaveCSS("animation-name", "none");

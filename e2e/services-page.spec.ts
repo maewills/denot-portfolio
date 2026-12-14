@@ -11,7 +11,7 @@ import { hydrated } from "./support/settle";
  */
 
 const TITLE = "Services | Websites, apps and digital experiences, Denot London";
-const OFFERS = ["A website with character", "A small world of your own", "A site that needs some care"];
+const OFFERS = ["Custom websites", "Apps and interactive experiences", "Website improvements"];
 
 /** Every JSON-LD block in a page's HTML, parsed. */
 const jsonLd = (html: string): { "@type"?: string; itemListElement?: { itemOffered: { name: string } }[] }[] =>
@@ -36,12 +36,12 @@ test.describe("the Services page", { tag: "@smoke" }, () => {
     expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>https://denot.app/services</loc>");
     const llms = await (await request.get("/llms.txt")).text();
     expect(llms).toContain(`[${TITLE}](https://denot.app/services)`);
-    expect(llms).toContain("- [A website with character](https://denot.app/services#website)");
+    expect(llms).toContain("- [Custom websites](https://denot.app/services#website)");
   });
 });
 
 test.describe("the Services page, in a browser", () => {
-  test("numbers its offers, sets their facts beside them on a desktop and under them on a phone", async ({ page }) => {
+  test("numbers its offers, shows their facts in a strip, and folds what you get shut until it is opened", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/services");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Services");
@@ -49,22 +49,31 @@ test.describe("the Services page, in a browser", () => {
     const number = await page.locator(".sv-offer h2").first().evaluate((el) => getComputedStyle(el, "::before").content);
     expect(number).toContain("counter(offer");
 
-    const side = async () => {
-      const main = await page.locator("#website .sv-offer-main").boundingBox();
-      const facts = await page.locator("#website .sv-facts").boundingBox();
-      return { main: main!, facts: facts! };
-    };
-    const desk = await side();
-    expect(desk.facts.x).toBeGreaterThan(desk.main.x + desk.main.width - 1);
+    // the facts side by side in one strip
+    const tops = await page.locator("#website .sv-facts > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+
+    // what you get is shut, and opens by keyboard
+    const website = page.locator("#website");
+    const list = website.locator(".sv-get");
+    await expect(list).toBeHidden();
+    const button = website.locator("summary");
+    await expect(button).toHaveText("What you get");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(list).toBeVisible();
+    await expect(list.locator("li")).toHaveCount(6);
+    await expect(website.locator(".sv-example a")).toHaveText("The Dead Good Club");
+    await page.keyboard.press("Enter");
+    await expect(list).toBeHidden();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    const phone = await side();
-    expect(phone.facts.y).toBeGreaterThan(phone.main.y + phone.main.height - 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
   test("links each example's work to its case study", async ({ page }) => {
     await page.goto("/services");
+    for (const id of ["website", "product"]) await page.locator(`#${id} summary`).click();
     await expect(page.locator("#product .sv-example a")).toHaveText(["Starboard Manifest", "Sea-Buddies", "AI Writing Tells"]);
     await page.locator("#website .sv-example a", { hasText: "The Dead Good Club" }).click();
     await expect(page).toHaveURL(/\/work\/deadgoodclub$/);

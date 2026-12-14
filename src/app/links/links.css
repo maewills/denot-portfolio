@@ -291,12 +291,6 @@
   width: 100%;
   max-width: 27rem;
 }
-/* On a phone the home pill takes the top line, and the portrait starts under it */
-@media (max-width: 639px) {
-  .bio-card {
-    padding-top: 2.6rem;
-  }
-}
 
 .bio-head {
   position: relative;
@@ -448,38 +442,19 @@
   animation-delay: 0.9s;
 }
 
-/* ── Home: the site's primary button in the top left corner, the way back
-   to denot.app (.btn .btn-primary, its corners notched like a bookplate) ── */
+/* ── Home: the site's secondary button under the QR card, the way back to
+   denot.app (.btn .btn-secondary, its words underlined in pencil), where
+   the ground is calm enough to read it (the owner's choice, December 2026) */
 
 .bio-home {
-  position: absolute;
-  z-index: 5;
-  top: max(0.9rem, env(safe-area-inset-top));
-  left: max(0.9rem, env(safe-area-inset-left));
+  display: flex;
+  width: fit-content;
   min-height: 2.75rem;
-  padding: 0.35rem 1rem 0.35rem 0.6rem;
-  gap: 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  margin: 1.6rem auto 0;
+  font-size: 1.1rem;
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
-  animation: bio-fade 1s ease-out var(--bio-deal) both;
-}
-/* On a phone it stands centred over the portrait */
-@media (max-width: 639px) {
-  .bio-home {
-    right: 0;
-    left: 0;
-    width: fit-content;
-    margin-inline: auto;
-  }
-}
-.bio-home img {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 50%;
-  background: var(--color-paper);
+  animation: bio-fade 1s ease-out calc(var(--bio-deal) + (var(--n, 8) + 5) * var(--bio-step)) both;
 }
 
 /* ── The buttons ──────────────────────────────────────────────────────── */

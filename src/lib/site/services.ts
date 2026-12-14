@@ -53,9 +53,9 @@ export type ServicesWords = {
 export const OFFERS: readonly Offer[] = [
   {
     id: "website",
-    title: "A website with character",
+    title: "Custom websites",
     who: "small practices, studios, writers, charities, and independent businesses who want a distinctive website they can look after themselves.",
-    body: "A place for your work that feels unmistakably yours; I’ll design a custom site around your brand and connect it to your own Notion workspace. You can edit your web copy and publish blog posts in Notion as needed. New features or changes to the design may still need development work.",
+    body: "A website with character, designed around your work and connected to your own Notion workspace. You can edit your copy and publish blog posts in Notion. New features or design changes may still need development work.",
     exampleLabel: "Design example",
     example: "The Dead Good Club is an editorial world I designed and built for my own community and periodical.",
     get: [
@@ -75,8 +75,8 @@ export const OFFERS: readonly Offer[] = [
   },
   {
     id: "product",
-    title: "A small world of your own",
-    body: "Have an idea that needs more than a website? I design and build small digital products, from early prototypes to web apps and interactive tools.\n\nThat might be a practical tool for your audience, a playful way to explore a subject, or an app built around an idea you want to bring into the world.",
+    title: "Apps and interactive experiences",
+    body: "I design and build small digital products, from early prototypes to web apps and interactive tools. That could be a practical tool for your audience, a playful way to explore a subject, or an app built around your idea.",
     exampleLabel: "See it in practice",
     example: "I designed and built Starboard Manifest, my own vision-board app, using AI-assisted development. Sea-Buddies and AI Writing Tells are interactive projects I made to encourage exploration and curiosity.",
     get: [
@@ -90,9 +90,9 @@ export const OFFERS: readonly Offer[] = [
   },
   {
     id: "care",
-    title: "A site that needs some care",
+    title: "Website improvements",
     who: "anyone whose existing site is slow, difficult to use, hard to find, or simply in need of attention.",
-    body: "A little attention for a site that already has a life. I’ll look at what is getting in the way of the people using it and what can be improved while keeping what makes it yours. We can start with a focused check-up, agree a set of fixes, or talk about ongoing support.",
+    body: "I’ll look at what is making your site harder to use and what can be improved while keeping its character. We can start with a focused check-up, agree a set of fixes, or discuss ongoing support.",
     get: [
       "A review of the agreed areas, which can include performance, accessibility, search, and security headers.",
       "A plain-English summary of the issues I find and recommended next steps.",
@@ -119,7 +119,7 @@ export const SERVICES = {
   who: "For: {who}",
   get: "What you get",
   small: {
-    heading: "Start small",
+    heading: "Smaller projects",
     intro: "Not every idea needs a whole new site or app. These are a few smaller places to begin; each is scoped and quoted for what you need.",
     items: [
       "Website check-up. A focused review of key pages, with a prioritised list of improvements. Fixes can be quoted separately.",
@@ -127,7 +127,7 @@ export const SERVICES = {
     ],
   },
   other: {
-    heading: "Other ways I can help",
+    heading: "Other services",
     items: [
       "Product and UX design. Research, journey mapping, prototyping, and usability testing for a product you have or an idea you’re exploring.",
       "Learning experience design. Learner research, curriculum, assessment, learning journeys, and platform setup.",
@@ -137,13 +137,13 @@ export const SERVICES = {
     ],
   },
   steps: {
-    heading: "How it goes",
+    heading: "How it works",
     items: [
-      "Tell me about your idea. Write with what you’re making and roughly when you need it.",
-      "We work out the shape. We can start in writing, with questions about your audience, your content, and what the project needs to do. If I’m not the right person, I’ll say so.",
-      "You get a proposal. It sets out the scope, price, and timeline. If something later falls outside it, I’ll tell you before doing it.",
-      "I get to work. You’ll see progress as the project takes shape, with opportunities to give feedback.",
-      "I hand it over. You’ll have what you need to use and maintain what we’ve made. The proposal will explain any post-launch fixes or support included.",
+      "Tell me about your project. Write with your idea and roughly when you need it.",
+      "We agree what you need. We can start in writing, with questions about your audience, content, and goals. If I’m not the right person, I’ll say so.",
+      "Receive a proposal. It sets out the scope, price, and timeline. I’ll tell you before doing anything outside the agreed scope.",
+      "See the work take shape. You’ll see progress and have opportunities to give feedback.",
+      "Get your handover. You’ll have what you need to use and maintain what we’ve made. Your proposal will explain any post-launch fixes or support included.",
     ],
   },
   why: {

@@ -819,26 +819,25 @@ test.describe("the link-in-bio page on a phone", () => {
     const swash = (li: string) => page.locator(li).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
     expect(await swash('.bio-links li:has(> .bio-link[href="/sponsor"])')).toContain("svg");
     expect(await swash('.bio-links li:has(> .bio-link[href*="starboard"])')).toBe("none");
-    // home, prominent: the site's primary button at the top, clear of the portrait
-    // (no pills: Home and Save my contact are the site's own buttons, square cornered)
+    // home: the site's quiet secondary button under the QR card, above the foot
+    // (no pills: Home and Save my contact are the site's own buttons)
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");
-    await expect(home).toHaveText(/denot\.app/i);
-    await expect(home).toHaveClass(/\bbtn-primary\b/);
+    await expect(home).toHaveText("Home · Denot");
+    await expect(home).toHaveClass(/\bbtn-secondary\b/);
     await expect(page.locator("[data-bio-vcard]")).toHaveClass(/\bbtn-secondary\b/);
-    for (const own of [home, page.locator("[data-bio-vcard]")]) await expect(own).toHaveCSS("border-top-left-radius", "0px");
-    const [pill, ring] = [(await home.boundingBox())!, (await page.locator(".bio-portrait").boundingBox())!];
-    expect(pill.y + pill.height).toBeLessThanOrEqual(ring.y + 2);
-    expect(pill.height).toBeGreaterThanOrEqual(44);
-    // centred over the portrait on a phone
-    const width = page.viewportSize()!.width;
-    if (width < 640) expect(Math.abs(pill.x + pill.width / 2 - width / 2)).toBeLessThan(2);
+    await expect(page.locator("[data-bio-vcard]")).toHaveCSS("border-top-left-radius", "0px");
+    const [homeBox, qrBox, footBox] = [(await home.boundingBox())!, (await page.locator(".bio-qr").boundingBox())!, (await page.locator(".bio-foot").boundingBox())!];
+    expect(homeBox.y).toBeGreaterThanOrEqual(qrBox.y + qrBox.height);
+    expect(homeBox.y + homeBox.height).toBeLessThanOrEqual(footBox.y);
+    expect(homeBox.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(homeBox.x + homeBox.width / 2 - (qrBox.x + qrBox.width / 2))).toBeLessThan(2);
     // and the QR code for the site, named for a screen reader
     await expect(page.locator(".bio-qr img")).toHaveAttribute("src", "/links/denot-qr.svg");
     await expect(page.locator(".bio-qr img")).toHaveAccessibleName("QR code for denot.app/links");
     // and her contact card, to save, served as a vCard
     const save = page.locator("[data-bio-vcard]");
-    await expect(save).toHaveText("Save my contact");
+    await expect(save).toHaveText("Save my contact details");
     await expect(save).toHaveAttribute("href", "/links/megan-aileen-williams.vcf");
     await expect(save).toHaveAttribute("download", /\.vcf$/);
     const card = await page.request.get("/links/megan-aileen-williams.vcf");

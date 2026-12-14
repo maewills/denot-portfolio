@@ -32,9 +32,6 @@ const BULB_OUTLINE = (
   </>
 );
 
-/** The rays alone, for the layer that twinkles over the lit bulb (`.festive-shine`). */
-const BULB_RAYS = <path d="M12 1.6v1.6M4.7 4.6l1.1 1.1M19.3 4.6l-1.1 1.1M2.4 10.2h1.5M20.1 10.2h1.5" />;
-
 /** The window's spans of the page's landscapes, in the page's order. */
 function landscapeSpans(): { el: HTMLElement; span: Span }[] {
   return [...document.querySelectorAll<HTMLElement>(LANDSCAPE)].map((el) => {
@@ -81,8 +78,7 @@ export function scrolledPast(el: Element): boolean {
  * motion it holds still, and the page jumps rather than glides.
  *
  * The breath is drawn once and only faded in and out: its light is a layer
- * of its own behind the bulb (`.festive-halo`), its twinkling rays one over
- * it (`.festive-shine`), and only their opacity moves, which a phone's
+ * of its own behind the bulb (`.festive-halo`), and only its opacity moves, which a phone's
  * graphics chip does by itself, with no repaint. Until 14 December 2026 the
  * breath moved the bulb's drop-shadows, which redrew it every frame and
  * made the home page stutter on a phone.
@@ -199,12 +195,6 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
       <span className="festive-lamp" aria-hidden="true">
         <svg className="festive-bulb" viewBox="0 0 24 24" aria-hidden="true">
           {BULB_GLYPH}
-        </svg>
-      </span>
-      {/* its rays as they twinkle, lit, on a landscape: over it, faded in and out */}
-      <span className="festive-shine" aria-hidden="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {BULB_RAYS}
         </svg>
       </span>
       {/* What pressing it does, to a pointer resting on it or the keyboard's focus */}

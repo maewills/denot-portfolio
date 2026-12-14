@@ -94,7 +94,7 @@ test.describe("the home page on a phone", () => {
     await scrollTo(page, band + 200);
     await expect(festive).toHaveAttribute("data-on-landscape", "");
     const on = await looping();
-    expect(on.map(({ name }) => name).sort()).toEqual(["festive-breathe-on", "festive-twinkle"]);
+    expect(on.map(({ name }) => name)).toEqual(["festive-breathe-on"]);
     for (const { name, moved } of [...off, ...on]) expect(moved, name).toEqual(["opacity"]);
   });
 });

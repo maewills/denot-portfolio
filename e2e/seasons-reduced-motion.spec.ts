@@ -78,7 +78,6 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     const festive = bulb(page);
     const halo = festive.locator(".festive-lamp");
     const breath = festive.locator(".festive-halo");
-    const shine = festive.locator(".festive-shine");
     // off, on the hero: a steady warm light round it, not a breath
     await expect(festive).toHaveAttribute("data-on-landscape", "", { timeout: 15_000 });
     await expect(halo).toHaveCSS("animation-name", "none");
@@ -90,11 +89,9 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     await expect(festive.locator("svg.festive-bulb")).toHaveCSS("animation-name", "none");
     await expect(halo).toHaveCSS("animation-name", "none");
     await expect(festive.locator(".festive-rays")).toHaveCSS("animation-name", "none");
-    // lit, the glyph keeps its own rays, steady; nothing fades over them
-    await expect(festive.locator(".festive-rays")).toHaveCSS("opacity", "1");
+    // lit, nothing fades in behind it
     await expect(breath).toHaveCSS("animation-name", "none");
-    await expect(shine).toHaveCSS("animation-name", "none");
-    await expect(shine).toHaveCSS("opacity", "0");
+    await expect(breath).toHaveCSS("opacity", "0");
     await expect(festive.locator(".festive-sparks")).toBeHidden();
   });
 
