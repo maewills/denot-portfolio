@@ -2505,37 +2505,54 @@
   -webkit-mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
   mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
 }
-/* two columns where there is room: the offer's words on the left, its facts,
-   small print and what you get beside them */
+/* two by two where there is room: Custom websites and Apps above, Website
+   improvements and the smaller projects below, each a column of its own */
+.sv-small {
+  padding-bottom: 2.25rem;
+}
+.sv-small-title {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+.sv-small .pg-body {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* on a phone the smaller projects follow the offers, set off as they are */
+.sv-small::before {
+  content: "";
+  display: block;
+  width: 2.85rem;
+  height: 0.75rem;
+  margin: 0 0 2.25rem;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
+  mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
+}
 @media (min-width: 960px) {
-  .sv-offers {
-    max-width: 76rem;
-  }
-  .sv-offer {
+  .sv-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5.5rem);
     align-items: start;
   }
-  .sv-offer::before {
-    grid-column: 1 / -1;
+  .sv-offers {
+    display: contents;
   }
-  /* beside the title, level with its first line */
-  .sv-offer-side {
-    padding-top: 1.35rem;
+  .sv-offer {
+    padding-bottom: 0;
   }
-  .sv-offer-side .sv-facts {
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-content: start;
-    gap: 0.9rem 2.5rem;
-    margin-top: 0;
+  .sv-offer + .sv-offer::before,
+  .sv-small::before {
+    display: none;
   }
-  /* price and timeline side by side; a third fact, or a pair whose words
-     run long (two facts only), takes the column's width */
-  .sv-offer-side .sv-facts div:nth-child(3),
-  .sv-offer-side .sv-facts:has(> div:nth-child(2):last-child) div {
-    grid-column: 1 / -1;
+  /* level with the offers' titles, under their numerals */
+  .sv-small {
+    padding: calc(0.85rem + 0.35rem) 0 0;
+  }
+  .sv-small .sv-cards {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1.25rem;
   }
 }
 .sv-offer-title {
@@ -2717,8 +2734,7 @@
   color: var(--color-pumpkin);
 }
 
-/* Smaller projects: paper slips with sprigs, as the link-in-bio page's */
-.sv-small > .orn-flourish,
+/* Smaller projects' slips */
 .sv-start > .orn-flourish {
   margin-bottom: clamp(2.5rem, 6vw, 4rem);
 }
@@ -2763,6 +2779,25 @@
   right: 0;
   bottom: 0;
   rotate: 180deg;
+}
+/* stacked, the next slip's top sprig would crowd the one above's: leave it out */
+.sv-card + .sv-card::before {
+  display: none;
+}
+.sv-small .sv-cards {
+  gap: 0;
+}
+.sv-card:has(+ .sv-card) {
+  padding-bottom: 2.25rem;
+}
+.sv-card + .sv-card {
+  padding-top: 0;
+}
+/* the last slip's sprig sits bottom left, closing the pair on the words' side */
+.sv-card + .sv-card:last-child::after {
+  right: auto;
+  left: 0;
+  rotate: 270deg;
 }
 .sv-card .sv-item-name {
   font-family: var(--font-display);

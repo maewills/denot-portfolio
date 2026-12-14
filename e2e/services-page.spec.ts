@@ -41,7 +41,7 @@ test.describe("the Services page", { tag: "@smoke" }, () => {
 });
 
 test.describe("the Services page, in a browser", () => {
-  test("numbers its offers, sets their facts beside their words, and folds what you get shut until it is opened", async ({ page }) => {
+  test("sets its offers and smaller projects two by two, and folds what you get shut until it is opened", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/services");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Services");
@@ -49,11 +49,16 @@ test.describe("the Services page, in a browser", () => {
     const number = await page.locator(".sv-offer h2").first().evaluate((el) => getComputedStyle(el, "::before").content);
     expect(number).toContain("counter(offer");
 
-    // two columns: the offer's words, and its facts and what you get beside them
-    const main = await page.locator("#website .sv-offer-main").boundingBox();
-    const side = await page.locator("#website .sv-offer-side").boundingBox();
-    expect(side!.x).toBeGreaterThan(main!.x + main!.width);
-    // price and timeline side by side
+    // two by two: Custom websites beside Apps, then Website improvements beside the smaller projects
+    const box = (selector: string) => page.locator(selector).boundingBox().then((b) => b!);
+    const [webBox, appBox, careBox, smallBox] = await Promise.all(["#website", "#product", "#care", ".sv-small"].map(box));
+    expect(appBox.x).toBeGreaterThan(webBox.x + webBox.width);
+    expect(Math.round(appBox.y)).toBe(Math.round(webBox.y));
+    expect(careBox.x).toBe(webBox.x);
+    expect(careBox.y).toBeGreaterThan(Math.max(webBox.y + webBox.height, appBox.y + appBox.height) - 1);
+    expect(smallBox.x).toBe(appBox.x);
+    expect(smallBox.y).toBeGreaterThan(appBox.y + appBox.height - 1);
+    // the facts side by side in one strip
     const tops = await page.locator("#website .sv-facts > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(tops[0]).toBe(tops[1]);
 

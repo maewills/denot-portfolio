@@ -55,9 +55,9 @@ function RunIn({ item, className }: { item: string; className: string }) {
 }
 
 /**
- * One of the three offers, in two columns where there is room: its title,
- * who it is for and what it is; beside them its price, timeline and what is
- * needed, and the small print. What you get, and the work it points to, are folded shut
+ * One of the three offers: its title, who it is for and what it is; then its
+ * price, timeline and what is needed, and the small print. What you get, and
+ * the work it points to, are folded shut
  * behind a button (a native <details>, so it opens by keyboard and a screen
  * reader says whether it is open, and a search engine still reads it).
  */
@@ -65,59 +65,55 @@ function OfferChapter({ offer, who, get }: { offer: Offer; who: string; get: str
   const id = offer.id;
   return (
     <li className="sv-offer" id={id} data-enter="">
-      <div className="sv-offer-main">
-        <h2 className="pg-h2 sv-offer-title" id={`${id}-title`}>
-          {offer.title}
-        </h2>
-        {offer.who ? <p className="pg-card-tagline sv-offer-who">{fillIn(who, { who: offer.who })}</p> : null}
-        <div className="sv-offer-body">
-          <Paragraphs className="pg-body" text={offer.body} />
-          {offer.more ? <Paragraphs className="pg-body" text={offer.more} /> : null}
-        </div>
+      <h2 className="pg-h2 sv-offer-title" id={`${id}-title`}>
+        {offer.title}
+      </h2>
+      {offer.who ? <p className="pg-card-tagline sv-offer-who">{fillIn(who, { who: offer.who })}</p> : null}
+      <div className="sv-offer-body">
+        <Paragraphs className="pg-body" text={offer.body} />
+        {offer.more ? <Paragraphs className="pg-body" text={offer.more} /> : null}
       </div>
-      <div className="sv-offer-side">
-        {offer.facts.length ? (
-          <dl className="sv-facts">
-            {offer.facts.map((fact) => (
-              <div key={fact.label}>
-                <dt>{fact.label}</dt>
-                <dd>
-                  <Lines text={fact.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-        {offer.note ? <Paragraphs className="sv-note" text={offer.note} /> : null}
-        {offer.get.length || offer.example ? (
-          <details className="sv-fold">
-            <summary className="sv-fold-button">
-              <span className="sv-fold-words">{get}</span>
-              <span className="sv-fold-mark" aria-hidden="true" />
-            </summary>
-            <div className="sv-fold-inner">
-              {offer.example ? (
-                <p className="pg-body sv-example">
-                  <span className="sv-label">{offer.exampleLabel}</span>
-                  <Example text={offer.example} />
-                </p>
-              ) : null}
-              {offer.get.length ? (
-                <ul className="sv-get">
-                  {offer.get.map((item, i) => (
-                    <li key={i}>
-                      {/* one flex item, so a line break in Notion's words stays a line break */}
-                      <span>
-                        <Lines text={item} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+      {offer.facts.length ? (
+        <dl className="sv-facts">
+          {offer.facts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>
+                <Lines text={fact.value} />
+              </dd>
             </div>
-          </details>
-        ) : null}
-      </div>
+          ))}
+        </dl>
+      ) : null}
+      {offer.note ? <Paragraphs className="sv-note" text={offer.note} /> : null}
+      {offer.get.length || offer.example ? (
+        <details className="sv-fold">
+          <summary className="sv-fold-button">
+            <span className="sv-fold-words">{get}</span>
+            <span className="sv-fold-mark" aria-hidden="true" />
+          </summary>
+          <div className="sv-fold-inner">
+            {offer.example ? (
+              <p className="pg-body sv-example">
+                <span className="sv-label">{offer.exampleLabel}</span>
+                <Example text={offer.example} />
+              </p>
+            ) : null}
+            {offer.get.length ? (
+              <ul className="sv-get">
+                {offer.get.map((item, i) => (
+                  <li key={i}>
+                    {/* one flex item, so a line break in Notion's words stays a line break */}
+                    <span>
+                      <Lines text={item} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </details>
+      ) : null}
     </li>
   );
 }
@@ -145,28 +141,28 @@ export default async function ServicesPage() {
         </div>
       </header>
 
-      <div className="container pg-section">
+      {/* the three offers and the smaller projects, two by two where there is room */}
+      <div className="container pg-section sv-grid">
         <ol className="sv-offers">
           {words.offers.map((offer) => (
             <OfferChapter key={offer.id} offer={offer} who={words.who} get={words.get} />
           ))}
         </ol>
-      </div>
 
-      {words.small.items.length ? (
-        <section className="container pg-section sv-small" aria-labelledby="start-small">
-          <span className="orn-flourish" aria-hidden="true" />
-          <h2 id="start-small" className="pg-h2" data-enter="">
-            {words.small.heading}
-          </h2>
-          <Paragraphs className="pg-body" data-enter="" text={words.small.intro} />
-          <ul className="sv-cards" data-enter="">
-            {words.small.items.map((item, i) => (
-              <RunIn key={i} item={item} className="sv-card" />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {words.small.items.length ? (
+          <section className="sv-small" aria-labelledby="start-small" data-enter="">
+            <h2 id="start-small" className="pg-h2 sv-small-title">
+              {words.small.heading}
+            </h2>
+            <Paragraphs className="pg-body" text={words.small.intro} />
+            <ul className="sv-cards">
+              {words.small.items.map((item, i) => (
+                <RunIn key={i} item={item} className="sv-card" />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
 
       {words.other.items.length ? (
         <section className="container pg-section" aria-labelledby="other-ways">
