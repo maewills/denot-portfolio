@@ -170,9 +170,9 @@ describe("drawScene", () => {
     expect(drawScene("winter", HERO_LANDSCAPE, "t", 0, 0)).toBe("");
   });
 
-  it("autumn: one pair of small glowing eyes, in the hero's trees, and none in the band", () => {
+  it("autumn: one pair of small glowing eyes in the hero's trees, and one in the band's", () => {
     expect(HERO_LANDSCAPE.eyes).toEqual([[0.64, 0.2, 6]]);
-    expect(ABOUT_LANDSCAPE.eyes).toEqual([]);
+    expect(ABOUT_LANDSCAPE.eyes).toEqual([[0.715, 0.49, 5]]);
     for (const [w, h] of BOXES) {
       const html = drawScene("autumn", HERO_LANDSCAPE, "t", w, h);
       expect(html.match(/class="season-eyes"/g), `${w}x${h}`).toHaveLength(1);
@@ -186,7 +186,15 @@ describe("drawScene", () => {
       expect(map.x(fx), `${w}x${h}`).toBeGreaterThan(0);
       expect(map.x(fx), `${w}x${h}`).toBeLessThan(w);
       expect(map.y(fy), `${w}x${h}`).toBeGreaterThan(0);
-      expect(drawScene("autumn", ABOUT_LANDSCAPE, "t", w, h)).not.toContain("season-eyes");
+      // the band's pair: drawn once, and on screen at every size, a phone's too (its phone focus)
+      const band = drawScene("autumn", ABOUT_LANDSCAPE, "t", w, h);
+      expect(band.match(/class="season-eyes"/g), `band ${w}x${h}`).toHaveLength(1);
+      const [bx, by] = ABOUT_LANDSCAPE.eyes[0];
+      const bandMap = landMap(ABOUT_LANDSCAPE, w, h);
+      expect(bandMap.x(bx), `band ${w}x${h}`).toBeGreaterThan(0);
+      expect(bandMap.x(bx), `band ${w}x${h}`).toBeLessThan(w);
+      expect(bandMap.y(by), `band ${w}x${h}`).toBeGreaterThan(0);
+      expect(bandMap.y(by), `band ${w}x${h}`).toBeLessThan(h);
     }
   });
 

@@ -76,11 +76,11 @@ test.describe("the Festive lightbulb with reduced motion", () => {
     await returning(page);
     await page.goto("/");
     const festive = bulb(page);
-    const halo = festive.locator(".festive-ring");
+    const halo = festive.locator(".festive-lamp");
     // off, on the hero: a steady warm light round it, not a breath
     await expect(festive).toHaveAttribute("data-on-landscape", "", { timeout: 15_000 });
     await expect(halo).toHaveCSS("animation-name", "none");
-    await expect(halo).not.toHaveCSS("box-shadow", "none");
+    await expect(halo).toHaveCSS("filter", /rgba?\(255, 206, 110/);
     await festive.click();
     await expect(html(page)).toHaveAttribute("data-deco", "on");
     await expect(festive.locator("svg.festive-bulb")).toHaveCSS("animation-name", "none");

@@ -150,8 +150,10 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    page, where a chat helper usually sits (`FestiveButton.tsx`). It is drawn
    as the picker's season glyphs are (`BULB_GLYPH`: a 24-unit square,
    stroked 1.5 in the colour round it, round ends; its glass, a looped
-   filament, its screw base and four short rays), on a round of the slip
-   paper. It is on the home page only, because that is where the glow is
+   filament, its screw base and four short rays): a bare glyph, like
+   them, with nothing round it (no disc, no ring), a soft edge of the slip
+   paper on its lines so it reads over any picture, and its light a glow on
+   those lines. It is on the home page only, because that is where the glow is
    drawn; no other page has it (`Nav.tsx` draws it when the home page says
    it is home). It is a switch named **Glow** (`nav.season.glow`); a pointer
    resting on it, or the keyboard's focus, shows a slip-paper note to its
@@ -164,8 +166,8 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    "Festive", its tooltip the season's pieces.
    Off, the bulb is quiet ash. Turned on, it flickers alight: its glass
    warm, its filament gold, its rays out in the season's colour, the glyph
-   in the season's deep colour, a warm glow with the season's colour round
-   its edge behind it, and it throws off eight four-point sparkles, up and
+   in the season's deep colour, its lamplight and the season's colour
+   glowing on its lines, and it throws off eight four-point sparkles, up and
    to the left: a gold, a pale gold and the season's colour.
    **Turned on away from the landscapes** (the hero and the "How we work"
    band, each marked `data-landscape`), it takes the visitor to the nearer
@@ -173,11 +175,11 @@ Festive decorations are switched on and off by a lightbulb in the corner.
    view they stay where they are, and turning it off never moves the page
    (`landscape-view.ts`: in view is filling 40% of the window, `IN_VIEW`).
    **While a landscape is in view the bulb breathes**: off, a soft warm
-   light swells round it and ebbs, to say there is glow to add; on, its
+   light swells on its lines and ebbs, to say there is glow to add; on, its
    lamplight swells brighter and its rays twinkle (2.8 s a breath). Once a
    visitor has **scrolled past the storybook** (the home page's Selected
    Works book, marked `data-festive-nudge`), the bulb pulses twice, a ring
-   of the season's colour going out from it each time: once a page, only
+   of the season's colour flaring on its lines each time: once a page, only
    while the glow is off. With reduced motion there is no flicker, no
    sparkles, no pulse and no breathing (on a landscape, a steady warm
    light instead), and the trip to a landscape is a jump. While the phone
@@ -325,7 +327,7 @@ every page, old build against new; they should not differ at all.
 | The pictures | as painted | cold: greyed, with a blue cast | warmer greens | sunnier |
 | Falling (two waves, then over) | leaves | snowballs and a few snowflakes (illustrated) | cherry blossom and loose petals (illustrated) | dandelion seeds (illustrated), rising for about 9 seconds |
 | At the foot of the page | leaf piles | snow piles | blossom piles | grass and dandelions |
-| **Festive** (off by default) | a pair of eyes in the hero's trees, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, lit from below as for yozakura, the trees round it glowing; small paper lanterns hung in the leaves; dew glittering, mostly in the grass | fireflies |
+| **Festive** (off by default) | a pair of eyes in the hero's trees and one in the band's, glowing jack-o'-lanterns on the ground, a bat at the right edge | Christmas lights in the trees, blinking in a pattern | one tree in heavy blossom, lit from below as for yozakura, the trees round it glowing; small paper lanterns hung in the leaves; dew glittering, mostly in the grass | fireflies |
 
 **Winter is one cold family.** Its paper, ink, nav bar and night sky share
 the night's blue-grey hue, so nothing on the page reads aged or warm: every
@@ -409,9 +411,10 @@ Festive pieces live **inside the landscape illustrations** (the hero and the
 "How we work" band), as if the trees were lit from behind. Nothing is hung
 from the nav or added to the footer.
 
-Autumn's **eyes** are one pair, in the hero's trees just under the nav's
-Field Notes link: two slanted almonds with slit pupils that open, glance
-about, blink and close, in a warm glow. The band has none. Their place is
+Autumn's **eyes** are two pairs: one in the hero's trees just under the
+nav's Field Notes link, and one in the band's round tree on the right
+bank, by the river (in view on a phone too): two slanted almonds with slit
+pupils that open, glance about, blink and close, in a warm glow. Their place is
 the `eyes` list of each landscape in `src/lib/season/scene/scenery.ts`
 (`[x, y, radius in px at desktop]`); add a pair there to bring more back.
 

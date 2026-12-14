@@ -52,7 +52,7 @@ export function scrolledPast(el: Element): boolean {
 /**
  * The glow (Festive), as an easter egg: a lightbulb, small, in the bottom
  * right-hand corner, where a chat helper usually sits, drawn as the season
- * picker's glyphs are, on a round of the slip paper. It is a switch named
+ * picker's glyphs are: a bare glyph, nothing round it. It is a switch named
  * "Glow"; a pointer resting on it, or the keyboard's focus, shows a note
  * beside it saying what pressing it does ("Add glow", "No glow"), and a
  * screen reader hears what the season brings out (in autumn, "Eyes,
@@ -169,10 +169,12 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
         if (event.target === event.currentTarget && event.animationName === "festive-nudge") setNudging(false);
       }}
     >
-      <span className="festive-ring" aria-hidden="true" />
-      <svg className="festive-bulb" viewBox="0 0 24 24" aria-hidden="true">
-        {BULB_GLYPH}
-      </svg>
+      {/* its light: a glow that follows the glyph's own lines, never a round behind it */}
+      <span className="festive-lamp" aria-hidden="true">
+        <svg className="festive-bulb" viewBox="0 0 24 24" aria-hidden="true">
+          {BULB_GLYPH}
+        </svg>
+      </span>
       {/* What pressing it does, to a pointer resting on it or the keyboard's focus */}
       <span className="festive-tip" aria-hidden="true">
         {t(festive ? "nav.season.glow.remove" : "nav.season.glow.add")}

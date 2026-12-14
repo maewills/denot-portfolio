@@ -71,7 +71,7 @@ const WRITTEN = {
   "nav.season.festive.spring": "Blossom, paper lanterns and glittering dew",
   "nav.season.festive.summer": "Fireflies",
   "nav.season.prompt.motto.1": "It started",
-  "nav.season.prompt.motto.2": "one",
+  "nav.season.prompt.motto.2": "on an",
   "nav.season.prompt.motto.3": "autumn",
   "nav.season.prompt.motto.4": "day",
   "nav.season.prompt.update": "Update season?",

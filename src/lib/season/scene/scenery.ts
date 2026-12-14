@@ -240,8 +240,9 @@ export const ABOUT_LANDSCAPE: Landscape = {
     [0, 0.18, 0.3, 0.52], [0.15, 0.4, 0.3, 0.56], [0.66, 0.8, 0.42, 0.6], [0.78, 1, 0.3, 0.56], [0.55, 0.68, 0.38, 0.56],
     [0.1, 0.4, 0.55, 0.62], [0.7, 1, 0.55, 0.64],
   ],
-  // none: the hero's one pair is the only eyes on the site
-  eyes: [],
+  // one pair, in the round tree on the right bank, by the river: in view
+  // on a phone (phoneFocusX) as on a desktop, clear of the words
+  eyes: [[0.715, 0.49, 5]],
   // on the right bank, away from the words
   pumpkins: [[0.8, 0.715, 0.075, 0], [0.955, 0.69, 0.065, 1]],
   // the round tree on the right bank, by the river

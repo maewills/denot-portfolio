@@ -12,7 +12,7 @@ import { FLIGHT_MS } from "../../src/components/season/bookmark-motion";
 import { runClock, runPast } from "./settle";
 
 export const html = (page: Page) => page.locator("html");
-export const bookmark = (page: Page) => page.getByRole("dialog", { name: /It started\s*one/i });
+export const bookmark = (page: Page) => page.getByRole("dialog", { name: /It started\s*on an/i });
 export const navControls = (page: Page) => page.locator('[data-season-controls="nav"]');
 /** On a phone, the picker's one glyph, each tap turning it on to the next season (SeasonControls.tsx). */
 export const turnButton = (page: Page) => navControls(page).locator(".season-turn");
