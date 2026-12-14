@@ -42,8 +42,8 @@ reduced motion.
 
 The buttons, in order (`BIO_LINKS`, `src/lib/site/links.ts`): **See my
 work**, the newest Field Note, **About me**, **Work with me** (`/services`),
-**Starboard Manifest**, **The Dead Good Club**, **Say hello** and **Sponsor
-my work**. My CV and Field Notes came off in December 2026. Each button
+**Say hello**, then, under a swash, **Sponsor my work**, **Starboard
+Manifest** and **The Dead Good Club**. My CV and Field Notes came off in December 2026. Each button
 keeps its own Site Copy slot (`links.item.<slot>.label`, `.note`) wherever
 it moves: About me is slot 3, Work with me 9, Starboard 4, The Dead Good
 Club 5, Say hello 7, Sponsor 8. Moving a button in the code never hands it
@@ -51,11 +51,14 @@ another button's words from Notion. In the Links page body, a `[Latest]`
 line marks the newest note's place and is never read as a button.
 
 Every button but the first is a paper slip, its edge a faint hairline, with
-no drop shadow (the site draws none), its words centred. Starboard,
-The Dead Good Club and Say hello have a picture on their left, their words centred in the room beside it
-(`public/links/thumb-*.webp`: the top of each site's phone screenshot, and
-the stamp). Sponsor has Ko-fi's cup, bare, its heart in Ko-fi's red
-(`SocialIcon` `tinted`). About me and Work with me have neither.
+no drop shadow (the site draws none), its words centred. About me, Work
+with me and Say hello have a pumpkin sprig in their top left and bottom
+right corners (`floral`). The swash (`--orn-flourish`) falls above the first
+button with a picture or a mark, wherever that is. Starboard and The Dead
+Good Club have their own mark on their left, bare on the paper, their words
+centred in the room beside it (`public/links/thumb-*.webp`: Starboard's
+star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko-fi's cup, bare, its heart in Ko-fi's red
+(`SocialIcon` `tinted`).
 
 - **Every button** lifts on hover with a spring, leans towards the mouse (the
   edge under it dips away, a wide button leaning less top to bottom), a warm

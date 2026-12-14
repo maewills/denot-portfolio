@@ -111,6 +111,7 @@ export default async function LinksPage() {
                   data-bio-label={link.label}
                   data-bio-latest={link.latest ? "" : undefined}
                   data-bio-pic={link.picture || link.icon ? "" : undefined}
+                  data-bio-floral={link.floral ? "" : undefined}
                   style={{ "--i": i } as Vars}
                   {...(isExternal(link.href) ? { target: "_blank", rel: "noopener" } : {})}
                 >
@@ -127,6 +128,12 @@ export default async function LinksPage() {
                     <span className="bio-link-pic bio-link-mark" aria-hidden="true">
                       <SocialIcon name={link.icon} tinted />
                     </span>
+                  ) : null}
+                  {link.floral ? (
+                    <>
+                      <span className="bio-link-corner bio-link-corner-tl" aria-hidden="true" />
+                      <span className="bio-link-corner bio-link-corner-br" aria-hidden="true" />
+                    </>
                   ) : null}
                   <span className="bio-link-label">
                     <span className="bio-link-words">{link.label}</span>

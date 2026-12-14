@@ -788,22 +788,21 @@ test.describe("the link-in-bio page on a phone", () => {
     const buttons = page.locator(".bio-link");
     await expect(buttons.first()).toHaveText(/See my work/);
     await expect(buttons.nth(1)).toHaveText(/Latest Field Note/);
-    await expect(buttons.nth(-2)).toHaveAttribute("href", "mailto:hello@denot.app");
-    await expect(buttons.last()).toHaveAttribute("href", "/sponsor");
-    await expect(buttons.last()).toHaveText(/Sponsor my work/);
+    await expect(buttons.nth(4)).toHaveAttribute("href", "mailto:hello@denot.app");
+    await expect(buttons.nth(5)).toHaveAttribute("href", "/sponsor");
     // in her order, with Work with me after About me
-    await expect(buttons).toHaveText([/See my work/, /Latest Field Note/, /About me/, /Work with me/, /Starboard Manifest/, /The Dead Good Club/, /Say hello/, /Sponsor my work/]);
+    await expect(buttons).toHaveText([/See my work/, /Latest Field Note/, /About me/, /Work with me/, /Say hello/, /Sponsor my work/, /Starboard Manifest/, /The Dead Good Club/]);
     await expect(page.locator('.bio-link[href="/services"]')).toHaveCount(1);
     // paper slips, flat: no drop shadows, and every one's words centred
     for (const align of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).textAlign))) expect(align).toBe("center");
     for (const shadow of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).boxShadow))) expect(shadow).toBe("none");
-    // a picture on the left of the projects and Say hello, Ko-fi's cup on Sponsor, every one served
-    await expect(page.locator("img.bio-link-pic")).toHaveCount(3);
+    // a picture on the left of the projects, Ko-fi's cup on Sponsor, every one served
+    await expect(page.locator("img.bio-link-pic")).toHaveCount(2);
     for (const img of await page.locator("img.bio-link-pic").all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
-    await expect(buttons.last().locator('.bio-link-mark svg[data-icon="kofi"] path')).toHaveCount(2);
+    await expect(buttons.nth(5).locator('.bio-link-mark svg[data-icon="kofi"] path')).toHaveCount(2);
     // the picture sits left of the words, inside the button
     const star = page.locator(".bio-link", { hasText: "Starboard Manifest" });
     const [pic, words, slip] = [await star.locator(".bio-link-pic").boundingBox(), await star.locator(".bio-link-label").boundingBox(), await star.boundingBox()];
@@ -813,6 +812,13 @@ test.describe("the link-in-bio page on a phone", () => {
     const room = { left: pic!.x + pic!.width, right: slip!.x + slip!.width };
     expect(words!.x - room.left).toBeGreaterThan(0);
     expect(words!.x + words!.width).toBeLessThan(room.right);
+    // a pumpkin sprig in two corners of About me, Work with me and Say hello, and no other
+    await expect(page.locator(".bio-link-corner")).toHaveCount(6);
+    for (const name of ["About me", "Work with me", "Say hello"]) await expect(page.locator(".bio-link", { hasText: name }).locator(".bio-link-corner")).toHaveCount(2);
+    // and the swash above the first button with a picture, dividing them from the pages above
+    const swash = (li: string) => page.locator(li).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
+    expect(await swash('.bio-links li:has(> .bio-link[href="/sponsor"])')).toContain("svg");
+    expect(await swash('.bio-links li:has(> .bio-link[href*="starboard"])')).toBe("none");
     // home, prominent: a pill at the top, clear of the portrait
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");

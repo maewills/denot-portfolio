@@ -23,6 +23,9 @@ export type BioLink = {
   picture?: string;
   /** Else a mark on its left, bare (src/components/SocialIcon.tsx). */
   icon?: IconName;
+  /** A pumpkin sprig in its top left and bottom right corners, for a button
+   *  with no picture beside its words. */
+  floral?: boolean;
   /** The first button is drawn filled. */
   featured?: boolean;
   /** The newest Field Note, which the page adds itself: marked with a live dot. */
@@ -40,10 +43,10 @@ export const QR_PATH = "/links/denot-qr.svg";
 
 export const BIO_LINKS: BioLink[] = [
   { slot: 1, href: WORK_PATH, featured: true, label: "See my work", note: "Case studies, and the stories behind them" },
-  { slot: 3, href: ABOUT_PATH, label: "About me", note: "Founder, builder, designer, artist" },
-  { slot: 9, href: SERVICES_PATH, label: "Work with me", note: "Services, and how we can work together" },
+  { slot: 3, href: ABOUT_PATH, floral: true, label: "About me", note: "Founder, builder, designer, artist" },
+  { slot: 9, href: SERVICES_PATH, floral: true, label: "Work with me", note: "Services, and how we can work together" },
+  { slot: 7, href: `mailto:${PERSON.email}`, floral: true, label: "Say hello", note: PERSON.email },
+  { slot: 8, href: SPONSOR_PATH, icon: "kofi", label: "Sponsor my work", note: "Buy me a coffee, or sponsor a project" },
   { slot: 4, href: "https://www.starboardmanifest.com", picture: "/links/thumb-starboard.webp", label: "Starboard Manifest", note: "My daily vision board app" },
   { slot: 5, href: "https://deadgoodclub.com/", picture: "/links/thumb-dead-good-club.webp", label: "The Dead Good Club", note: "AI ethics, media literacy, attention health" },
-  { slot: 7, href: `mailto:${PERSON.email}`, picture: "/links/thumb-stamp.webp", label: "Say hello", note: PERSON.email },
-  { slot: 8, href: SPONSOR_PATH, icon: "kofi", label: "Sponsor my work", note: "Buy me a coffee, or sponsor a project" },
 ];

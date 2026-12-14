@@ -624,6 +624,46 @@
   min-height: 4.6rem;
   padding-left: 5.4rem;
 }
+/* A pumpkin sprig in two corners of a button with no picture (BioLink.floral),
+   the site's botanical corner, as on the book's pages */
+.bio-link-corner {
+  position: absolute;
+  z-index: 2;
+  width: 2.1rem;
+  height: 2.1rem;
+  pointer-events: none;
+  background: var(--color-pumpkin);
+  opacity: 0.85;
+  -webkit-mask: var(--orn-corner) center / contain no-repeat;
+  mask: var(--orn-corner) center / contain no-repeat;
+}
+.bio-link-corner-tl {
+  top: 6px;
+  left: 6px;
+}
+.bio-link-corner-br {
+  right: 6px;
+  bottom: 6px;
+  rotate: 180deg;
+}
+/* The swash dividing the site's own pages above from the buttons with a
+   picture, the places of their own, below */
+.bio-links li:not(:has(> [data-bio-pic])) + li:has(> [data-bio-pic]) {
+  padding-top: 2.6rem;
+}
+.bio-links li:not(:has(> [data-bio-pic])) + li:has(> [data-bio-pic])::before {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: 50%;
+  width: min(70%, 12rem);
+  aspect-ratio: 300 / 44;
+  translate: -50% 0;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-flourish) center / contain no-repeat;
+  mask: var(--orn-flourish) center / contain no-repeat;
+  animation: bio-fade 1s ease-out calc(var(--bio-deal) + 4 * var(--bio-step)) both;
+}
 .bio-link-pic {
   position: absolute;
   z-index: 2;
@@ -632,10 +672,10 @@
   left: 0.6rem;
   width: 3.9rem;
   height: calc(100% - 1.2rem);
-  border-radius: 9px;
-  object-fit: cover;
-  object-position: 50% 0;
-  border: 1px solid rgb(var(--k-26-15-2) / 0.15);
+  /* each place's own mark, drawn bare on the paper (the Starboard star,
+     the Dead Good Club ghost) */
+  object-fit: contain;
+  object-position: 50% 50%;
   transition:
     rotate 0.6s var(--bio-spring),
     scale 0.6s var(--bio-spring);
