@@ -2199,6 +2199,23 @@
 .pg-sponsor-actions .btn-secondary::before {
   content: none;
 }
+/* Each slip's pair: the way to back it, a primary button (ink, notched, as
+   everywhere), then the way to its case study, the secondary (pencilled) */
+.pg-sponsor-actions .btn-primary {
+  min-height: 2.75rem;
+  padding: 0.85rem 1.4rem;
+  line-height: 1.35;
+}
+.pg-sponsor-actions .btn-primary.btn-arrow {
+  padding-right: 1.4rem;
+}
+.pg-sponsor-actions .btn-primary .pencil-underline {
+  padding-bottom: 0;
+  background: none;
+}
+.pg-sponsor-actions .btn-primary svg {
+  flex: none;
+}
 .pg-sponsor-actions .btn-secondary svg {
   display: inline-block;
   margin-right: 0.5rem;

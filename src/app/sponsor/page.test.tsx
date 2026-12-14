@@ -87,7 +87,7 @@ describe("the Sponsor page", () => {
       ["mobilefreemondays", INVOLVED[1].url, DEFAULT_COPY["support.involved.mobilefreemondays"]],
     ]);
     // each card leads on to its case study
-    expect($("#deadgoodclub .pg-more-link")?.getAttribute("href")).toBe("/work/deadgoodclub");
+    expect($("#deadgoodclub .pg-sponsor-more")?.getAttribute("href")).toBe("/work/deadgoodclub");
     // a slip is narrow on a phone: every link in it carries its words in a
     // pencil line of their own, so a line they wrap onto is underlined too
     for (const link of $$(".pg-sponsor-actions a")) {
