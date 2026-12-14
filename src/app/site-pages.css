@@ -2702,37 +2702,33 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* a slip in the page's own colour (cards never take another): its edge a
-   hairline, the link-in-bio page's corners, no shadow,
-   and a pumpkin sprig in two corners, the site's botanical corner */
+/* no box, fill or line: the words, framed only by a sprig in two corners,
+   the site's botanical corner at the size the home page's intro card uses */
 .sv-card {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: clamp(1.6rem, 3.4vw, 2.4rem) clamp(1.8rem, 4vw, 2.75rem);
-  border: 1px solid rgb(var(--k-26-15-2) / 0.12);
-  border-radius: 10px 10px 2px 2px;
+  padding: clamp(2.6rem, 5vw, 3.6rem) clamp(2.4rem, 5vw, 4rem);
 }
 .sv-card::before,
 .sv-card::after {
   content: "";
   position: absolute;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: clamp(2.6rem, 5vw, 3.4rem);
+  height: clamp(2.6rem, 5vw, 3.4rem);
   pointer-events: none;
   background: var(--color-pumpkin);
-  opacity: 0.85;
   -webkit-mask: var(--orn-corner) center / contain no-repeat;
   mask: var(--orn-corner) center / contain no-repeat;
 }
 .sv-card::before {
-  top: 6px;
-  left: 6px;
+  top: 0;
+  left: 0;
 }
 .sv-card::after {
-  right: 6px;
-  bottom: 6px;
+  right: 0;
+  bottom: 0;
   rotate: 180deg;
 }
 .sv-card .sv-item-name {
