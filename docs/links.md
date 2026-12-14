@@ -36,7 +36,7 @@ reduced motion.
 | ---- | ------------ |
 | A mouse or pen | The layers move against it: the near tree swings furthest, the sky hardly at all, as when a head moves. It eases in rather than jumping. |
 | An Android phone | The same, from how it is tilted, measured from however it was held when the page opened. An iPhone asks permission for its tilt, and a link-in-bio page has no business asking, so on an iPhone the picture stays still. |
-| Scrolling | You walk into the picture: each layer rises and grows a touch by its depth, so the near tree passes you and the sky stays put. CSS ties this to the scroll (`animation-timeline: scroll()`); where a browser cannot, `BioMotion` does it. |
+| Scrolling | With a mouse or a trackpad, you walk into the picture: each layer rises and grows a touch by its depth, so the near tree passes you and the sky stays put. CSS ties this to the scroll (`animation-timeline: scroll()`); where a browser cannot, `BioMotion` does it. On a touch screen the picture holds still as the page scrolls over it: a finger scrolls the page off the browser's own thread, so the walk trailed it, and a phone's bars sliding away jolted every layer mid-swipe; it stuttered on phones until 14 December 2026. |
 
 ### The buttons
 
@@ -210,10 +210,13 @@ leaves live in one place, `src/lib/bio-scene/scene.json`, which the script and
   on every render, spread across the screen, near pieces larger and quicker.
 - `src/components/links/BioMotion.test.tsx`: the landscape follows a mouse
   (near layers furthest, eased, settling) and an Android tilt, but not a
-  finger or an iPhone; the scroll fallback only where CSS cannot; the lean;
+  finger or an iPhone; the scroll fallback only where CSS cannot, and never
+  on a touch screen; the pictures held ready to move only where something
+  moves them (`data-follow`); the lean;
   the ring of ink; nothing at all with reduced motion; letting go on unmount.
 - `e2e/site-pages.spec.ts`: on a phone, big buttons, the layers served and
-  never in the way of a tap, the ring of ink; on a desktop, the mouse and
+  never in the way of a tap, the ring of ink, the picture still under the
+  scroll; on a desktop, the mouse and
   scroll parallax measured in a real browser and the lean; with reduced
   motion, the still painting; with script off, the page reads in full.
 
@@ -228,5 +231,9 @@ leaves live in one place, `src/lib/bio-scene/scene.json`, which the script and
 - **The picture never moves on a phone.** On an iPhone that is by design (see
   Moving). On Android, check the phone reports its tilt at all (some
   browsers in privacy modes do not).
+- **The page stutters or flashes as a phone scrolls.** Something on the
+  picture moves with the scroll on a touch screen again, or the pictures are
+  held on the graphics chip where nothing moves them. Both are kept to a
+  mouse (`(pointer: fine)`) or a reported tilt (`data-follow`).
 - **The buttons never lean.** They lean only under a mouse or a pen
   (`(hover: hover) and (pointer: fine)`), and never with reduced motion.

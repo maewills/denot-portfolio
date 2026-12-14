@@ -31,7 +31,9 @@ type Orientation = typeof DeviceOrientationEvent & { requestPermission?: () => P
  * - the landscape follows the pointer, or on a phone that reports it without
  *   asking (Android), how the phone is tilted; near layers swing the most;
  * - where the browser cannot tie an animation to the scroll in CSS, it lifts
- *   the layers as the page scrolls (links.css does it everywhere else);
+ *   the layers as the page scrolls (links.css does it everywhere else), with
+ *   a mouse or a trackpad only: on a touch screen the picture holds still
+ *   under the scroll, as links.css says why;
  * - a button leans towards a mouse over it and catches the light where the
  *   mouse is;
  * - a press drops a ring of ink where the finger or the mouse came down.
@@ -52,6 +54,10 @@ export function BioMotion() {
       depth: Number(outer.style.getPropertyValue("--depth")) || 0,
     }));
     const cssScroll = typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: scroll()");
+    // Whether the layers walk with the scroll here (links.css: a mouse or a trackpad only)
+    const walks = window.matchMedia("(pointer: fine)").matches;
+    // Whether the script lifts them, where CSS cannot
+    const lifts = walks && !cssScroll;
     const target = { x: 0, y: 0 };
     const now = { x: 0, y: 0 };
     let progress = -1;
@@ -69,13 +75,11 @@ export function BioMotion() {
         now.x = target.x;
         now.y = target.y;
       }
-      const scrolled = cssScroll
-        ? 0
-        : scrollProgress(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
+      const scrolled = lifts ? scrollProgress(window.scrollY, document.documentElement.scrollHeight, window.innerHeight) : 0;
       for (const { outer, art, depth } of layers) {
         const shift = layerShift(depth, now, scrolled);
         if (art) art.style.transform = translate(shift.x, shift.y);
-        if (!cssScroll && scrolled !== progress) outer.style.transform = rise(shift.rise, shift.scale);
+        if (lifts && scrolled !== progress) outer.style.transform = rise(shift.rise, shift.scale);
       }
       progress = scrolled;
       if (!settled) request();
@@ -126,10 +130,13 @@ export function BioMotion() {
       request();
     };
 
+    // The pictures are kept ready to move only where something moves them (links.css)
+    if (walks || tiltOffered) scene.dataset.follow = "on";
+
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("mouseout", onLeave);
     if (tiltOffered) window.addEventListener("deviceorientation", onTilt);
-    if (!cssScroll) {
+    if (lifts) {
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll, { passive: true });
     }
@@ -180,6 +187,7 @@ export function BioMotion() {
       main.removeEventListener("pointerleave", onButtonLeave, { capture: true });
       main.removeEventListener("pointerdown", onPress);
       delete scene.dataset.motion;
+      delete scene.dataset.follow;
     };
   }, []);
 

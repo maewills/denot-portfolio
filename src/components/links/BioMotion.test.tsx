@@ -8,6 +8,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Rule } from "postcss";
+import { stylesheet } from "@/test/css";
 
 import { SCENE_LAYERS } from "@/lib/bio-scene/parallax";
 import { BioMotion } from "./BioMotion";
@@ -34,7 +36,8 @@ beforeEach(() => {
     matches:
       (query === "(prefers-reduced-motion: reduce)" && media.reduced) ||
       (query === "(pointer: coarse)" && media.coarse) ||
-      (query === "(hover: hover) and (pointer: fine)" && media.fine),
+      (query === "(hover: hover) and (pointer: fine)" && media.fine) ||
+      (query === "(pointer: fine)" && media.fine),
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -186,6 +189,41 @@ describe("BioMotion", () => {
     expect(outer("left").style.transform).toMatch(/scale\(1\.045/);
   });
 
+  it("on a touch screen, never lifts the layers with the scroll, even where CSS cannot", () => {
+    media = { reduced: false, coarse: true, fine: false };
+    cssScroll = false;
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 2000 });
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 2000 - window.innerHeight });
+    const added = vi.spyOn(window, "addEventListener");
+    mount();
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+    run();
+    expect(added.mock.calls.map(([type]) => type)).not.toContain("scroll");
+    for (const name of ["back", "left"]) expect(outer(name).style.transform).toBe("");
+    added.mockRestore();
+  });
+
+  it("keeps the pictures ready to move only where a mouse or a tilt moves them", () => {
+    // a mouse
+    mount();
+    expect(scene().dataset.follow).toBe("on");
+    act(() => root?.unmount());
+    root = undefined;
+    // an Android phone, which reports its tilt
+    media = { reduced: false, coarse: true, fine: false };
+    mount();
+    expect(scene().dataset.follow).toBe("on");
+    act(() => root?.unmount());
+    root = undefined;
+    // an iPhone, which would have to ask: nothing moves them, so none is held ready
+    (window.DeviceOrientationEvent as { requestPermission?: unknown }).requestPermission = vi.fn();
+    mount();
+    expect(scene().dataset.motion).toBe("on");
+    expect(scene().dataset.follow).toBeUndefined();
+  });
+
   it("follows an Android phone's tilt from however it was first held", () => {
     media = { reduced: false, coarse: true, fine: false };
     mount();
@@ -300,13 +338,43 @@ describe("BioMotion", () => {
       motion.render(<BioMotion />);
     });
     expect(sceneHere.dataset.motion).toBe("on");
+    expect(sceneHere.dataset.follow).toBe("on");
     act(() => motion?.unmount());
     expect(sceneHere.dataset.motion).toBeUndefined();
+    expect(sceneHere.dataset.follow).toBeUndefined();
     point("pointermove", { clientX: 0, clientY: 0 });
     run();
     expect(frames.size).toBe(0);
     const still = host.querySelector<HTMLElement>('[data-layer="left"] .bio-layer-art')!.style.transform;
     expect(still).toBe("");
     host.remove();
+  });
+});
+
+describe("the landscape's stylesheet, on a phone", () => {
+  const links = stylesheet("src/app/links/links.css");
+  /** Every rule that sets `prop`, as postcss nodes, with what holds them. */
+  const setting = (prop: string) => {
+    const found: Rule[] = [];
+    links.walkRules((node) => {
+      if (node.some((d) => d.type === "decl" && d.prop === prop)) found.push(node);
+    });
+    return found;
+  };
+
+  it("walks into the picture with the scroll for a mouse or a trackpad only", () => {
+    // every rule that ties the layers to the scroll sits under (pointer: fine)
+    const walking = setting("animation-timeline");
+    expect(walking.length).toBeGreaterThan(0);
+    for (const node of walking) {
+      const conditions: string[] = [];
+      for (let up = node.parent; up && up.type !== "root"; up = up.parent) if (up.type === "atrule") conditions.push(`${(up as { name: string }).name} ${(up as { params: string }).params}`);
+      expect(conditions, node.selector).toContain("media (pointer: fine)");
+    }
+  });
+
+  it("holds the pictures on the graphics chip only where something moves them", () => {
+    const art = setting("will-change").filter((node) => node.selector.includes(".bio-layer-art"));
+    expect(art.map((node) => node.selector)).toEqual(['.bio-scene[data-follow="on"] .bio-layer-art']);
   });
 });
