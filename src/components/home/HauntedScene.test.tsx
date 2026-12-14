@@ -10,7 +10,7 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const night = vi.hoisted(() => ({ loaded: false, stop: vi.fn(), start: vi.fn(), pointer: vi.fn(), resize: vi.fn() }));
+const night = vi.hoisted(() => ({ loaded: false, stop: vi.fn(), start: vi.fn(), pointer: vi.fn(), resize: vi.fn(), drawing: vi.fn() }));
 vi.mock("./haunted-night", () => {
   night.loaded = true;
   return { startNight: night.start };
@@ -108,7 +108,8 @@ describe("the night itself", () => {
 
   beforeEach(() => {
     night.loaded = false;
-    night.start.mockReset().mockReturnValue({ stop: night.stop, pointer: night.pointer, resize: night.resize });
+    night.start.mockReset().mockReturnValue({ stop: night.stop, pointer: night.pointer, resize: night.resize, drawing: night.drawing });
+    night.drawing.mockReset();
     night.pointer.mockReset();
     night.resize.mockReset();
     night.stop.mockReset();
@@ -155,6 +156,41 @@ describe("the night itself", () => {
     expect(added.mock.calls.map(([type]) => type)).toEqual(expect.arrayContaining(["resize", "mousemove"]));
     expect(night.start).not.toHaveBeenCalled();
     added.mockRestore();
+  });
+
+  it("draws only while the canvas is on screen: scrolled past the hero it rests, and wakes as it comes back", async () => {
+    withWebGL();
+    const watching: { cb: IntersectionObserverCallback; seen: Element[]; gone: boolean }[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        me: { cb: IntersectionObserverCallback; seen: Element[]; gone: boolean };
+        constructor(cb: IntersectionObserverCallback) {
+          this.me = { cb, seen: [], gone: false };
+          watching.push(this.me);
+        }
+        observe(el: Element) {
+          this.me.seen.push(el);
+        }
+        disconnect() {
+          this.me.gone = true;
+        }
+      },
+    );
+    const canvas = hydrate();
+    expect(watching).toHaveLength(1);
+    expect(watching[0].seen).toEqual([canvas]);
+    const tell = (isIntersecting: boolean) => watching[0].cb([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+    // scrolled away before three.js came: the night starts at rest
+    tell(false);
+    await act(async () => {});
+    expect(night.drawing.mock.calls).toEqual([[false]]);
+    tell(true);
+    tell(false);
+    expect(night.drawing.mock.calls).toEqual([[false], [true], [false]]);
+    act(() => root!.unmount());
+    root = undefined;
+    expect(watching[0].gone).toBe(true);
   });
 
   it("does not start a night for a canvas already gone by the time it loads", async () => {

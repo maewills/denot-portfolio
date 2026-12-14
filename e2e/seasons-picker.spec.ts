@@ -558,9 +558,10 @@ test.describe("the picker", () => {
     // On, away from the landscapes: the bulb flickers alight and throws
     // sparkles, the page goes to the nearer landscape (the hero, 900 px
     // up), and there the bulb's light breathes on its own lines.
-    const halo = festive.locator(".festive-lamp");
+    const lamp = festive.locator(".festive-lamp");
+    const halo = festive.locator(".festive-halo");
     await expect(festive).not.toHaveAttribute("data-on-landscape");
-    const quiet = await halo.evaluate((el) => getComputedStyle(el).filter);
+    const quiet = await lamp.evaluate((el) => getComputedStyle(el).filter);
     await festive.click();
     await expect(festive).toHaveAttribute("aria-checked", "true");
     await expect(html(page)).toHaveAttribute("data-deco", "on");
@@ -568,7 +569,10 @@ test.describe("the picker", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5_000 }).toBe(0);
     await expect(festive).toHaveAttribute("data-on-landscape", "");
     await expect(halo).toHaveCSS("animation-name", "festive-breathe-on");
-    expect(await halo.evaluate((el) => getComputedStyle(el).filter)).not.toBe(quiet);
+    await expect(festive.locator(".festive-shine")).toHaveCSS("animation-name", "festive-twinkle");
+    // the lamp itself lit, and still: only the layers round it move
+    expect(await lamp.evaluate((el) => getComputedStyle(el).filter)).not.toBe(quiet);
+    await expect(lamp).toHaveCSS("animation-name", "none");
     await expect(glyph).toHaveCSS("animation-name", "festive-flicker");
     await festive.hover();
     await expect(tip).toHaveText(DEFAULT_COPY["nav.season.glow.remove"]);
@@ -593,7 +597,7 @@ test.describe("the picker", () => {
     await returning(page);
     await page.goto("/");
     const festive = bulb(page);
-    const halo = festive.locator(".festive-lamp");
+    const halo = festive.locator(".festive-halo");
     // on the hero, off: a soft warm light swells round it, to say there is glow to add
     await expect(festive).toHaveAttribute("data-on-landscape", "", { timeout: 15_000 });
     await expect(halo).toHaveCSS("animation-name", "festive-breathe-off");

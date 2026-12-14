@@ -10,7 +10,7 @@ import sharp from "sharp";
 import { GROUND_ART, GROUND_ART_SEASONS, PILE_STRIP, glowCeiling, glowClearance, groundArtSrc, type Standing, type Tuft } from "./ground";
 import { SEASONS } from "../season";
 import { CIRCUITS } from "./lights";
-import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, landMap, sparkle, spreadOnFoliage } from "./scene";
+import { CANDLE_CYCLE, GLITTER_CYCLE, GLOW_REACH, LANTERN_GAP, LANTERN_SWAY, drawScene, ellipseDistance, eyeGlow, eyeGlowReach, landMap, sparkle, spreadOnFoliage } from "./scene";
 import { FALLING_ART } from "./sprites";
 import { TRUNK_COLS, TRUNK_ROWS } from "./trunks";
 import { ABOUT_LANDSCAPE, BAT_ART, BLOSSOM_ART, HERO_LANDSCAPE, MASK_COLS, MASK_ROWS, PETAL_ART, PUMPKIN_ART, PUMPKIN_GLOW_ART, type Landscape } from "./scenery";
@@ -168,6 +168,39 @@ describe("spreadOnFoliage", () => {
 describe("drawScene", () => {
   it("draws nothing into an unmeasured box", () => {
     expect(drawScene("winter", HERO_LANDSCAPE, "t", 0, 0)).toBe("");
+  });
+
+  it("autumn: the eyes' glow is a gradient, never a blur, so a blink redraws no filter on a phone", () => {
+    for (const [, land] of LANDS) {
+      for (const [w, h] of BOXES) {
+        const html = String(drawScene("autumn", land, "t", w, h));
+        const eyes = [...html.matchAll(/<g class="season-eyes"[^>]*>([\s\S]*?)<\/g><\/g><\/g>/g)].map((m) => m[1]);
+        expect(eyes.length, `${w}x${h}`).toBe(land.eyes.length);
+        for (const [i, inside] of eyes.entries()) {
+          expect(inside, `${w}x${h}`).not.toContain("filter=");
+          expect(inside, `${w}x${h}`).toContain(`fill="url(#t-eye-glow-${i})"`);
+          expect(html, `${w}x${h}`).toContain(`<radialGradient id="t-eye-glow-${i}">`);
+        }
+      }
+    }
+  });
+
+  it("autumn: the eyes' glow looks as the blurred disc did: half strength amber inside, a quarter at its edge, gone at its reach", () => {
+    const unit = 1.3;
+    const R = 6 * unit;
+    const stops = [...eyeGlow("g", R, unit).matchAll(/<stop offset="([\d.]+)" stop-color="#f6b53c" stop-opacity="([\d.]+)"\/>/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const reach = eyeGlowReach(R, unit);
+    expect(reach).toBeCloseTo(R * 3.6 + 12 * unit, 6);
+    expect(stops[0]).toEqual([0, 0.5]);
+    expect(stops.at(-1)).toEqual([1, 0]);
+    // at the disc's edge, half of the fill's 0.5
+    const edge = stops.find(([offset]) => Math.abs(offset - (R * 3.6) / reach) < 0.002)!;
+    expect(edge[1]).toBeCloseTo(0.25, 2);
+    // fading all the way out, never brightening
+    for (let i = 1; i < stops.length; i++) {
+      expect(stops[i][0]).toBeGreaterThan(stops[i - 1][0]);
+      expect(stops[i][1]).toBeLessThanOrEqual(stops[i - 1][1]);
+    }
   });
 
   it("autumn: one pair of small glowing eyes in the hero's trees, and one in the band's", () => {

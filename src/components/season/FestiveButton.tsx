@@ -23,6 +23,18 @@ export const BULB_GLYPH = (
   </>
 );
 
+/** The bulb's outline alone, glass and base, with no rays or filament: what
+ *  its breathing light is drawn from (`.festive-halo`, seasons.css). */
+const BULB_OUTLINE = (
+  <>
+    <path d="M9.2 17.2c0-2.3-3.4-3.9-3.4-7.6a6.2 6.2 0 0 1 12.4 0c0 3.7-3.4 5.3-3.4 7.6Z" />
+    <path d="M9.4 19.4h5.2M10.2 21.6h3.6" />
+  </>
+);
+
+/** The rays alone, for the layer that twinkles over the lit bulb (`.festive-shine`). */
+const BULB_RAYS = <path d="M12 1.6v1.6M4.7 4.6l1.1 1.1M19.3 4.6l-1.1 1.1M2.4 10.2h1.5M20.1 10.2h1.5" />;
+
 /** The window's spans of the page's landscapes, in the page's order. */
 function landscapeSpans(): { el: HTMLElement; span: Span }[] {
   return [...document.querySelectorAll<HTMLElement>(LANDSCAPE)].map((el) => {
@@ -67,6 +79,13 @@ export function scrolledPast(el: Element): boolean {
  * view the bulb breathes: lit and glowing when the glow is on, a soft warm
  * light round it when it is off, to say there is glow to add. With reduced
  * motion it holds still, and the page jumps rather than glides.
+ *
+ * The breath is drawn once and only faded in and out: its light is a layer
+ * of its own behind the bulb (`.festive-halo`), its twinkling rays one over
+ * it (`.festive-shine`), and only their opacity moves, which a phone's
+ * graphics chip does by itself, with no repaint. Until 14 December 2026 the
+ * breath moved the bulb's drop-shadows, which redrew it every frame and
+ * made the home page stutter on a phone.
  *
  * Where a page marks a part of itself `data-festive-nudge` (the home page's
  * storybook), the bulb pulses twice once the visitor has scrolled past
@@ -170,10 +189,22 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
         if (event.target === event.currentTarget && event.animationName === "festive-nudge") setNudging(false);
       }}
     >
+      {/* its breathing light, behind it: a soft glow on the glyph's own lines, faded in and out */}
+      <span className="festive-halo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {BULB_OUTLINE}
+        </svg>
+      </span>
       {/* its light: a glow that follows the glyph's own lines, never a round behind it */}
       <span className="festive-lamp" aria-hidden="true">
         <svg className="festive-bulb" viewBox="0 0 24 24" aria-hidden="true">
           {BULB_GLYPH}
+        </svg>
+      </span>
+      {/* its rays as they twinkle, lit, on a landscape: over it, faded in and out */}
+      <span className="festive-shine" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {BULB_RAYS}
         </svg>
       </span>
       {/* What pressing it does, to a pointer resting on it or the keyboard's focus */}

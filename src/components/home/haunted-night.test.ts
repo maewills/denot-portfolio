@@ -116,6 +116,32 @@ describe("startNight", () => {
     expect(cancelAnimationFrame).toHaveBeenCalledWith(1);
   });
 
+  it("rests while it is not drawing: no frames asked for, none drawn, until it draws again", () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", vi.fn((frame: FrameRequestCallback) => frames.push(frame)));
+    const night = startNight(document.createElement("canvas"), true)!;
+    // drawing from the start, each frame asking for the next
+    expect(frames).toHaveLength(1);
+    frames.shift()!(0);
+    expect(frames).toHaveLength(1);
+    // held still: the frame it had asked for is called off, and no more are asked for
+    night.drawing(false);
+    expect(cancelAnimationFrame).toHaveBeenCalledTimes(1);
+    frames.length = 0;
+    night.drawing(false);
+    expect(frames).toHaveLength(0);
+    // back on screen: one frame, and on from there; asking twice starts no second loop
+    night.drawing(true);
+    night.drawing(true);
+    expect(frames).toHaveLength(1);
+    frames.shift()!(0);
+    expect(frames).toHaveLength(1);
+    // stopped, a frame already on its way asks for no more
+    night.stop();
+    frames.shift()!(0);
+    expect(frames).toHaveLength(0);
+  });
+
   it("listens to nothing itself: the scene hands it the pointer and the window's size", () => {
     const added = vi.spyOn(window, "addEventListener");
     const night = startNight(document.createElement("canvas"), false)!;

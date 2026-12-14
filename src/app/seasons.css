@@ -402,6 +402,7 @@ nav[data-paper] .season-picker {
 }
 /* Its light: a glow on the glyph's own lines, never a round behind it */
 .festive-lamp {
+  position: relative;
   display: grid;
   place-items: center;
   filter: var(--edge);
@@ -491,32 +492,95 @@ nav[data-paper] .season-picker {
 /* On a landscape (the hero, the "How we work" band), where the glow is
    drawn, the bulb breathes. Off, a soft warm light swells on its lines and
    ebbs, to say there is glow to add; on, its lamplight swells brighter and
-   its rays twinkle. */
-.festive-button[data-on-landscape] .festive-lamp {
+   its rays twinkle.
+
+   Each breath is drawn once and only faded: the light is a layer of its
+   own behind the bulb (.festive-halo, its outline in lamplight, blurred),
+   the twinkling rays a layer over it (.festive-shine, with the lit bulb's
+   own light on them), and the keyframes move nothing but their opacity,
+   which the graphics chip does by itself, with no repaint and nothing on
+   the page's own thread. Until 14 December 2026 the breath animated the
+   lamp's drop-shadows, which redrew the bulb every frame, for as long as a
+   landscape was in view, from the moment the home page opened, and made
+   it stutter on a phone. Neither layer sits inside .festive-lamp, whose
+   filter would otherwise run again each frame over them. */
+.festive-halo,
+.festive-shine {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+.festive-halo svg,
+.festive-shine svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 50% 92%;
+  transition: rotate 0.25s;
+}
+@media (min-width: 768px) {
+  .festive-halo svg,
+  .festive-shine svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (hover: hover) {
+  .festive-button:hover :is(.festive-halo, .festive-shine) svg {
+    rotate: -8deg;
+  }
+}
+/* off: the warm light the old breath swelled to, drop-shadow(0 0 5px), as
+   a blur of the outline in lamplight (a drop-shadow's radius is twice its
+   blur's) */
+.festive-halo svg {
+  fill: rgb(var(--lamp) / 0.95);
+  stroke: rgb(var(--lamp) / 0.95);
+  stroke-width: 1.5;
+  filter: blur(2.5px);
+}
+/* on: what the old breath added at its height, a stronger lamplight and a
+   wider ring of the season's colour */
+.festive-button[aria-checked="true"] .festive-halo svg {
+  fill: rgb(var(--lamp));
+  stroke: rgb(var(--lamp));
+  filter: blur(1.5px) drop-shadow(0 0 7px color-mix(in srgb, var(--season-accent) 75%, transparent));
+}
+.festive-shine svg {
+  stroke: var(--season-accent);
+  stroke-width: 1.5;
+  filter: var(--edge) drop-shadow(0 0 4px rgb(var(--lamp) / 0.9));
+}
+.festive-button[data-on-landscape] .festive-halo {
   animation: festive-breathe-off 2.8s ease-in-out infinite;
 }
-.festive-button[data-on-landscape][aria-checked="true"] .festive-lamp {
+.festive-button[data-on-landscape][aria-checked="true"] .festive-halo {
   animation: festive-breathe-on 2.8s ease-in-out infinite;
 }
-.festive-button[data-on-landscape][aria-checked="true"] .festive-rays {
+/* lit on a landscape, the twinkling rays stand in for the glyph's own */
+.festive-button[data-on-landscape][aria-checked="true"] .festive-shine {
   animation: festive-twinkle 2.8s ease-in-out infinite;
+}
+.festive-button[data-on-landscape][aria-checked="true"] .festive-bulb .festive-rays {
+  opacity: 0;
+  transition: none;
 }
 .festive-button[data-on-landscape]:not([aria-checked="true"]) {
   color: var(--color-ink);
 }
 @keyframes festive-breathe-off {
-  0%, 100% { filter: var(--edge) drop-shadow(0 0 0 rgb(var(--lamp) / 0)); }
-  50% { filter: var(--edge) drop-shadow(0 0 5px rgb(var(--lamp) / 0.95)); }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 @keyframes festive-breathe-on {
-  0%, 100% {
-    filter: var(--edge) drop-shadow(0 0 4px rgb(var(--lamp) / 0.9))
-      drop-shadow(0 0 9px color-mix(in srgb, var(--season-accent) 55%, transparent));
-  }
-  50% {
-    filter: var(--edge) drop-shadow(0 0 6px rgb(var(--lamp) / 1))
-      drop-shadow(0 0 14px color-mix(in srgb, var(--season-accent) 75%, transparent));
-  }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.8; }
 }
 @keyframes festive-twinkle {
   0%, 100% { opacity: 1; }
@@ -1264,9 +1328,9 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   .season-picker[data-inviting]::after,
   .season-turn[data-turning] .season-turn-glyphs > span,
   .festive-button[aria-checked="true"] .festive-bulb,
-  .festive-button[data-on-landscape] .festive-lamp,
-  .festive-button[data-on-landscape][aria-checked="true"] .festive-lamp,
-  .festive-button[data-on-landscape][aria-checked="true"] .festive-rays,
+  .festive-button[data-on-landscape] .festive-halo,
+  .festive-button[data-on-landscape][aria-checked="true"] .festive-halo,
+  .festive-button[data-on-landscape][aria-checked="true"] .festive-shine,
   .festive-button[data-nudging],
   .festive-button[data-nudging] .festive-lamp {
     animation: none;
@@ -1275,6 +1339,8 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   .festive-bulb,
   .festive-bulb *,
   .festive-lamp,
+  .festive-halo svg,
+  .festive-shine svg,
   .season-glyph,
   .season-dot,
   .season-turn {
@@ -1286,6 +1352,10 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   /* on a landscape, a steady warm light on the bulb's lines while it is off */
   .festive-button[data-on-landscape]:not([aria-checked="true"]) .festive-lamp {
     filter: var(--edge) drop-shadow(0 0 4px rgb(var(--lamp) / 0.8));
+  }
+  /* lit on a landscape, the glyph keeps its own rays, steady: no layer twinkles over it */
+  .festive-button[data-on-landscape][aria-checked="true"] .festive-bulb .festive-rays {
+    opacity: 1;
   }
   .season-firefly { opacity: 0.9; }
   /* still: the dew is there with its point of light, it just doesn't glitter */

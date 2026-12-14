@@ -10,6 +10,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_COPY } from "@/lib/copy/site-copy";
+import { keyframes, media, rules, styleOf, stylesheet } from "@/test/css";
 
 vi.mock("@/lib/analytics", () => ({ EVENTS: {}, track: vi.fn() }));
 const scrolledTo = vi.hoisted(() => [] as { top: number; instant: boolean }[]);
@@ -239,6 +240,62 @@ describe("the glow's lightbulb", () => {
     button = render();
     scroll();
     expect(nudging(button)).toBe(false);
+  });
+});
+
+describe("its breath, on a phone", () => {
+  const seasons = stylesheet("src/app/seasons.css");
+  /** What a phone's graphics chip moves by itself, with no repaint. */
+  const COMPOSITED = new Set(["opacity", "transform", "scale", "translate", "rotate"]);
+
+  it("is a light behind the bulb and rays over it, each a layer of its own outside the lamp's filter", () => {
+    const button = render();
+    const lamp = button.querySelector(".festive-lamp")!;
+    const halo = button.querySelector(".festive-halo")!;
+    const shine = button.querySelector(".festive-shine")!;
+    // children of the button, behind and over the lamp, never inside its filter
+    expect([...button.children].indexOf(halo)).toBeLessThan([...button.children].indexOf(lamp));
+    expect([...button.children].indexOf(shine)).toBeGreaterThan([...button.children].indexOf(lamp));
+    expect(lamp.contains(halo) || lamp.contains(shine)).toBe(false);
+    for (const layer of [halo, shine]) {
+      expect(layer.getAttribute("aria-hidden")).toBe("true");
+      expect(layer.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 24 24");
+    }
+    // the light is the bulb's outline (glass and base); the shine its rays alone
+    const glass = button.querySelector(".festive-glass")!.getAttribute("d");
+    expect([...halo.querySelectorAll("path")].map((path) => path.getAttribute("d"))).toContain(glass);
+    expect(shine.querySelector("path")!.getAttribute("d")).toBe(button.querySelector(".festive-rays")!.getAttribute("d"));
+  });
+
+  it("moves nothing but opacity: no infinite animation of the bulb's repaints it, as its drop-shadows did", () => {
+    const looping = rules(seasons).filter(({ selector, declarations }) => selector.includes("festive") && /infinite/.test(declarations.animation ?? ""));
+    // the light off and on, and the rays
+    expect(looping.map(({ selector }) => selector).join(" ")).toMatch(/festive-halo[\s\S]*festive-halo[\s\S]*festive-shine/);
+    for (const { selector, declarations } of looping) {
+      expect(selector, "never on the lamp, whose filter would run again each frame").not.toMatch(/festive-(lamp|bulb)|festive-rays/);
+      const name = declarations.animation.split(/\s+/)[0];
+      const moved = new Set(keyframes(seasons, name).flatMap(({ declarations: frame }) => Object.keys(frame)));
+      expect([...moved].filter((prop) => !COMPOSITED.has(prop)), `${selector}: ${name}`).toEqual([]);
+    }
+    // each layer kept on the chip, ready to fade, and unseen until it does
+    for (const layer of [".festive-halo", ".festive-shine"]) {
+      const style = styleOf(seasons, layer);
+      expect(style["will-change"]).toBe("opacity");
+      expect(style.opacity).toBe("0");
+      expect(style.position).toBe("absolute");
+    }
+  });
+
+  it("holds still with reduced motion: no layer fades, and the lit bulb keeps its own rays", () => {
+    const still = media(seasons, "(prefers-reduced-motion: reduce)");
+    const stopped = rules(still).filter(({ declarations }) => declarations.animation === "none").flatMap(({ selector }) => selector.split(",").map((one) => one.trim()));
+    expect(stopped).toEqual(expect.arrayContaining([
+      ".festive-button[data-on-landscape] .festive-halo",
+      '.festive-button[data-on-landscape][aria-checked="true"] .festive-halo',
+      '.festive-button[data-on-landscape][aria-checked="true"] .festive-shine',
+    ]));
+    const rays = rules(still).find(({ selector }) => selector === '.festive-button[data-on-landscape][aria-checked="true"] .festive-bulb .festive-rays');
+    expect(rays?.declarations.opacity).toBe("1");
   });
 });
 
