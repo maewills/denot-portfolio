@@ -72,9 +72,15 @@ the stamp). Sponsor has Ko-fi's cup, bare, its heart in Ko-fi's red
 - **Home** is a dark pill in the top left corner, the stamp and "Home ·
   denot.app" (`links.ui.homeTop`), turning pumpkin under the mouse. On a
   phone the card starts under it, so it never covers the portrait.
-- **The QR code** under her profiles opens denot.app's home page, to show
-  someone in person (`public/links/denot-qr.svg`, drawn by `npm run
-  links:qr`; `links.ui.qr.title`, `.note`, `.alt`). A wallet pass (Apple or
+- **The QR code** under her profiles opens this page, denot.app/links, to
+  show someone in person (`public/links/denot-qr.svg`, drawn by `npm run
+  links:qr`; `links.ui.qr.title`, `.note`, `.alt`). Beside it, **Save my
+  contact** (`links.ui.vcard`) downloads her contact card,
+  `public/links/megan-aileen-williams.vcf`, served as `text/vcard`
+  (next.config.ts), so a phone offers to add it to its contacts. It began as
+  her Gravatar export: its link moved to denot.app, her address cut to
+  London. Every field in it is public; `src/lib/site/vcard.test.ts` holds it
+  to the fields she agreed to. A wallet pass (Apple or
   Google Wallet) would need an Apple Developer account and a Google Wallet
   issuer account to sign it; there is none yet.
 - **Her profiles**, ringed in ink, swell with pumpkin from the middle under the mouse, the

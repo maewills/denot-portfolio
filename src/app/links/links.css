@@ -1023,6 +1023,32 @@
   font-weight: 500;
   line-height: 1.15;
 }
+.bio-qr-save {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.2rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+@media (hover: hover) {
+  .bio-qr-save:hover {
+    background: var(--color-pumpkin);
+  }
+}
+.bio-qr-save:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+}
 .bio-qr-note {
   max-width: 13rem;
   font-size: 0.78rem;

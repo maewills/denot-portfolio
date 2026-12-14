@@ -32,8 +32,8 @@ export type BioLink = {
 };
 
 /**
- * The QR code under the buttons: denot.app's home page, to show someone in
- * person. Drawn by `npm run links:qr` (scripts/links-qr.mjs); a test holds it
+ * The QR code under the buttons: this page, denot.app/links, to show someone
+ * in person. Drawn by `npm run links:qr` (scripts/links-qr.mjs); a test holds it
  * to the site's address.
  */
 export const QR_PATH = "/links/denot-qr.svg";

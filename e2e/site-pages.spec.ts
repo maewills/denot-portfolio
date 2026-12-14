@@ -817,7 +817,17 @@ test.describe("the link-in-bio page on a phone", () => {
     expect(pill.height).toBeGreaterThanOrEqual(36);
     // and the QR code for the site, named for a screen reader
     await expect(page.locator(".bio-qr img")).toHaveAttribute("src", "/links/denot-qr.svg");
-    await expect(page.locator(".bio-qr img")).toHaveAccessibleName("QR code for denot.app");
+    await expect(page.locator(".bio-qr img")).toHaveAccessibleName("QR code for denot.app/links");
+    // and her contact card, to save, served as a vCard
+    const save = page.locator("[data-bio-vcard]");
+    await expect(save).toHaveText("Save my contact");
+    await expect(save).toHaveAttribute("href", "/links/megan-aileen-williams.vcf");
+    await expect(save).toHaveAttribute("download", /\.vcf$/);
+    const card = await page.request.get("/links/megan-aileen-williams.vcf");
+    expect(card.status()).toBe(200);
+    expect(card.headers()["content-type"]).toContain("text/vcard");
+    expect(await card.text()).toContain("FN:Megan Aileen Williams");
+    expect((await save.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     for (const box of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThan(300);

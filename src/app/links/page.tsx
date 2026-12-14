@@ -22,6 +22,7 @@ import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { BioLink } from "@/lib/site/links";
 import { LINKS_PATH, PERSON } from "@/lib/site/person";
 import { QR_PATH } from "@/lib/site/links";
+import { VCARD_PATH } from "@/lib/site/vcard";
 
 /** The words and the newest Field Note come from Notion, read at most once a minute. */
 export const revalidate = 60;
@@ -162,6 +163,9 @@ export default async function LinksPage() {
           <figcaption>
             <span className="bio-qr-title">{t("links.ui.qr.title")}</span>
             <span className="bio-qr-note">{t("links.ui.qr.note")}</span>
+            <a className="bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
+              {t("links.ui.vcard")}
+            </a>
           </figcaption>
         </figure>
 
