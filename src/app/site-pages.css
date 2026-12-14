@@ -2488,16 +2488,21 @@
   list-style: none;
   counter-reset: offer;
 }
-/* each offer a ledger entry, ruled off from the one before by a dotted line */
+/* each offer an entry, set off from the one before by the site's flourish, not a rule */
 .sv-offer {
-  padding: 2rem 0 2.25rem;
-  border-top: 2px dotted rgb(var(--k-26-15-2) / 0.35);
+  padding: 0 0 2.25rem;
   counter-increment: offer;
   scroll-margin-top: 6rem;
 }
-.sv-offer:first-child {
-  padding-top: 0;
-  border-top: 0;
+.sv-offer + .sv-offer::before {
+  content: "";
+  display: block;
+  width: 9rem;
+  aspect-ratio: 300 / 44;
+  margin: 0 0 2rem;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-flourish) center / contain no-repeat;
+  mask: var(--orn-flourish) center / contain no-repeat;
 }
 .sv-offer-title {
   margin-bottom: 0.4rem;
@@ -2528,14 +2533,13 @@
   font-size: 1rem;
   line-height: 1.6;
 }
-/* price, timeline and what is needed, side by side in one ruled strip */
+/* price, timeline and what is needed, side by side in one strip */
 .sv-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 2.5rem;
-  margin: 1rem 0 0;
-  padding: 0.85rem 0;
-  border-block: 1px solid var(--color-rule);
+  margin: 1.1rem 0 0;
+  padding: 0;
 }
 .sv-facts div {
   flex: 0 1 auto;
@@ -2563,26 +2567,24 @@
   color: var(--k-6b5030);
   text-wrap: pretty;
 }
-/* What you get, folded shut: an accordion row between two hairlines, its
-   italic pumpkin + turning to a - when open; inside, the list hangs off a
+/* What you get, folded shut: an accordion row, its words underlined in
+   pencil and an italic pumpkin + beside them, turning to a - when open; inside, the list hangs off a
    margin line with a pumpkin thread, each line marked with a numeral, as the
    home page's builds */
 .sv-fold {
-  margin-top: 1.25rem;
-  border-block: 1px solid var(--color-rule);
+  margin-top: 0.9rem;
 }
-/* straight after the facts, their bottom rule is the row's top */
-.sv-facts + .sv-fold {
-  margin-top: 0;
-  border-top: 0;
+.sv-fold-words {
+  padding-bottom: 0.2em;
+  background: var(--orn-pencil-line) left bottom / 100% 0.3em no-repeat;
 }
 .sv-fold-button {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-start;
+  gap: 0.6rem;
   min-height: 2.75rem;
-  padding: 0.75rem 0;
+  padding: 0.5rem 0;
   font-family: var(--font-display);
   font-size: 1.2rem;
   font-weight: 300;
@@ -2616,7 +2618,7 @@
   }
 }
 .sv-fold-inner {
-  padding: 0.25rem 0 1.25rem;
+  padding: 0.5rem 0 0.25rem;
 }
 .sv-label {
   display: block;
