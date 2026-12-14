@@ -176,7 +176,7 @@ export default async function LinksPage() {
             <span className="bio-qr-title">{t("links.ui.qr.title")}</span>
             <span className="bio-qr-note">{t("links.ui.qr.note")}</span>
             <a className="btn btn-secondary bio-qr-save" href={VCARD_PATH} download="megan-aileen-williams.vcf" data-bio-vcard="">
-              {t("links.ui.vcard")}
+              <span className="pencil-underline">{t("links.ui.vcard")}</span>
             </a>
           </figcaption>
         </figure>
