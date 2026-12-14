@@ -1838,7 +1838,7 @@ html[data-menu="open"] .cookie-pocket {
   color: var(--color-ink);
   background: var(--color-slip);
   border-radius: 12px 12px 2px 2px;
-  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: var(--shadow-small);
 }
 .slip-head {
   padding: 0.6rem 0 0.45rem;
@@ -1913,9 +1913,7 @@ html[data-menu="open"] .cookie-pocket {
   padding: 1.1rem 1.1rem 1.2rem;
   background: linear-gradient(180deg, var(--k-e3cf9d), var(--color-paper-dark));
   border-radius: 2px;
-  box-shadow:
-    0 -3px 6px -3px rgb(var(--k-26-15-2) / 0.35),
-    0 2px 5px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: var(--shadow-small);
 }
 .pocket-front .bookplate {
   width: 5.6rem;
@@ -1925,7 +1923,7 @@ html[data-menu="open"] .cookie-pocket {
   padding: 0.8rem 1rem 0.7rem;
   background: var(--k-f1ece6);
   border-radius: 7px;
-  box-shadow: 0 1px 2px rgb(var(--k-74-59-50) / 0.3);
+  box-shadow: var(--shadow-small);
   transform: rotate(-0.6deg);
 }
 .pocket-label p {
@@ -1945,6 +1943,22 @@ html[data-menu="open"] .cookie-pocket {
   .footer-strip {
     padding-top: 4.75rem;
   }
+}
+
+:root {
+  /* The site's one shadow, the storybook's (the home page's Selected Work
+     book): soft, close under the thing and no wider than it. Every page,
+     card, picture and panel that casts a shadow casts this one; small paper
+     (a slip, a label, a clasp) the same at a smaller size; a cut-out shape
+     (a pocket, a bookmark, an oval frame) the same as a filter, which
+     follows its outline; a panel that slides in from the side, the same
+     turned to its edge. Glows (a lamp, the moon, a firefly) are light, not
+     shadow, and keep their own. card-shadows.test.ts holds every sheet to
+     these. */
+  --shadow: 0 26px 36px -30px rgb(var(--k-40-20-4) / 0.75);
+  --shadow-small: 0 8px 12px -8px rgb(var(--k-40-20-4) / 0.5);
+  --shadow-drop: drop-shadow(0 10px 10px rgb(var(--k-40-20-4) / 0.22));
+  --shadow-side: -26px 0 36px -30px rgb(var(--k-40-20-4) / 0.75);
 }
 
 /* The footer's dark band, as the book's endpaper: drawn in the paper colour */
@@ -2316,7 +2330,7 @@ html[data-menu="open"] .cookie-pocket {
   width: auto;
   max-width: 500px;
   margin: 0 auto;
-  filter: drop-shadow(0 10px 22px rgb(var(--k-26-15-2) / 0.28));
+  filter: var(--shadow-drop);
 }
 html[data-consent="unset"] .cookie-pocket[data-first],
 .cookie-pocket[data-open] {
@@ -2660,7 +2674,7 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
      same, at rest and pointed at */
   box-shadow:
     inset 10px 0 28px rgb(var(--k-26-15-2) / 0.07),
-    0 26px 36px -30px rgb(var(--k-40-20-4) / 0.75);
+    var(--shadow);
   transition: transform 0.5s var(--ease-out-expo);
 }
 .fn-card-link:has(.fn-card-cover) .book-corner-tl {
@@ -2889,7 +2903,7 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
   padding: 8px;
   background: var(--k-f6ead0);
   border: 1px solid rgb(var(--k-139-69-19) / 0.22);
-  box-shadow: 0 10px 30px rgb(var(--k-74-59-50) / 0.18);
+  box-shadow: var(--shadow);
   transform: rotate(-0.35deg);
 }
 .fn-signoff {
@@ -3349,7 +3363,7 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
   padding: 6px;
   background: var(--k-f6ead0);
   border: 1px solid rgb(var(--k-139-69-19) / 0.22);
-  box-shadow: 0 6px 18px rgb(var(--k-74-59-50) / 0.14);
+  box-shadow: var(--shadow);
 }
 .fn-prose .n-caption {
   margin-top: 0.75rem;
@@ -3684,7 +3698,7 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
   width: 150px;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.22));
+  filter: var(--shadow-drop);
 }
 .slide-sign img {
   display: block;

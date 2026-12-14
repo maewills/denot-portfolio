@@ -714,7 +714,7 @@ nav[data-paper] .season-picker {
   color: var(--color-ink);
   text-align: center;
   transform-origin: 50% 0;
-  filter: drop-shadow(0 10px 22px rgb(var(--k-26-15-2) / 0.28));
+  filter: var(--shadow-drop);
 }
 .season-bookmark:focus {
   outline: none;
@@ -738,7 +738,7 @@ nav[data-paper] .season-picker {
   padding: 26px 22px 16px;
   background: var(--color-slip);
   border-radius: 0 0 3px 3px;
-  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: var(--shadow-small);
 }
 /* The printed double rule */
 .season-bookmark .bm-paper::before {
@@ -919,13 +919,13 @@ nav[data-paper] .season-picker {
     var(--season-accent) 2px 4px,
     var(--color-slip) 4px 6px
   );
-  box-shadow: 0 1px 2px rgb(var(--k-26-15-2) / 0.4);
+  box-shadow: var(--shadow-small);
 }
 /* The picker is the ribbon's clasp while the bookmark is out: a band of the
    same slip paper, the ribbon passing behind it. */
 nav:has(.season-bookmark) [data-season-controls="nav"] .season-picker {
   background: var(--color-slip);
-  box-shadow: 0 1px 3px rgb(var(--k-26-15-2) / 0.3);
+  box-shadow: var(--shadow-small);
 }
 /* On a phone the clasp is round, the one glyph in it. The dots under the
    season, which would lie on the band's edge and over the ribbon, give way
@@ -986,7 +986,7 @@ nav:has(.season-bookmark) [data-season-controls="nav"] :is(.season-dots, .season
   /* it swings from where it grips the branch */
   transform-origin: 43% 17%;
   animation: season-bat-sway 5.5s ease-in-out infinite;
-  filter: drop-shadow(0 6px 10px rgba(40, 22, 8, 0.22));
+  filter: var(--shadow-drop);
 }
 @keyframes season-bat-in {
   from { transform: translateX(115%); }

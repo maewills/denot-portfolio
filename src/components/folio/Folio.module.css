@@ -91,7 +91,8 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;
-  box-shadow: 0 26px 36px -30px rgb(var(--shade) / 0.75);
+  /* the site's one shadow (globals.css, --shadow) */
+  box-shadow: var(--shadow);
 }
 
 .sheet,
