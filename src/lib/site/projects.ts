@@ -58,6 +58,12 @@ const everyProject: Project[] = [
     next: "More montage templates, and shareable boards that keep the privacy defaults intact.",
     shotCaption: "the home screen on web and phone",
     site: { url: "https://www.starboardmanifest.com/", label: "starboardmanifest.com", graphId: STARBOARD_ID },
+    // its press kit's accounts
+    socials: {
+      instagram: "https://www.instagram.com/starboard.manifest/",
+      tiktok: "https://www.tiktok.com/@starboard.manifest",
+      pinterest: "https://uk.pinterest.com/starboardmanifest/",
+    },
     shots: {
       desktop: { src: "/work/starboard-desktop.jpg", alt: "Starboard Manifest: the home page, headed \"Your vision board, replayed daily\"", width: 1440, height: 900 },
       phone: { src: "/work/starboard-phone.jpg", alt: "Starboard Manifest: the home page on a phone", width: 780, height: 1688 },
@@ -99,6 +105,11 @@ const everyProject: Project[] = [
     next: "Therapy with a Zombie interviews with technologists and creatives, and the Dead Good Awards for young makers of practical effects, costume, film and sound.",
     shotCaption: "the front page",
     site: { url: "https://deadgoodclub.com/", label: "deadgoodclub.com" },
+    // the accounts its own site links to
+    socials: {
+      instagram: "https://www.instagram.com/dead.good.club/",
+      discord: "https://discord.gg/EFr4eCu5Mh",
+    },
     shots: {
       desktop: { src: "/work/deadgoodclub-desktop.jpg", alt: "The Dead Good Club: the front page, headed \"Reclaim your brain. Stop the Rot\"", width: 1440, height: 900 },
       phone: { src: "/work/deadgoodclub-phone.jpg", alt: "The Dead Good Club: the front page on a phone", width: 780, height: 1688 },

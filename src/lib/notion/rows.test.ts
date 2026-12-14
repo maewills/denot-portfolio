@@ -372,6 +372,23 @@ describe("readContent", () => {
     expect(content.workWords.starboard).toMatchObject({ name: "Starboard Manifest", shotCaption: "the home screen on web and phone", phoneAlt: "Starboard Manifest, on a phone", credit: "Images: Google" });
   });
 
+  it("reads a Work row's account lines, wherever they stand, out of its pictures' words", () => {
+    const text = ["the home screen", "Instagram: https://www.instagram.com/starboard.manifest/", "Alt: Starboard: the home page", "", "TIKTOK:   https://www.tiktok.com/@starboard.manifest ", "Discord:", "Instagram: https://www.instagram.com/second/"].join("\n");
+    expect(workText(text)).toMatchObject({
+      shotCaption: "the home screen",
+      desktopAlt: "Starboard: the home page",
+      // by the label in lower case, the first line for a label winning; a bare one is ""
+      socials: { instagram: "https://www.instagram.com/starboard.manifest/", tiktok: "https://www.tiktok.com/@starboard.manifest", discord: "" },
+    });
+    // a caption with a colon in it is a caption: only an https address, or nothing, makes an account line
+    expect(workText("Images: courtesy of the studio")).toMatchObject({ shotCaption: "Images: courtesy of the studio" });
+    expect(workText("Images: courtesy of the studio").socials).toBeUndefined();
+    // Alt:, Credit: and Link: keep their own meanings, even bare or with an address
+    expect(workText("Link: https://example.com\nAlt:\nCredit:").socials).toBeUndefined();
+    const content = readContent([row({ id: "w1", kind: "Work", title: "", slug: "starboard", text: "Pinterest: https://uk.pinterest.com/starboardmanifest/" })]);
+    expect(content.workWords.starboard).toEqual({ socials: { pinterest: "https://uk.pinterest.com/starboardmanifest/" } });
+  });
+
   it("reads what a Work row's Text has and no more", () => {
     // labelled lines wherever they stand, alone or inside a paragraph
     expect(workText("Credit: Images: Waymo")).toMatchObject({ credit: "Images: Waymo", shotCaption: undefined, desktopAlt: undefined, phoneAlt: undefined, siteLabel: undefined });

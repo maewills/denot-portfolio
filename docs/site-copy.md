@@ -503,6 +503,7 @@ that work's or chapter's own row instead, as the next sections describe.
 | **Role**, **Client** | The facts on its card (each left out when empty) |
 | **Theme** | The chapter of the Work page it is under, by the chapter's name; with none, the first |
 | **Link** | Its "Visit" link; a `Link:` line in **Text** is that link's words, else the address's host |
+| **Text**'s account lines (`Instagram: <address>`) | A mark for each account under its description |
 | **Desktop Image**, **Mobile Image** | Its pictures, in the computer and phone frames; **Desktop Alt** and **Mobile Alt** (else **Text**'s `Alt:` lines) describe them, and a `Credit:` line in **Text** says whose they are |
 | The row's page | Its story: the opening paragraphs, then the lists under the headings **What I did** and **What came of it** (or **Outcomes**) |
 
@@ -573,6 +574,7 @@ Alt: Starboard Manifest: the home page on a phone
 
 Credit: Images: Google
 Link: starboardmanifest.com
+Instagram: https://www.instagram.com/starboard.manifest/
 ```
 
 | In Text | Shows as | A case study's slot | Other work's slot |
@@ -582,9 +584,10 @@ Link: starboardmanifest.com
 | The first paragraph's other words | The caption under a case study's pictures | `book.project.<id>.shotCaption` | (not shown) |
 | A line starting `Credit:` | Whose pictures they are | (not shown) | `portfolio.entry.<slug>.credit`, for work the code credits |
 | A line starting `Link:` | What the "Visit …" link calls the live work | `book.project.<id>.site` | `portfolio.entry.<slug>.site`, for work that links out |
+| A line starting with a network's name and an https address (`Instagram: https://www.instagram.com/starboard.manifest/`) | The work's account there: a mark under its description on the Work page, in place of the code's account on that network. A bare `Instagram:` takes the code's away. The networks: Instagram, TikTok, Pinterest, YouTube, Threads, Bluesky, LinkedIn, Discord, GitHub; an address counts only if it is https on the network's own site | (no slot: `socials` in src/lib/site/projects.ts) | (no slot) |
 
 A blank line (Shift+Enter twice) parts the paragraphs. `Credit:` and `Link:`
-lines can stand anywhere. To describe the phone's picture alone, open with a
+lines, and account lines, can stand anywhere. To describe the phone's picture alone, open with a
 bare `Alt:` (or use **Mobile Alt**, which needs none). On a phone the visit button keeps to the screen: a
 long address breaks before a dot (`oracle` then `.starboardmanifest.com`),
 never at a hyphen, and the arrow stays with the last word. A name

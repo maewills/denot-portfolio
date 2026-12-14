@@ -801,6 +801,38 @@
 .pg-folio-text .btn {
   margin-top: 0.5rem;
 }
+/* The work's own accounts, a bare mark each in ink, under its description
+   (src/lib/site/work-socials.ts): pumpkin under the mouse or the keyboard */
+.pg-folio-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  margin: 0.25rem 0 0.9rem -0.45rem;
+  padding: 0;
+  list-style: none;
+}
+.pg-folio-socials a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-ink);
+  opacity: 0.8;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .pg-folio-socials a:hover {
+    color: var(--color-pumpkin);
+    opacity: 1;
+  }
+}
+.pg-folio-socials a:focus-visible {
+  color: var(--color-pumpkin);
+  opacity: 1;
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: -2px;
+}
 @media (max-width: 640px) {
   .pg-toc-kind {
     display: none;

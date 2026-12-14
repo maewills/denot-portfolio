@@ -1,3 +1,5 @@
+import type { WorkSocialLinks } from "@/lib/site/work-socials";
+
 export type ProjectProof = {
   /** A short figure set large, e.g. "28%" or "12". */
   figure: string;
@@ -52,6 +54,9 @@ export type Project = {
   shotCaption: string;
   /** The live work. With one, the book and the case study link out to it. */
   site?: ProjectSite;
+  /** The work's own accounts elsewhere, a mark each on its Work page plate
+   *  (src/lib/site/work-socials.ts); a Work row's Text can change them. */
+  socials?: WorkSocialLinks;
   /** Real screenshots. Without them the frames say "Coming soon". */
   shots?: { desktop?: ProjectShot; phone?: ProjectShot };
   illustration:

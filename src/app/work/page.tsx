@@ -23,6 +23,8 @@ import { ABOUT_PATH, WORK_PATH } from "@/lib/site/person";
 import { entryUrl, type WorkEntry } from "@/lib/site/portfolio";
 import { workShots } from "@/lib/content/work-pictures";
 import type { Project } from "@/lib/site/project-types";
+import { workSocials, type WorkSocial } from "@/lib/site/work-socials";
+import { SocialIcon } from "@/components/SocialIcon";
 
 /** The words come from Notion, read at most once a minute (src/lib/content/store.ts). */
 export const revalidate = 60;
@@ -31,10 +33,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata(await getSiteContent(), "portfolio", WORK_PATH);
 }
 
-type Labels = { study: string; client: string; soon: string };
+type Labels = { study: string; client: string; soon: string; social: string };
+
+/** A piece of work's own accounts, a mark each, under its description
+ *  (src/lib/site/work-socials.ts). Each link is named for the work and the
+ *  network ("Starboard Manifest on Instagram"), and counted as social_clicked. */
+function Socials({ name, socials, label }: { name: string; socials: WorkSocial[]; label: string }) {
+  if (!socials.length) return null;
+  return (
+    <ul className="pg-folio-socials">
+      {socials.map((social) => (
+        <li key={social.id}>
+          <a href={social.url} target="_blank" rel="noopener" aria-label={fillIn(label, { name, network: social.name })} data-social={social.id}>
+            <SocialIcon name={social.id} size={22} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** A Selected Work case study, as a plate: the product's own screens, and the way in to its page. */
-function StudyPlate({ project, plate, labels }: { project: Project; plate: string; labels: Labels }) {
+function StudyPlate({ project, plate, labels, socials }: { project: Project; plate: string; labels: Labels; socials: WorkSocial[] }) {
   return (
     <article className="pg-folio" id={project.id} data-enter="">
       <figure className="pg-folio-figure">
@@ -49,6 +69,7 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
         <h3 className="pg-card-name">{project.name}</h3>
         <p className="pg-card-tagline">{project.hook}</p>
         <Paragraphs className="pg-body" text={project.description} />
+        <Socials name={project.name} socials={socials} label={labels.social} />
         <Link href={workUrl(project)} className="btn btn-secondary btn-arrow">
           {labels.study}
         </Link>
@@ -60,7 +81,7 @@ function StudyPlate({ project, plate, labels }: { project: Project; plate: strin
 /** Another piece of work, as a plate: its pictures in the same browser and
  *  phone frames as a case study's (work with none keeps its drawing), whose
  *  they are, and the way in to its case study (EntryStudyContent). */
-function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string; labels: Labels }) {
+function EntryPlate({ entry, plate, labels, socials }: { entry: WorkEntry; plate: string; labels: Labels; socials: WorkSocial[] }) {
   const pictured = Boolean(entry.shots?.desktop || entry.shots?.phone);
   return (
     <article className={pictured ? "pg-folio pg-entry pg-entry-pictured" : "pg-folio pg-entry"} id={entry.slug} data-enter="">
@@ -96,6 +117,7 @@ function EntryPlate({ entry, plate, labels }: { entry: WorkEntry; plate: string;
             </div>
           </dl>
         ) : null}
+        <Socials name={entry.name} socials={socials} label={labels.social} />
         <Link href={entryUrl(entry)} className="btn btn-secondary btn-arrow">
           {labels.study}
         </Link>
@@ -121,6 +143,7 @@ export default async function WorkPage() {
     study: t("portfolio.ui.study"),
     client: t("portfolio.ui.client"),
     soon: t("study.shot.soon"),
+    social: t("portfolio.ui.social"),
   };
 
   // The book: each theme a chapter, and under it its Selected Work and then its
@@ -190,9 +213,9 @@ export default async function WorkPage() {
           <div className="pg-folios">
             {plates.map((item) =>
               item.project ? (
-                <StudyPlate key={item.id} project={item.project} plate={item.plate} labels={labels} />
+                <StudyPlate key={item.id} project={item.project} plate={item.plate} labels={labels} socials={workSocials(item.project.socials, content.workSocials?.[item.id])} />
               ) : item.entry ? (
-                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} />
+                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} socials={workSocials(undefined, content.workSocials?.[item.id])} />
               ) : null,
             )}
           </div>
