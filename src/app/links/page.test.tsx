@@ -64,20 +64,22 @@ describe("the Links page", () => {
 
   it("opens the About page from the profile picture, named as the About me button is", async () => {
     await draw({ links: body(li("about ME: Read it all")) });
-    const portrait = document.querySelector<HTMLAnchorElement>("a.bio-portrait")!;
+    const portrait = document.querySelector<HTMLAnchorElement>("a.bio-portrait-link")!;
     expect(portrait.getAttribute("href")).toBe(ABOUT_PATH);
     expect(portrait.getAttribute("aria-label")).toBe("about ME");
     // counted as a link-in-bio tap, ahead of the buttons
     expect(portrait.getAttribute("data-bio-position")).toBe("0");
     expect(portrait.getAttribute("data-bio-label")).toBe("Profile picture");
-    // the picture and its turning ring are inside the link, and never another link
+    // the picture alone is the link: the ring's words round it are its frame,
+    // outside the link, so the link's name holds all the words it shows
     expect(portrait.querySelector(".bio-avatar")).not.toBeNull();
-    expect(portrait.querySelector(".bio-ring")).not.toBeNull();
+    expect(portrait.querySelector(".bio-ring")).toBeNull();
+    expect(portrait.closest(".bio-portrait")?.querySelector(".bio-ring")).not.toBeNull();
     expect(portrait.closest(".bio-links")).toBeNull();
   });
 
   it("names the profile picture's link with the code's About me words when Notion has none", async () => {
     await draw({});
-    expect(document.querySelector("a.bio-portrait")?.getAttribute("aria-label")).toBe(BIO_LINKS.find((link) => link.href === ABOUT_PATH)!.label);
+    expect(document.querySelector("a.bio-portrait-link")?.getAttribute("aria-label")).toBe(BIO_LINKS.find((link) => link.href === ABOUT_PATH)!.label);
   });
 });

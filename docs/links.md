@@ -87,7 +87,7 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
 - **Home**, "Home · Denot" (`links.ui.homeTop`), is the site's secondary
   button (`.btn .btn-secondary`, never a pill), centred under the QR card,
   where the ground is calm enough to read it.
-- **The profile picture** opens the About page (named for the About me
+- **The profile picture** (the picture alone, not its ring) opens the About page (named for the About me
   button, in its words). Under the mouse or the keyboard it leans in a little,
   as the slips' pictures do; with reduced motion it stays still.
 - **Her profiles**, ringed in ink, swell with pumpkin from the middle under the mouse, the

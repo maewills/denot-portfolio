@@ -887,11 +887,11 @@ test.describe("the link-in-bio page on a phone", () => {
     await answered(page);
     await page.goto("/links");
     await entered(page);
-    const portrait = page.getByRole("link", { name: "About me", exact: true }).and(page.locator(".bio-portrait"));
+    const portrait = page.getByRole("link", { name: "About me", exact: true }).and(page.locator(".bio-portrait-link"));
     await expect(portrait).toBeVisible();
     // the picture itself takes the tap, not the ring or the glow round it
     const box = (await page.locator(".bio-avatar").boundingBox())!;
-    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a.bio-portrait") !== null, [box.x + box.width / 2, box.y + box.height / 2]);
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a.bio-portrait-link") !== null, [box.x + box.width / 2, box.y + box.height / 2]);
     expect(hit).toBe(true);
     await portrait.tap();
     await expect(page).toHaveURL(/\/about$/);

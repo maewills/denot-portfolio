@@ -63,15 +63,7 @@ export default async function LinksPage() {
       <BioScene />
       <div className="bio-card" style={{ "--n": links.length } as Vars}>
         <header className="bio-head">
-          {/* the portrait opens the About page, as the About me button does */}
-          <Link
-            href={ABOUT_PATH}
-            className="bio-portrait"
-            aria-label={about}
-            data-bio-position={0}
-            data-bio-label="Profile picture"
-            data-bio-portrait=""
-          >
+          <div className="bio-portrait">
             <svg className="bio-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
               <defs>
                 <path id="bio-ring-path" d={RING_PATH} />
@@ -83,22 +75,32 @@ export default async function LinksPage() {
                 </textPath>
               </text>
             </svg>
-            {portrait ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="bio-avatar"
-                {...pictureProps(portrait.src, 96, { eager: true })}
-                alt={name}
-                width={96}
-                height={96}
-                style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
-              />
-            ) : (
-              <div className="bio-avatar bio-sigil" aria-hidden="true">
-                {t("links.ui.sigil")}
-              </div>
-            )}
-          </Link>
+            {/* the picture opens the About page, as the About me button does; the
+                ring round it is only its frame */}
+            <Link
+              href={ABOUT_PATH}
+              className="bio-portrait-link"
+              aria-label={about}
+              data-bio-position={0}
+              data-bio-label="Profile picture"
+            >
+              {portrait ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  className="bio-avatar"
+                  {...pictureProps(portrait.src, 96, { eager: true })}
+                  alt={name}
+                  width={96}
+                  height={96}
+                  style={portrait.at !== undefined ? { objectPosition: `50% ${portrait.at}%` } : undefined}
+                />
+              ) : (
+                <div className="bio-avatar bio-sigil" aria-hidden="true">
+                  {t("links.ui.sigil")}
+                </div>
+              )}
+            </Link>
+          </div>
           <h1 className="bio-name">{name}</h1>
           <p className="bio-handle">{PERSON.handle}</p>
           <p className="bio-roles">{person.roles.join(" · ")}</p>
