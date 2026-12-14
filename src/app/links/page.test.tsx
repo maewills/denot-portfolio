@@ -61,4 +61,23 @@ describe("the Links page", () => {
     // and the roles under her name are the About row's
     expect(document.querySelector(".bio-roles")?.textContent).toBe("Maker · Writer");
   });
+
+  it("opens the About page from the profile picture, named as the About me button is", async () => {
+    await draw({ links: body(li("about ME: Read it all")) });
+    const portrait = document.querySelector<HTMLAnchorElement>("a.bio-portrait")!;
+    expect(portrait.getAttribute("href")).toBe(ABOUT_PATH);
+    expect(portrait.getAttribute("aria-label")).toBe("about ME");
+    // counted as a link-in-bio tap, ahead of the buttons
+    expect(portrait.getAttribute("data-bio-position")).toBe("0");
+    expect(portrait.getAttribute("data-bio-label")).toBe("Profile picture");
+    // the picture and its turning ring are inside the link, and never another link
+    expect(portrait.querySelector(".bio-avatar")).not.toBeNull();
+    expect(portrait.querySelector(".bio-ring")).not.toBeNull();
+    expect(portrait.closest(".bio-links")).toBeNull();
+  });
+
+  it("names the profile picture's link with the code's About me words when Notion has none", async () => {
+    await draw({});
+    expect(document.querySelector("a.bio-portrait")?.getAttribute("aria-label")).toBe(BIO_LINKS.find((link) => link.href === ABOUT_PATH)!.label);
+  });
 });
