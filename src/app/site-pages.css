@@ -2780,6 +2780,25 @@
   bottom: 0;
   rotate: 180deg;
 }
+/* stacked, the next slip's top sprig would crowd the one above's: leave it out */
+.sv-card + .sv-card::before {
+  display: none;
+}
+.sv-small .sv-cards {
+  gap: 0;
+}
+.sv-card:has(+ .sv-card) {
+  padding-bottom: 2.25rem;
+}
+.sv-card + .sv-card {
+  padding-top: 0;
+}
+/* the last slip's sprig sits bottom left, closing the pair on the words' side */
+.sv-card + .sv-card:last-child::after {
+  right: auto;
+  left: 0;
+  rotate: 270deg;
+}
 .sv-card .sv-item-name {
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.6vw, 1.75rem);
