@@ -72,10 +72,6 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
   seconds, and under the mouse pumpkin wipes across it.
 - **The newest Field Note** carries a live pumpkin dot by its "Latest Field
   Note" label, with a ring that pings out from it.
-- **Home** is the site's secondary button (`.btn .btn-secondary`, its words
-  underlined in pencil, never a pill) in the top left corner, centred on a
-  phone: "Home · Denot" (`links.ui.homeTop`). On a phone the card starts under it, so it never covers the
-  portrait.
 - **The QR code** under her profiles opens this page, denot.app/links, to
   show someone in person (`public/links/denot-qr.svg`, drawn by `npm run
   links:qr`; `links.ui.qr.title`, `.note`, `.alt`). Beside it, **Save my
@@ -87,6 +83,9 @@ star and the Dead Good Club's ghost, from the owner's own files). Sponsor has Ko
   to the fields she agreed to. A wallet pass (Apple or
   Google Wallet) would need an Apple Developer account and a Google Wallet
   issuer account to sign it; there is none yet.
+- **Home**, "Home · Denot" (`links.ui.homeTop`), is the site's secondary
+  button (`.btn .btn-secondary`, never a pill), centred under the QR card,
+  where the ground is calm enough to read it.
 - **Her profiles**, ringed in ink, swell with pumpkin from the middle under the mouse, the
   icon turns a little, and the profile's name appears on a slip above it.
 

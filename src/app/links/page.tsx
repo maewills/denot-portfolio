@@ -59,9 +59,6 @@ export default async function LinksPage() {
   return (
     <main id={MAIN_ID} className="bio" data-track-location="links">
       <BioScene />
-      <Link href="/" className="btn btn-secondary bio-home" data-bio-home="">
-        <span>{t("links.ui.homeTop")}</span>
-      </Link>
       <div className="bio-card" style={{ "--n": links.length } as Vars}>
         <header className="bio-head">
           <div className="bio-portrait">
@@ -173,6 +170,10 @@ export default async function LinksPage() {
             </a>
           </figcaption>
         </figure>
+
+        <Link href="/" className="btn btn-secondary bio-home" data-bio-home="">
+          <span>{t("links.ui.homeTop")}</span>
+        </Link>
 
         <p className="bio-foot">
           <Link href="/">{t("links.ui.home")}</Link>
