@@ -1046,16 +1046,12 @@
   font-weight: 500;
   line-height: 1.15;
 }
-/* Save my contact: the site's primary button (.btn .btn-primary) */
+/* Save my contact: the site's secondary button (.btn .btn-secondary), its
+   words underlined in pencil */
 .bio-qr-save {
   justify-self: start;
   min-height: 2.75rem;
-  margin-top: 0.2rem;
-  padding: 0 1.1rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin-top: 0.1rem;
 }
 .bio-qr-note {
   max-width: 13rem;

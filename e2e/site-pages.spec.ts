@@ -824,10 +824,9 @@ test.describe("the link-in-bio page on a phone", () => {
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");
     await expect(home).toHaveText(/denot\.app/i);
-    for (const own of [home, page.locator("[data-bio-vcard]")]) {
-      await expect(own).toHaveClass(/\bbtn-primary\b/);
-      await expect(own).toHaveCSS("border-top-left-radius", "0px");
-    }
+    await expect(home).toHaveClass(/\bbtn-primary\b/);
+    await expect(page.locator("[data-bio-vcard]")).toHaveClass(/\bbtn-secondary\b/);
+    for (const own of [home, page.locator("[data-bio-vcard]")]) await expect(own).toHaveCSS("border-top-left-radius", "0px");
     const [pill, ring] = [(await home.boundingBox())!, (await page.locator(".bio-portrait").boundingBox())!];
     expect(pill.y + pill.height).toBeLessThanOrEqual(ring.y + 2);
     expect(pill.height).toBeGreaterThanOrEqual(44);
