@@ -23,8 +23,8 @@ const PAGES: FooterLink[] = [
   { slot: "footer.links.cv", href: "/cv" },
   { slot: "footer.links.art", href: "/art" },
   { slot: "footer.links.fieldNotes", href: "/field-notes" },
-  { slot: "footer.links.links", href: "/links" },
   { slot: "footer.links.support", href: "/sponsor" },
+  { slot: "footer.links.links", href: "/links" },
 ];
 
 const RISE: Rise = { y: 30, duration: 1.2, ease: "power3.out" };

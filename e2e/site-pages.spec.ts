@@ -1298,11 +1298,11 @@ test.describe("the phone menu", () => {
 
     await expect(sheet(page).getByRole("heading", { name: DEFAULT_COPY["nav.menu.contents"] })).toBeVisible();
     const chapters = sheet(page).locator("ol > li > a");
-    await expect(chapters).toHaveText(["Intro", "Work", "About", "Field Notes"]);
+    await expect(chapters).toHaveText(["Work", "About", "Services", "Field Notes"]);
     // numbered in roman, the number drawn and not read out
     const numbers = await chapters.evaluateAll((links) => links.map((a) => getComputedStyle(a, "::before").content));
     expect(numbers.map((n) => n.replace(/\s*\/\s*""$/, ""))).toEqual(Array(4).fill("counter(chapter, upper-roman)"));
-    await expect(chapters.nth(2)).toHaveAttribute("aria-current", "page");
+    await expect(chapters.nth(1)).toHaveAttribute("aria-current", "page");
     // big enough to read and to tap
     for (const box of await chapters.evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(56);
     expect(Number.parseFloat(await chapters.first().locator(".nav-menu-title").evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(28);
@@ -1499,16 +1499,16 @@ test.describe("the phone menu", () => {
     await expect(banner(page)).toBeVisible();
   });
 
-  test("on the home page has the logo in the bar, and Intro takes the reader there", async ({ page }) => {
+  test("on the home page has the logo in the bar, and Services takes the reader there", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-title", "resting", { timeout: 15_000 });
     await expect(page.locator("[data-nav-logo]")).toBeHidden();
     await openMenu(page);
     await expect(page.locator("[data-nav-logo]")).toBeVisible();
-    await sheet(page).getByRole("link", { name: "Intro" }).click();
+    await sheet(page).getByRole("link", { name: "Services" }).click();
     await expect(sheet(page)).toHaveCount(0);
-    await expect(page).toHaveURL(/\/#intro$/);
-    await expect(page.locator("#intro")).toBeInViewport();
+    await expect(page).toHaveURL(/\/services$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Services" })).toBeVisible();
     await expect(page.locator("html")).not.toHaveAttribute("data-menu");
   });
 

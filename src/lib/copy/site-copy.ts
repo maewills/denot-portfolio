@@ -37,9 +37,9 @@ const WRITTEN = {
   "jsonld.person.locality": "London",
 
   // The top nav (Nav.tsx, nav-links.ts)
-  "nav.links.intro": "Intro",
   "nav.links.work": "Work",
   "nav.links.about": "About",
+  "nav.links.services": "Services",
   "nav.links.fieldNotes": "Field Notes",
   "nav.logo": "Denot",
   "nav.badge": "Available for new work",
