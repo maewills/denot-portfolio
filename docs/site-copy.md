@@ -716,6 +716,23 @@ they stay Site Copy rows. So do eyebrow labels (`support.ui.label`,
 words, the alt text of the site's own pictures, `legal.*`, and decorations
 (`xd.before.*`, `ex.*`, `about.card.*`).
 
+**The small-caps label over each page's title** (the one with a fleuron
+each side) is the Site Copy row named here, never a `jsonld.crumb.*` row:
+those name the page only in the breadcrumb search engines read.
+
+| Page | Its label's row |
+| --- | --- |
+| Work | `portfolio.ui.label` |
+| About | `profile.ui.label` |
+| Services | `services.ui.label` |
+| Sponsor | `support.ui.label` |
+| Art | `art.ui.label` |
+| CV | `cv.ui.label` |
+| Field Notes | `field-notes.label` |
+| A Field Note | its category, else `field-notes.note.category` |
+| A Field Notes tag | `field-notes.tag.label` |
+| Privacy and Terms | `legal.label` |
+
 **A bold label.** On Privacy, a line that opens with words in bold is one of
 the labelled items, such as **Log Data:** When you visit... The bold words
 become the label the page shows, as written, colon and all; the rest is the

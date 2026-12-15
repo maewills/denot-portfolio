@@ -14,13 +14,14 @@ export function bareName(name: string): string {
 
 /**
  * Other services, drawn as the home page's "Denot builds" list: an italic
- * numeral before each line, a margin line with a thread down it, and the
- * list read one line at a time (use-reading-pace.ts; globals.css, "What Denot
- * builds"). Each line is its name, at the builds list's size, with its own
+ * numeral to each line, and the list read one line at a time
+ * (use-reading-pace.ts; globals.css, "What Denot builds"). Each line is its name, at the builds list's size, with its own
  * words small under it, so a name's words always stay with it (the owner's
  * ask, 15 December 2026, over one place under the list that showed only the
  * line being read). The line being read takes its ink, words and all
- * (site-pages.css, "Other services"). A line of one sentence has no name:
+ * (site-pages.css, "Other services"). Centred on the Services page, each
+ * numeral sits over its name and the margin line is left out (site-pages.css,
+ * ".sv-centred"). A line of one sentence has no name:
  * its words are its label.
  */
 export function ReadingList({ items }: { items: readonly string[] }) {

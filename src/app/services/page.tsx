@@ -90,7 +90,6 @@ function OfferChapter({ offer, who, get }: { offer: Offer; who: string; get: str
         <details className="sv-fold">
           <summary className="sv-fold-button">
             <span className="sv-fold-words">{get}</span>
-            <span className="sv-fold-mark" aria-hidden="true" />
           </summary>
           <div className="sv-fold-inner">
             {offer.example ? (
@@ -168,7 +167,7 @@ export default async function ServicesPage() {
       </div>
 
       {words.other.items.length ? (
-        <section className="container pg-section" aria-labelledby="other-ways">
+        <section className="container pg-section sv-centred" aria-labelledby="other-ways">
           <h2 id="other-ways" className="pg-h2" data-enter="">
             {words.other.heading}
           </h2>
@@ -177,7 +176,7 @@ export default async function ServicesPage() {
       ) : null}
 
       {words.steps.items.length ? (
-        <section className="container pg-section" aria-labelledby="how-it-goes">
+        <section className="container pg-section sv-centred" aria-labelledby="how-it-goes">
           <h2 id="how-it-goes" className="pg-h2" data-enter="">
             {words.steps.heading}
           </h2>
@@ -189,7 +188,7 @@ export default async function ServicesPage() {
         </section>
       ) : null}
 
-      <section className="container pg-section" aria-labelledby="why-me">
+      <section className="container pg-section sv-centred" aria-labelledby="why-me">
         <h2 id="why-me" className="pg-h2" data-enter="">
           {words.why.heading}
         </h2>

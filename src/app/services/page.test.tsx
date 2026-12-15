@@ -71,6 +71,23 @@ describe("the Services page", () => {
     expect(text(".sv-fold-words")).toEqual(["What you get", "What you get", "What you get"]);
   });
 
+  it("centres each What you get row on its words alone, with no + or - mark beside them", async () => {
+    await draw();
+    expect($$(".sv-fold-button")).toHaveLength(3);
+    for (const row of $$(".sv-fold-button")) {
+      expect(row.children).toHaveLength(1);
+      expect(row.children[0].className).toBe("sv-fold-words");
+      expect(row.textContent).toBe("What you get");
+    }
+  });
+
+  it("centres Other services, How it works and Why me", async () => {
+    await draw();
+    for (const id of ["other-ways", "how-it-goes", "why-me"]) {
+      expect($(`section[aria-labelledby="${id}"]`)!.classList.contains("sv-centred")).toBe(true);
+    }
+  });
+
   it("keeps a line break in what you get as one item, its words in one span beside the numeral", async () => {
     await draw({ "services.offer.care.get.1": "A speed check\nand a written report" });
     const first = $("#care .sv-get li")!;
