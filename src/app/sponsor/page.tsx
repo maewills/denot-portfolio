@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/chrome/PageFrame";
 import { OpeningWords } from "@/components/OpeningWords";
+import { Postscript } from "@/components/Postscript";
 import { Paragraphs } from "@/components/Paragraphs";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
@@ -14,7 +15,7 @@ import { sitePageMetadata } from "@/lib/seo/metadata";
 import { projectsWithWords } from "@/lib/copy/projects";
 import { wordsFor } from "@/lib/copy/slots";
 import { SUPPORT_SLOTS } from "@/lib/copy/surfaces";
-import { fillIn } from "@/lib/copy/reader";
+import { fillIn, splitSentence } from "@/lib/copy/reader";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import type { Project } from "@/lib/site/project-types";
 import { INVOLVED, SPONSORED, SPONSOR_PATH, WAYS, githubSponsorsUrl, involvedUrl, kofiPanelUrl, wayUrl } from "@/lib/site/sponsor";
@@ -68,6 +69,9 @@ export default async function SponsorPage() {
     projects.filter((project) => project.id === id).map((project) => ({ project, url: involvedUrl(id, links), label: t(`support.involved.${id}`) })),
   );
 
+  // the intro's last sentence stands beside the sprig (the owner's ask, 15 December 2026)
+  const [intro, aside] = splitSentence(t("support.ui.intro"), "last");
+  const [thanks, thanksNote] = splitSentence(t("support.ui.thanks"), "first");
   const more = (project: Project) => fillIn(t("support.ui.sponsor.more"), { name: project.name });
 
   return (
@@ -80,7 +84,7 @@ export default async function SponsorPage() {
           {t("support.ui.title")}
         </h1>
       </header>
-      <OpeningWords text={t("support.ui.intro")} />
+      <OpeningWords text={intro} aside={aside} />
 
       {ways.length ? (
         <section className="container pg-section pg-centred" aria-labelledby="coffee">
@@ -172,12 +176,9 @@ export default async function SponsorPage() {
         </section>
       ) : null}
 
-      <section className="container pg-section pg-centred">
-        <span className="orn-flourish" aria-hidden="true" />
-        <blockquote className="pg-quote sprig-quote pg-sponsor-thanks" data-enter="">
-          <Paragraphs text={t("support.ui.thanks")} />
-        </blockquote>
-      </section>
+      {/* the thanks closes the page as the About page's postscript does: its
+          first sentence the line, the rest the note under it */}
+      <Postscript id="thanks" mark={t("support.ui.ps.mark")} line={thanks} note={thanksNote} />
 
       <JsonLd data={breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.support"), path: SPONSOR_PATH }])} />
     </PageFrame>

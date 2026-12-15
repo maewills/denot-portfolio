@@ -91,6 +91,7 @@ function OfferChapter({ offer, who, get }: { offer: Offer; who: string; get: str
         <details className="sv-fold">
           <summary className="sv-fold-button">
             <span className="sv-fold-words">{get}</span>
+            <span className="sv-fold-mark" aria-hidden="true" />
           </summary>
           <div className="sv-fold-inner">
             {offer.example ? (

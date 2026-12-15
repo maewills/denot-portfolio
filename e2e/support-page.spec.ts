@@ -114,17 +114,27 @@ test.describe("the sponsor page", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/sponsor");
     const middle = (b: { x: number; width: number } | null) => b!.x + b!.width / 2;
-    // the lede's first letter is the large italic capital, the thanks beside the sprig
+    // the lede's first letter is the large italic capital
     const cap = await page.locator(".pg-opening .pg-lede").evaluate((el) => {
       const first = getComputedStyle(el, "::first-letter");
       return { float: first.float, style: first.fontStyle };
     });
     expect(cap).toEqual({ float: "left", style: "italic" });
-    await expect(page.locator(".pg-sponsor-thanks")).toHaveClass(/sprig-quote/);
-    await expect(page.locator(".pg-sponsor-thanks")).toHaveCSS("text-align", "left");
+    // its intro's last sentence beside the sprig; its thanks a postscript: the
+    // flourish, the pencilled P.S., the line in italic, centred, no sprig
+    await expect(page.locator(".pg-opening .sprig-quote")).toHaveCount(1);
+    const ps = page.locator(".pg-ps");
+    await expect(ps.locator(".pg-ps-hand")).toBeAttached();
+    await expect(ps.locator(".pg-ps-line")).toHaveCSS("font-style", "italic");
+    await expect(ps.locator(".pg-ps-line")).toHaveCSS("text-align", "center");
+    await expect(ps.locator(".sprig-quote, .pg-ps-link")).toHaveCount(0);
     // headings centred, words from the left
     for (const h2 of await page.locator("main section h2").all()) await expect(h2).toHaveCSS("text-align", "center");
     for (const body of await page.locator("main .pg-centred > .pg-body").all()) await expect(body).toHaveCSS("text-align", "left");
+    // the ways to give start where the words above them start
+    const intro = (await page.locator('section[aria-labelledby="coffee"] > .pg-body').first().boundingBox())!;
+    const firstWay = (await page.locator(".pg-sponsor-ways > li").first().boundingBox())!;
+    expect(Math.abs(firstWay.x - intro.x)).toBeLessThan(2);
     // every slip the column's width, one under the other, the column on the page's middle
     const slips = await page.locator(".pg-sponsor").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, width: r.width, top: r.top, bottom: r.bottom })));
     expect(slips.length).toBeGreaterThan(1);

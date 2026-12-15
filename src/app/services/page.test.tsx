@@ -75,12 +75,12 @@ describe("the Services page", () => {
     expect(text(".sv-fold-words")).toEqual(["What you get", "What you get", "What you get"]);
   });
 
-  it("centres each What you get row on its words alone, with no + or - mark beside them", async () => {
+  it("gives each What you get row its words and, beside them, the + mark, hidden from a screen reader", async () => {
     await draw();
     expect($$(".sv-fold-button")).toHaveLength(3);
     for (const row of $$(".sv-fold-button")) {
-      expect(row.children).toHaveLength(1);
-      expect(row.children[0].className).toBe("sv-fold-words");
+      expect([...row.children].map((child) => child.className)).toEqual(["sv-fold-words", "sv-fold-mark"]);
+      expect(row.children[1].getAttribute("aria-hidden")).toBe("true");
       expect(row.textContent).toBe("What you get");
     }
   });
@@ -114,20 +114,20 @@ describe("the Services page", () => {
     expect($("#website details .sv-facts")).toBeNull();
   });
 
-  it("gives each offer's price, timeline and what is needed as a list of terms", async () => {
+  it("gives each offer's price and timeline as a list of terms", async () => {
     await draw();
     const facts = (id: string) => $$(`#${id} .sv-facts > div`).map((div) => [div.querySelector("dt")?.textContent, div.querySelector("dd")?.textContent]);
     expect(facts("website")).toEqual([
       ["Price", "from £5,000"],
       ["Timeline", "typically 6 to 8 weeks"],
-      ["I need from you", "your content, a Notion database, and one person to coordinate feedback and decisions."],
     ]);
     expect(facts("product")).toEqual([
       ["Price", "quoted per project"],
       ["Timeline", "agreed once we’ve worked out the scope"],
-      ["I need from you", "your idea, who it’s for, any content you already have, and one person to coordinate feedback and decisions."],
     ]);
-    expect(facts("care").map(([label]) => label)).toEqual(["Price and timeline", "I need from you"]);
+    expect(facts("care").map(([label]) => label)).toEqual(["Price and timeline"]);
+    // no offer says what it needs from the client (the owner took it off, 15 December 2026)
+    expect(document.body.textContent).not.toMatch(/I need from you/i);
     expect(facts("care")[0][1]).toContain("A site rescue starts from £1,750");
     // the small print sits under its offer's facts
     expect(text("#website .sv-note")[0]).toMatch(/^Copywriting is quoted separately\./);

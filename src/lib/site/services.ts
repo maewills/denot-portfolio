@@ -70,7 +70,6 @@ export const OFFERS: readonly Offer[] = [
     facts: [
       { label: "Price", value: "from £5,000" },
       { label: "Timeline", value: "typically 6 to 8 weeks" },
-      { label: "I need from you", value: "your content, a Notion database, and one person to coordinate feedback and decisions." },
     ],
     note: "Copywriting is quoted separately. Domain, hosting, Notion, and third-party service costs are separate where applicable; I’ll explain what your project needs in the proposal.",
   },
@@ -91,10 +90,6 @@ export const OFFERS: readonly Offer[] = [
     facts: [
       { label: "Price", value: "quoted per project" },
       { label: "Timeline", value: "agreed once we’ve worked out the scope" },
-      {
-        label: "I need from you",
-        value: "your idea, who it’s for, any content you already have, and one person to coordinate feedback and decisions.",
-      },
     ],
     note: "Hosting, app store, and third-party service costs may apply. I’ll explain what your project needs in the proposal.",
   },
@@ -115,7 +110,6 @@ export const OFFERS: readonly Offer[] = [
         label: "Price and timeline",
         value: "A site rescue starts from £1,750 and typically takes 1 to 2 weeks for an agreed scope. A focused check-up, AI visibility work, and ongoing support are quoted separately. I’ll confirm what is possible after reviewing your site.",
       },
-      { label: "I need from you", value: "access appropriate to the work, which may include the site, its repository, or hosting." },
     ],
   },
 ];
