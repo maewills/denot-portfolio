@@ -584,7 +584,7 @@ Instagram: https://www.instagram.com/starboard.manifest/
 | The first paragraph's other words | The caption under a case study's pictures | `book.project.<id>.shotCaption` | (not shown) |
 | A line starting `Credit:` | Whose pictures they are | (not shown) | `portfolio.entry.<slug>.credit`, for work the code credits |
 | A line starting `Link:` | What the "Visit …" link calls the live work | `book.project.<id>.site` | `portfolio.entry.<slug>.site`, for work that links out |
-| A line starting with a network's name and an https address (`Instagram: https://www.instagram.com/starboard.manifest/`) | The work's account there: a mark under its description on the Work page, in place of the code's account on that network. A bare `Instagram:` takes the code's away. The networks: Instagram, TikTok, Pinterest, YouTube, Threads, Bluesky, LinkedIn, Discord, GitHub; an address counts only if it is https on the network's own site | (no slot: `socials` in src/lib/site/projects.ts) | (no slot) |
+| A line starting with a network's name and an https address (`Instagram: https://www.instagram.com/starboard.manifest/`) | The work's account there: a mark under its description on the Work page, in place of the code's account on that network. A bare `Instagram:` takes the code's away. The networks: Instagram, TikTok, Pinterest, YouTube, Threads, Bluesky, LinkedIn, Discord, WhatsApp, Facebook, GitHub; an address counts only if it is https on the network's own site | (no slot: `socials` in src/lib/site/projects.ts) | (no slot: `socials` in src/lib/site/portfolio.ts) |
 
 A blank line (Shift+Enter twice) parts the paragraphs. `Credit:` and `Link:`
 lines, and account lines, can stand anywhere. To describe the phone's picture alone, open with a

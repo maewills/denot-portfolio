@@ -30,6 +30,7 @@ export type WorkTheme = {
 
 import type { ProjectShot } from "@/lib/site/project-types";
 import type { Device } from "./shots";
+import type { WorkSocialLinks } from "./work-socials";
 
 /** Where a piece of work lives, when it can be visited. */
 export type WorkSite = {
@@ -64,6 +65,9 @@ export type WorkEntry = {
   credit?: string;
   /** The live work, linked from its plate. */
   site?: WorkSite;
+  /** The work's own accounts elsewhere, a mark each on its Work page plate
+   *  (./work-socials.ts); a Work row's Text can change them. */
+  socials?: WorkSocialLinks;
   clientWork?: boolean;
   name: string;
   tagline: string;
@@ -225,6 +229,12 @@ export const ENTRIES: WorkEntry[] = [
       phone: { src: "/work/world-zombie-day-phone.jpg", width: 440, height: 950, alt: "World Zombie Day: London on a phone: the Donate page, with a Donate today button and where the money goes" },
     },
     site: { url: "https://worldzombieday.co.uk/", label: "worldzombieday.co.uk" },
+    socials: {
+      instagram: "https://www.instagram.com/worldzombieday/",
+      discord: "https://discord.com/invite/EFr4eCu5Mh",
+      whatsapp: "https://www.whatsapp.com/channel/0029Vb8N0wmInlqHa7MdYB1S",
+      facebook: "https://www.facebook.com/worldzombiedaylondon/",
+    },
     name: "World Zombie Day: London",
     tagline: "The website for London’s annual charity zombie walk",
     kind: "Event website",

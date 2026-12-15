@@ -149,6 +149,8 @@ describe("the Work page", () => {
     expect(marks("deadgoodclub").map((a) => a.getAttribute("href"))).toEqual(["https://www.instagram.com/dead.good.club/", "https://discord.gg/EFr4eCu5Mh"]);
     // other work takes accounts from its Work row alone
     expect(marks("google-retail-training").map((a) => a.getAttribute("aria-label"))).toEqual([expect.stringMatching(/ on Instagram$/)]);
+    // and the code's own, for other work that has them
+    expect(marks("world-zombie-day-london").map((a) => a.getAttribute("aria-label"))).toEqual(["World Zombie Day: London on Instagram", "World Zombie Day: London on Discord", "World Zombie Day: London on WhatsApp", "World Zombie Day: London on Facebook"]);
     // work with none has no row
     expect($("#sea-buddies .pg-folio-socials")).toBeNull();
   });
