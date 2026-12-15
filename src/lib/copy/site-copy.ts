@@ -240,11 +240,13 @@ const WRITTEN = {
 
   // A page that is not there (src/app/not-found.tsx), and one that could not
   // be drawn (src/app/error.tsx); both sit in the legal pages' frame (legal.back)
+  "notfound.label": "Off the map",
   "notfound.title": "Page not found",
   "notfound.body": "There is no page at this address. It may have moved, or the link may be mistyped.",
   "notfound.notes": "Read Field Notes",
   "notfound.footnote": "If a link on this site brought you here, write to hello@denot.app and it will be mended.",
   "meta.notfound.title": "Page not found - Denot",
+  "error.label": "A torn page",
   "error.title": "This page could not be drawn",
   "error.body": "Something went wrong on our side while fetching this page. Nothing you did caused it.",
   "error.retry": "Try again",
@@ -252,6 +254,8 @@ const WRITTEN = {
 
   // Shared by /privacy and /terms
   "legal.back": "Back to Home",
+  // the small-caps line over the title, as every page has
+  "legal.label": "The small print",
   "legal.updated.label": "Last updated:",
   "legal.email.label": "Email:",
   "legal.website.label": "Website:",
@@ -345,6 +349,8 @@ const WRITTEN = {
 
   // Field Notes' own words
   "field-notes.name": "Field Notes",
+  // the small-caps line over the index's title
+  "field-notes.label": "The weblog",
   "field-notes.intro": "Notes from the workbench: process, experiments and the odd strange thing found along the way.",
   "field-notes.empty": "The first notes are still being written. Check back soon.",
   "field-notes.rss": "RSS",

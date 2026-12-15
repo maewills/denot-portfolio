@@ -71,18 +71,12 @@
   align-items: center;
   gap: 1.1rem;
 }
-.pg-title-label,
 .pg-title-sub,
 .pg-title-imprint {
   margin: 0;
   font-weight: 600;
   text-transform: uppercase;
   color: var(--color-charcoal);
-}
-.pg-title-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.28em;
-  color: var(--k-8a3a05);
 }
 /* A title page sets its title in spaced capitals, not tightly */
 .pg-title-page .pg-title-name {
@@ -569,9 +563,6 @@
    product's own screens for a case study, the drawing for client work. */
 .pg-work-header {
   text-align: center;
-}
-.pg-work-header .section-label {
-  justify-content: center;
 }
 .pg-work-header .page-intro {
   margin-inline: auto;
@@ -2295,6 +2286,29 @@
   margin-right: -2.85rem;
   vertical-align: middle;
 }
+/* Centred, as a tap-through page is (the owner's ask, 15 December 2026):
+   the Sponsor page's title, its words, its ways to give and its slips */
+.pg-centred {
+  text-align: center;
+}
+.pg-centred .page-intro,
+.pg-centred .pg-body {
+  margin-inline: auto;
+}
+.pg-centred .pg-sponsor-ways,
+.pg-centred .pg-sponsor-actions {
+  justify-content: center;
+}
+.pg-centred .pg-sponsor-actions a {
+  text-align: center;
+}
+/* a list of one slip sits in the middle, a slip's width, not in the left column */
+@media (min-width: 820px) {
+  .pg-centred .pg-sponsors:has(> :only-child) {
+    grid-template-columns: minmax(0, calc(50% - 0.625rem));
+    justify-content: center;
+  }
+}
 .pg-sponsor-thanks {
   max-width: 34rem;
   margin: 1.5rem auto 0;
@@ -2541,83 +2555,53 @@
    left, what it costs and takes in the botanical box on the right; then the
    smaller starts as slips, the other ways to help as a register, the steps
    as numbered entries, and the way to start one. */
+/* Centred, as a tap-through page is: the title and its intro, then the
+   offers and the smaller projects in one column, each set off from the one
+   before by the site's flourish (the owner's choice, 15 December 2026,
+   over two columns side by side) */
+.sv-header {
+  text-align: center;
+}
+.sv-header .page-intro {
+  margin-inline: auto;
+}
 .sv-header .page-intro + .page-intro {
   margin-top: 1rem;
 }
+.sv-grid {
+  max-width: 42rem;
+  text-align: center;
+}
 .sv-offers {
   display: grid;
-  max-width: 60rem;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: offer;
 }
-/* each offer an entry, set off from the one before by three of the site's
-   little marks (the ones that stand for bullets), in line with its words */
 .sv-offer {
-  padding: 0 0 2.25rem;
   counter-increment: offer;
   scroll-margin-top: 6rem;
 }
-.sv-offer + .sv-offer::before {
+.sv-offer + .sv-offer::before,
+.sv-small::before {
   content: "";
   display: block;
-  width: 2.85rem;
-  height: 0.75rem;
-  margin: 0 0 2.25rem;
+  width: min(70%, 20rem);
+  aspect-ratio: 300 / 44;
+  margin: clamp(2.75rem, 6vw, 3.5rem) auto clamp(2.5rem, 5vw, 3rem);
   background: var(--color-pumpkin);
-  -webkit-mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
-  mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
-}
-/* two by two where there is room: Custom websites and Apps above, Website
-   improvements and the smaller projects below, each a column of its own */
-.sv-small {
-  padding-bottom: 2.25rem;
+  -webkit-mask: var(--orn-flourish) center / contain no-repeat;
+  mask: var(--orn-flourish) center / contain no-repeat;
 }
 .sv-small-title {
   margin-bottom: 0.6rem;
   font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
 .sv-small .pg-body {
+  margin-inline: auto;
   font-size: 1rem;
   line-height: 1.6;
-}
-/* on a phone the smaller projects follow the offers, set off as they are */
-.sv-small::before {
-  content: "";
-  display: block;
-  width: 2.85rem;
-  height: 0.75rem;
-  margin: 0 0 2.25rem;
-  background: var(--color-pumpkin);
-  -webkit-mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
-  mask: var(--orn-bullet) left center / 0.75rem 0.75rem space no-repeat;
-}
-@media (min-width: 960px) {
-  .sv-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5.5rem);
-    align-items: start;
-  }
-  .sv-offers {
-    display: contents;
-  }
-  .sv-offer {
-    padding-bottom: 0;
-  }
-  .sv-offer + .sv-offer::before,
-  .sv-small::before {
-    display: none;
-  }
-  /* level with the offers' titles, under their numerals */
-  .sv-small {
-    padding: calc(0.85rem + 0.35rem) 0 0;
-  }
-  .sv-small .sv-cards {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 1.25rem;
-  }
 }
 .sv-offer-title {
   margin-bottom: 0.4rem;
@@ -2628,9 +2612,9 @@
   content: counter(offer, upper-roman) ".";
   content: counter(offer, upper-roman) "." / "";
   display: block;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.6rem;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-style: italic;
   font-weight: 400;
   line-height: 1;
@@ -2638,13 +2622,13 @@
 }
 .sv-offer-who {
   max-width: 48rem;
-  margin: 0 0 0.75rem;
+  margin: 0 auto 0.75rem;
   font-size: 1.05rem;
   text-wrap: pretty;
 }
 .sv-offer-body .pg-body {
   max-width: 46rem;
-  margin-bottom: 0.6rem;
+  margin: 0 auto 0.6rem;
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -2652,6 +2636,7 @@
 .sv-facts {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.6rem 2.5rem;
   margin: 1.1rem 0 0;
   padding: 0;
@@ -2696,7 +2681,7 @@
 .sv-fold-button {
   display: flex;
   align-items: baseline;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.6rem;
   min-height: 2.75rem;
   padding: 0.5rem 0;
@@ -2732,8 +2717,12 @@
     color: var(--k-8a3a05);
   }
 }
+/* opened, the list reads from the left, as a list does, under the centred row */
 .sv-fold-inner {
+  max-width: 34rem;
+  margin-inline: auto;
   padding: 0.5rem 0 0.25rem;
+  text-align: left;
 }
 .sv-label {
   display: block;

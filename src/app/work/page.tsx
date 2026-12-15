@@ -165,7 +165,7 @@ export default async function WorkPage() {
   return (
     <PageFrame location="work">
       <header className="container pg-header pg-work-header">
-        <p className="section-label" data-enter="">
+        <p className="section-label page-label" data-enter="">
           {t("portfolio.ui.label")}
         </p>
         <h1 className="text-display page-title" data-enter="">

@@ -133,6 +133,9 @@ export default async function ServicesPage() {
   return (
     <PageFrame location="services">
       <header className="container pg-header sv-header">
+        <p className="section-label page-label" data-enter="">
+          {words.label}
+        </p>
         <h1 className="text-display page-title" data-enter="">
           {words.title}
         </h1>

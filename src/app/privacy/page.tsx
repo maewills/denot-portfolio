@@ -19,7 +19,7 @@ export default async function PrivacyPolicy() {
   const { copy } = await getSiteContent();
   const t = wordsFor(copy, PRIVACY_SLOTS);
   return (
-    <LegalPage back={t("legal.back")} title={t("privacy.title")} footnote={t("privacy.footnote")}>
+    <LegalPage back={t("legal.back")} label={t("legal.label")} title={t("privacy.title")} footnote={t("privacy.footnote")}>
       <LegalText>
         <Labelled label={t("legal.updated.label")}>{t("privacy.updated")}</Labelled>
       </LegalText>

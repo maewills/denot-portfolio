@@ -6,10 +6,10 @@ import { MAIN_ID } from "@/components/chrome/SkipLink";
 /**
  * The frame of a legal page (Privacy, Terms, and the page for an address
  * the site has none for): the page's main landmark, with the way back home,
- * the title, the sections handed in, then the flourish and the footnote. The pieces
+ * the small-caps label and the title, the sections handed in, then the flourish and the footnote. The pieces
  * below are what its sections are made of.
  */
-export function LegalPage({ back, title, footnote, children }: { back: string; title: string; footnote: string; children: ReactNode }) {
+export function LegalPage({ back, label, title, footnote, children }: { back: string; label: string; title: string; footnote: string; children: ReactNode }) {
   return (
     <main id={MAIN_ID} style={{
       minHeight: "100vh",
@@ -35,6 +35,8 @@ export function LegalPage({ back, title, footnote, children }: { back: string; t
           {`← ${back}`}
         </Link>
 
+        <p className="section-label page-label" style={{ marginBottom: "1.25rem" }}>{label}</p>
+
         <h1 style={{
           fontSize: "clamp(2.5rem, 6vw, 4rem)",
           color: "var(--color-ink)",
@@ -54,7 +56,7 @@ export function LegalPage({ back, title, footnote, children }: { back: string; t
         }}>
           {children}
 
-          <span className="orn-flourish" aria-hidden="true" style={{ marginTop: "3rem", marginInline: 0 }} />
+          <span className="orn-flourish" aria-hidden="true" style={{ marginTop: "3rem" }} />
           <div style={{
             marginTop: "1.5rem",
             fontSize: "0.9rem",

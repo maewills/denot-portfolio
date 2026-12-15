@@ -26,7 +26,7 @@ const count = (html: string, piece: string) => html.split(piece).length - 1;
 
 describe("LegalPage", () => {
   const html = renderToStaticMarkup(
-    <LegalPage back="Back home" title="The title" footnote="The footnote">
+    <LegalPage back="Back home" label="The small print" title="The title" footnote="The footnote">
       <LegalHeading>A heading</LegalHeading>
       <LegalText>A paragraph.</LegalText>
       <LegalList>
@@ -38,8 +38,10 @@ describe("LegalPage", () => {
     </LegalPage>,
   );
 
-  it("frames its sections: the way home, the title, then the flourish and the footnote last", () => {
-    expect(html).toMatch(/<a href="\/"[^>]*>← Back home<\/a><h1[^>]*>The title<\/h1>/);
+  it("frames its sections: the way home, the label and title, then the flourish, centred, and the footnote last", () => {
+    expect(html).toMatch(/<a href="\/"[^>]*>← Back home<\/a><p class="section-label page-label"[^>]*>The small print<\/p><h1[^>]*>The title<\/h1>/);
+    // the flourish is only ever centred: nothing pulls it to the side
+    expect(html).not.toMatch(/orn-flourish[^>]*margin-inline/);
     expect(html).toMatch(/<span class="orn-flourish" aria-hidden="true"[^>]*><\/span><div[^>]*><p>The footnote<\/p><\/div><\/div><\/div><\/main>$/);
     // the page's main landmark, where the skip link goes (SkipLink.tsx)
     expect(html).toMatch(/^<main id="main"/);

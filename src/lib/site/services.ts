@@ -38,6 +38,7 @@ export type Offer = {
  *  sentence (`Website check-up. A focused review...`) shows that sentence as
  *  its name (`runIn`). */
 export type ServicesWords = {
+  label: string;
   title: string;
   intro: string;
   who: string;
@@ -121,6 +122,8 @@ export const OFFERS: readonly Offer[] = [
 
 /** The rest of the page's words, around the offers. */
 export const SERVICES = {
+  // the small-caps line over the title, as every page has
+  label: "Work with me",
   title: "Services",
   intro:
     "I design and build digital spaces people can explore: websites that are easy to update, small apps, and interactive experiences.\n\nWhether you have an idea you want to bring to life or a site that needs some care, we can find a starting point that fits.",

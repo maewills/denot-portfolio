@@ -34,7 +34,7 @@ export default async function StyleSamplePage() {
           <Link href="/field-notes" className="fn-back" data-enter="">
             {`← ${t("field-notes.back")}`}
           </Link>
-          <p className="section-label" data-enter="">
+          <p className="section-label page-label" data-enter="">
             {SAMPLE.category}
           </p>
           <h1 className="text-display fn-article-title" data-enter="">

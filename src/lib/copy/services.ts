@@ -4,7 +4,7 @@
  * a project goes, why Denot, and the way to start one. The data file is
  * src/lib/site/services.ts.
  *
- *   services.ui.title, .intro, .who ("For: {who}"), .get ("What you get")
+ *   services.ui.label, .title, .intro, .who ("For: {who}"), .get ("What you get")
  *   services.offer.<id>.title, .who, .body, .example.label, .example, .more, .note
  *   services.offer.<id>.get.<n>                  what you get, one item each
  *   services.offer.<id>.fact.<n>.label, .value   price, timeline, what is needed
@@ -18,7 +18,7 @@ import { OFFERS, SERVICES, type Offer, type ServicesWords } from "@/lib/site/ser
 import { itemsOf, slotPath } from "./reader";
 import { each, entries, fields, read, readWords, writeList, writeWords, type FieldOf, type PageWordsOut, type Read } from "./entry-words";
 
-const UI_FIELDS = fields(["title", "intro", "who", "get"]);
+const UI_FIELDS = fields(["label", "title", "intro", "who", "get"]);
 const OFFER_FIELDS = fields(["title", "who", "body", "example.label", "example", "more", "note"], ["who", "example.label", "example", "more", "note"]);
 const FACT_FIELDS = fields(["label", "value"]);
 const SMALL_FIELDS = fields(["heading", "intro"]);
