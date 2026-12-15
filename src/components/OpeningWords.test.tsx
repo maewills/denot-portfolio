@@ -25,6 +25,12 @@ describe("OpeningWords", () => {
     expect(document.querySelector(".sprig-quote")).toBeNull();
   });
 
+  it("keeps every paragraph after the lede when given words for beside the sprig", () => {
+    document.body.innerHTML = renderToStaticMarkup(<OpeningWords text={"One.\n\nTwo.\n\nThree."} aside="Four." />);
+    expect(texts(".pg-opening > p.pg-lede")).toEqual(["One."]);
+    expect(texts(".pg-opening > .sprig-quote > p.pg-body")).toEqual(["Two.", "Three.", "Four."]);
+  });
+
   it("draws nothing when there are no words", () => {
     draw("");
     expect(document.body.innerHTML).toBe("");

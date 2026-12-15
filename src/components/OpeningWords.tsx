@@ -12,7 +12,8 @@ import { Lines } from "@/components/Paragraphs";
 
 export function OpeningWords({ text, aside }: { text: string; aside?: string }) {
   const [lede, ...rest] = paragraphsOf(text);
-  const more = aside === undefined ? rest : paragraphsOf(aside);
+  // given `aside`, every paragraph of `text` after the lede still shows, before it
+  const more = aside === undefined ? rest : [...rest, ...paragraphsOf(aside)];
   if (!lede) return null;
   return (
     <div className="container pg-opening" data-enter="">
