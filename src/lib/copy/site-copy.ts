@@ -529,7 +529,7 @@ const WRITTEN = {
   "meta.support.title": "Sponsor · Megan Aileen Williams",
   "meta.support.description": "Buy Megan Aileen Williams a coffee, sponsor REPO THEM, or join in with The Dead Good Club and Mobile Free Mondays.",
   "meta.support.image": "Sponsor · Megan Aileen Williams",
-  "support.ui.label": "Sponsor",
+  "support.ui.label": "Show your support",
   "support.ui.title": "Sponsor the work",
   "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM and these field notes. If any of it has been useful to you, you can help it carry on.",
   "support.ui.coffee.heading": "Buy me a coffee",

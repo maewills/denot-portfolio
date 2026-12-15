@@ -110,6 +110,15 @@ describe("the Sponsor page", () => {
     expect($('.pg-sponsors [data-support="githubsponsors"] .pencil-underline')?.textContent).toMatch(/^Fund /);
   });
 
+  it("labels the page from support.ui.label, never from the search breadcrumb's row", async () => {
+    given();
+    await draw();
+    expect($(".page-label")?.textContent).toBe("Show your support");
+    given({}, { "support.ui.label": "Back the work", "jsonld.crumb.support": "Breadcrumb only" });
+    await draw();
+    expect($(".page-label")?.textContent).toBe("Back the work");
+  });
+
   it("tells search engines where the page sits", async () => {
     given();
     await draw();

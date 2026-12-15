@@ -84,6 +84,48 @@ test.describe("the Services page, in a browser", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
+  test("centres What you get on its words alone, leaves the smaller slips bare with a flourish under them, and centres the sections below", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/services");
+    const middle = (b: { x: number; width: number } | null) => b!.x + b!.width / 2;
+
+    // What you get: its words, and their pencil line, on the page's middle, with no mark beside them
+    for (const id of ["website", "product", "care"]) {
+      const summary = page.locator(`#${id} summary`);
+      await expect(summary.locator("> *")).toHaveCount(1);
+      expect(Math.abs(middle(await summary.locator(".sv-fold-words").boundingBox()) - 720), id).toBeLessThan(2);
+    }
+
+    // the smaller slips: no corner sprig, and the flourish centred under them
+    for (const pseudo of ["::before", "::after"]) {
+      const masks = await page.locator(".sv-card").evaluateAll((all, p) => all.map((el) => getComputedStyle(el, p).content), pseudo);
+      expect(masks.every((c) => c === "none" || c === "normal")).toBe(true);
+    }
+    const under = await page.locator(".sv-small").evaluate((el) => {
+      const after = getComputedStyle(el, "::after");
+      return { mask: after.maskImage || after.webkitMaskImage, width: parseFloat(after.width), marginLeft: parseFloat(after.marginLeft), marginRight: parseFloat(after.marginRight) };
+    });
+    expect(under.mask).toContain("svg");
+    expect(Math.abs(under.marginLeft - under.marginRight)).toBeLessThan(1);
+
+    // Other services, How it works and Why me: centred, headings, names and words
+    for (const id of ["other-ways", "how-it-goes", "why-me"]) {
+      const section = page.locator(`section[aria-labelledby="${id}"]`);
+      await expect(section.locator("h2")).toHaveCSS("text-align", "center");
+      expect(Math.abs(middle(await section.locator("h2").boundingBox()) - 720), id).toBeLessThan(2);
+    }
+    for (const selector of [".sv-reading-item .sv-item-name", ".sv-reading-item .sv-item-text", ".sv-step .sv-item-name", ".sv-step .sv-item-text", ".sv-why .pg-body"]) {
+      const centres = await page.locator(selector).evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; }));
+      expect(centres.length, selector).toBeGreaterThan(0);
+      for (const c of centres) expect(Math.abs(c - 720), selector).toBeLessThan(3);
+    }
+    // centred, the list has no margin line to hang from
+    expect(await page.locator(".sv-reading").evaluate((el) => getComputedStyle(el, "::before").display)).toBe("none");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
   test("links each example's work to its case study", async ({ page }) => {
     await page.goto("/services");
     for (const id of ["website", "product"]) await page.locator(`#${id} summary`).click();

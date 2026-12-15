@@ -2667,8 +2667,9 @@
   color: var(--k-6b5030);
   text-wrap: pretty;
 }
-/* What you get, folded shut: an accordion row, its words underlined in
-   pencil and an italic pumpkin + beside them, turning to a - when open; inside, the list hangs off a
+/* What you get, folded shut: an accordion row, its words alone underlined in
+   pencil and truly centred (no + or - mark beside them: it pulled the row
+   off centre); hovering turns them darker; inside, the list hangs off a
    margin line with a pumpkin thread, each line marked with a numeral, as the
    home page's builds */
 .sv-fold {
@@ -2682,7 +2683,6 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.6rem;
   min-height: 2.75rem;
   padding: 0.5rem 0;
   font-family: var(--font-display);
@@ -2696,17 +2696,6 @@
 }
 .sv-fold-button::-webkit-details-marker {
   display: none;
-}
-.sv-fold-mark::before {
-  content: "+";
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-style: italic;
-  line-height: 1;
-  color: var(--color-pumpkin);
-}
-.sv-fold[open] .sv-fold-mark::before {
-  content: "\2212";
 }
 .sv-fold-button:focus-visible {
   outline: 2px solid var(--color-pumpkin);
@@ -2804,53 +2793,28 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* no box, fill or line: the words, framed only by a sprig in two corners,
-   the site's botanical corner at the size the home page's intro card uses */
+/* no box, fill, line or sprig: the words alone, centred, each slip set off
+   by space (the owner took the corner sprigs off on 15 December 2026) */
 .sv-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: clamp(2.6rem, 5vw, 3.6rem) clamp(2.4rem, 5vw, 4rem);
-}
-.sv-card::before,
-.sv-card::after {
-  content: "";
-  position: absolute;
-  width: clamp(2.6rem, 5vw, 3.4rem);
-  height: clamp(2.6rem, 5vw, 3.4rem);
-  pointer-events: none;
-  background: var(--color-pumpkin);
-  -webkit-mask: var(--orn-corner) center / contain no-repeat;
-  mask: var(--orn-corner) center / contain no-repeat;
-}
-.sv-card::before {
-  top: 0;
-  left: 0;
-}
-.sv-card::after {
-  right: 0;
-  bottom: 0;
-  rotate: 180deg;
-}
-/* stacked, the next slip's top sprig would crowd the one above's: leave it out */
-.sv-card + .sv-card::before {
-  display: none;
+  padding: 1.25rem clamp(0.5rem, 3vw, 1.5rem);
 }
 .sv-small .sv-cards {
-  gap: 0;
+  gap: 0.5rem clamp(1.5rem, 5vw, 3rem);
 }
-.sv-card:has(+ .sv-card) {
-  padding-bottom: 2.25rem;
-}
-.sv-card + .sv-card {
-  padding-top: 0;
-}
-/* the last slip's sprig sits bottom left, closing the pair on the words' side */
-.sv-card + .sv-card:last-child::after {
-  right: auto;
-  left: 0;
-  rotate: 270deg;
+/* and under the slips, the site's flourish, centred, closes the column
+   before Other services */
+.sv-small::after {
+  content: "";
+  display: block;
+  width: min(70%, 20rem);
+  aspect-ratio: 300 / 44;
+  margin: clamp(2.5rem, 5vw, 3rem) auto 0;
+  background: var(--color-pumpkin);
+  -webkit-mask: var(--orn-flourish) center / contain no-repeat;
+  mask: var(--orn-flourish) center / contain no-repeat;
 }
 .sv-card .sv-item-name {
   font-family: var(--font-display);
@@ -2900,6 +2864,38 @@
   transition-duration: 0.3s;
 }
 
+/* Centred, as the offers above are (the owner's ask, 15 December 2026):
+   Other services, How it works and Why me, headings and all. */
+.sv-centred {
+  text-align: center;
+}
+.sv-centred .sv-reading-wrap,
+.sv-centred .sv-steps,
+.sv-centred .pg-body {
+  margin-inline: auto;
+}
+/* centred, a line has no margin to hang from: the margin line and its thread
+   go, and each line's numeral sits over its name, as an offer's does; the
+   list is still read one line at a time, the line being read in full ink */
+.sv-centred .sv-reading {
+  padding-left: 0;
+}
+.sv-centred .sv-reading::before,
+.sv-centred .sv-reading::after {
+  display: none;
+}
+.sv-centred .sv-reading-item {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sv-centred .sv-reading-item::before {
+  width: auto;
+}
+.sv-centred .sv-reading-item[data-read="now"]::before {
+  translate: none;
+}
+
 /* How it works: five short steps, each its numeral, its name, and its
    words under the name, in one reading column on every screen. The owner
    chose this stacked layout on 15 December 2026 over a column of names
@@ -2943,6 +2939,16 @@
   grid-column: 2;
   font-size: 0.95rem;
   line-height: 1.6;
+}
+/* centred, each step's numeral sits over its name, and its words under that */
+.sv-centred .sv-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.sv-centred .sv-step::before {
+  margin-bottom: 0.15rem;
 }
 
 .sv-why .pg-body:first-child {
