@@ -68,6 +68,9 @@ test.describe("Field Notes", { tag: "@smoke" }, () => {
     await expect(page.getByRole("img", { name: "A pencil grid on parchment under a crescent moon" })).toBeVisible();
     await expect(page.getByText("31 October 2026")).toBeVisible();
     await expect(page.locator(".fn-author")).toContainText("Product Experience & Web Designer");
+    // the note ends on "All field notes": no Follow box of profiles under it
+    await expect(page.locator(".pg-follow")).toHaveCount(0);
+    await expect(page.locator("main a[data-social]")).toHaveCount(0);
     // Come by a link, the note's head can arrive a moment after its words, the
     // index's canonical and og:type still beside its own: one each, then read.
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);

@@ -939,109 +939,6 @@
   color: var(--color-charcoal);
 }
 
-/* Follow @maewills */
-.pg-follow {
-  padding: 1.75rem;
-  background: var(--k-4a3b32);
-  color: var(--k-f2e4c4);
-}
-.pg-follow-heading {
-  margin: 0 0 1.25rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  line-height: 1.1;
-}
-.pg-follow ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 768px) {
-  .pg-follow ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.pg-follow a {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  height: 100%;
-  min-height: 4.5rem;
-  padding: 1rem 1.15rem;
-  background: rgb(var(--k-242-228-196) / 0.08);
-  color: var(--k-f2e4c4);
-  text-decoration: none;
-  transition: background-color 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
-}
-.pg-follow a:focus-visible {
-  background: var(--color-pumpkin);
-  transform: translateY(-2px);
-}
-@media (hover: hover) {
-  .pg-follow a:hover {
-    background: var(--color-pumpkin);
-    transform: translateY(-2px);
-  }
-}
-.pg-follow-name {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.1;
-}
-/* the pencil arrow, drawn in the card's own pale ink: it leaves the site */
-.pg-follow-name::after {
-  content: "";
-  display: inline-block;
-  width: 1.9rem;
-  height: 0.85rem;
-  margin-left: 0.55rem;
-  vertical-align: middle;
-  background: currentColor;
-  -webkit-mask: var(--orn-pencil-arrow) center / contain no-repeat;
-  mask: var(--orn-pencil-arrow) center / contain no-repeat;
-  transform: rotate(-24deg);
-  transition: transform 0.25s var(--ease-smooth);
-}
-.pg-follow a:focus-visible .pg-follow-name::after {
-  transform: rotate(-24deg) translateX(0.25rem);
-}
-@media (hover: hover) {
-  .pg-follow a:hover .pg-follow-name::after {
-    transform: rotate(-24deg) translateX(0.25rem);
-  }
-}
-.pg-follow-handle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  color: var(--k-f0c98a);
-}
-.pg-follow a:focus-visible .pg-follow-handle {
-  color: #fff;
-}
-@media (hover: hover) {
-  .pg-follow a:hover .pg-follow-handle {
-    color: #fff;
-  }
-}
-.pg-follow-icon {
-  flex: none;
-  width: 0.95rem;
-  height: 0.95rem;
-}
-.pg-follow-note {
-  margin-top: 0.35rem;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: rgb(var(--k-242-228-196) / 0.85);
-}
-.fn-follow {
-  max-width: calc(46rem + 2 * var(--content-padding));
-}
 
 /* Questions */
 .pg-questions {
@@ -2352,7 +2249,6 @@
   footer,
   .page-ornaments,
   .pg-print-hide,
-  .pg-follow,
   main.page-frame ~ section,
   [class*="cookie"],
   [data-cookie-banner],

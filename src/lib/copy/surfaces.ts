@@ -20,9 +20,6 @@ export const ENTRY_STUDY_SLOTS = ["study.", "book.project.", "portfolio.entry.",
 /** The nav and footer around Field Notes. */
 export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "profile.social."] as const;
 
-/** "Follow @maewills": its heading and her profiles' words. */
-export const FOLLOW_SLOTS = ["follow.", "profile.social."] as const;
-
 /** The About page: her profile, her CV's words, the book's work she names,
  *  and Field Notes' intro, under the postscript that leads there. */
 export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "book.project.", "field-notes.intro"] as const;

@@ -22,7 +22,6 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/components/field-notes/FieldNotesFrame", () => ({
   FieldNotesFrame: ({ children, date }: { children: ReactNode; date?: string }) => <div data-frame-date={date}>{children}</div>,
 }));
-vi.mock("@/components/FollowBlock", () => ({ FollowBlock: () => null }));
 vi.mock("@/components/field-notes/FieldNoteTracker", () => ({
   FieldNoteTracker: ({ slug, tags }: { slug: string; tags: string[] }) => <i data-tracker={slug} data-tags={tags.join("|")} />,
 }));
@@ -146,6 +145,14 @@ describe("the note's page", () => {
     given([note("alone")]);
     await draw("alone");
     expect($(".fn-pager")).toBeNull();
+  });
+
+  it("ends on the link back to all field notes, with no Follow box of profiles after it", async () => {
+    given([note("a")]);
+    await draw("a");
+    expect($(".fn-all a")?.getAttribute("href")).toBe("/field-notes");
+    expect($(".pg-follow")).toBeNull();
+    expect(document.querySelector("a[data-social]")).toBeNull();
   });
 
   it("names another author's Person row, links off-site in a new tab, and shows their role and bio", async () => {

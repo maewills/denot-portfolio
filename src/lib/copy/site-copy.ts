@@ -430,9 +430,6 @@ const WRITTEN = {
   "jsonld.art.medium": "AI-assisted image-making",
   "jsonld.art.form": "Digital illustration",
 
-  // "Follow @maewills" (FollowBlock.tsx), under a field note: each profile's words are profile.social.* (profile.ts)
-  "follow.heading": "Follow {handle}",
-
   // The About page (src/app/about); her bio, facets and questions are profile.* (profile.ts)
   "profile.ui.label": "About",
   "profile.ui.short": "In short",

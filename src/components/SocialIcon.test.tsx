@@ -56,9 +56,9 @@ describe("SocialIcon", () => {
     expect(mark.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(mark.getAttribute("width")).toBe("1em");
     expect(mark.getAttribute("height")).toBe("1em");
-    const sized = svg("github", { size: 32, className: "pg-follow-icon" });
+    const sized = svg("github", { size: 32, className: "some-icon" });
     expect(sized.getAttribute("width")).toBe("32");
     expect(sized.getAttribute("height")).toBe("32");
-    expect(sized.getAttribute("class")).toBe("pg-follow-icon");
+    expect(sized.getAttribute("class")).toBe("some-icon");
   });
 });

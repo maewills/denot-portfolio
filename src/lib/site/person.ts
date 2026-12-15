@@ -158,8 +158,7 @@ export type Profile = {
    *  its mark (src/components/SocialIcon.tsx). */
   id: IconName;
   href: string;
-  /** The three she posts on: in the About page's box of ways to reach her,
-   *  and the "Follow" buttons under a field note (FollowBlock.tsx). */
+  /** The three she posts on: in the About page's box of ways to reach her. */
   primary?: boolean;
   label: string;
   handle: string;
