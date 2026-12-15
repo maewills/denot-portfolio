@@ -110,6 +110,33 @@ test.describe("the sponsor page", () => {
     expect(crumbs.some((json) => json.includes('"BreadcrumbList"') && json.includes("https://denot.app/sponsor"))).toBe(true);
   });
 
+  test("opens as the About page does, and reads its words from the left in one centred column, the slips stacked at its width", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/sponsor");
+    const middle = (b: { x: number; width: number } | null) => b!.x + b!.width / 2;
+    // the lede's first letter is the large italic capital, the thanks beside the sprig
+    const cap = await page.locator(".pg-opening .pg-lede").evaluate((el) => {
+      const first = getComputedStyle(el, "::first-letter");
+      return { float: first.float, style: first.fontStyle };
+    });
+    expect(cap).toEqual({ float: "left", style: "italic" });
+    await expect(page.locator(".pg-sponsor-thanks")).toHaveClass(/sprig-quote/);
+    await expect(page.locator(".pg-sponsor-thanks")).toHaveCSS("text-align", "left");
+    // headings centred, words from the left
+    for (const h2 of await page.locator("main section h2").all()) await expect(h2).toHaveCSS("text-align", "center");
+    for (const body of await page.locator("main .pg-centred > .pg-body").all()) await expect(body).toHaveCSS("text-align", "left");
+    // every slip the column's width, one under the other, the column on the page's middle
+    const slips = await page.locator(".pg-sponsor").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, width: r.width, top: r.top, bottom: r.bottom })));
+    expect(slips.length).toBeGreaterThan(1);
+    for (const slip of slips) {
+      expect(Math.abs(slip.left - slips[0].left)).toBeLessThan(1);
+      expect(Math.abs(slip.width - 672)).toBeLessThan(1);
+    }
+    for (const list of await page.locator(".pg-sponsors").all()) expect(Math.abs(middle(await list.boundingBox()) - 720)).toBeLessThan(2);
+    const involved = slips.slice(-2);
+    expect(involved[1].top).toBeGreaterThanOrEqual(involved[0].bottom - 1);
+  });
+
   test("was /support until it was renamed, and old links still land on it, for good", async ({ page, request }) => {
     const moved = await request.get("/support", { maxRedirects: 0 });
     // permanent: search engines carry the old address's standing to the new one

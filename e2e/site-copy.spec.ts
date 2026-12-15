@@ -113,7 +113,7 @@ test("paragraphs and line breaks typed into a row's Text show as typed", { tag: 
   await expect(paragraphs).toHaveCount(2);
   expect(await paragraphs.evaluateAll((all) => all.map((p) => (p as HTMLElement).innerText))).toEqual(SPONSOR_INTRO);
   await expect(paragraphs.nth(1).locator("br")).toHaveCount(1);
-  // words drawn without Paragraphs keep their line break too (globals.css)
-  const intro = page.locator("p.page-intro").first();
+  // the opening lede (OpeningWords) keeps its line break too
+  const intro = page.locator(".pg-opening p.pg-lede").first();
   expect(await intro.evaluate((p) => (p as HTMLElement).innerText)).toBe(SUPPORT_INTRO);
 });
