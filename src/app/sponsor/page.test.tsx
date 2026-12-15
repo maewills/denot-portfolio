@@ -110,6 +110,20 @@ describe("the Sponsor page", () => {
     expect($('.pg-sponsors [data-support="githubsponsors"] .pencil-underline')?.textContent).toMatch(/^Fund /);
   });
 
+  it("opens with its intro's last sentence beside the sprig, and closes with its thanks as a postscript", async () => {
+    given({}, {
+      "support.ui.intro": "Much of what I make is free to use. If any of it has been useful to you, consider a coffee.",
+      "support.ui.thanks": "Thank you! Any support keeps me going.",
+    });
+    await draw();
+    expect($(".pg-opening .pg-lede")?.textContent).toBe("Much of what I make is free to use.");
+    expect($(".pg-opening .sprig-quote")?.textContent).toBe("If any of it has been useful to you, consider a coffee.");
+    expect($(".pg-ps .pg-ps-line")?.textContent).toBe("Thank you!");
+    expect($(".pg-ps .pg-ps-note")?.textContent).toBe("Any support keeps me going.");
+    expect($(".pg-ps .pg-ps-link")).toBeNull();
+    expect(document.querySelector(".pg-ps .sprig-quote")).toBeNull();
+  });
+
   it("labels the page from support.ui.label, never from the search breadcrumb's row", async () => {
     given();
     await draw();

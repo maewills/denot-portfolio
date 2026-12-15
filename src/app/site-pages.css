@@ -2200,27 +2200,19 @@
   max-width: 42rem;
   text-align: left;
 }
-.pg-centred .pg-sponsor-ways,
+/* the ways to give start at the column's left edge, under the words above
+   them (the owner's ask, 15 December 2026); a slip's own buttons stay
+   centred under its centred words */
+.pg-centred .pg-sponsor-ways {
+  max-width: 42rem;
+  margin-inline: auto;
+  justify-content: flex-start;
+}
 .pg-centred .pg-sponsor-actions {
   justify-content: center;
 }
 .pg-centred .pg-sponsor-actions a {
   text-align: center;
-}
-/* the thanks that closes the page: italic, read from the left, beside the
-   site's sprig, as the About page's quote is */
-.pg-sponsor-thanks {
-  max-width: 34rem;
-  margin: 1.5rem auto 0;
-  text-align: left;
-}
-.pg-sponsor-thanks p {
-  margin: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
-  line-height: 1.4;
-  color: var(--color-charcoal);
 }
 
 /* A line under a field note: where to support the work */
@@ -2539,18 +2531,15 @@
   font-size: 1rem;
   line-height: 1.6;
 }
-/* price, timeline and what is needed, side by side in one strip */
+/* Price, Timeline, the small print and What you get read from the left, one
+   under the other, in the offer's column, under its words (the owner's ask,
+   15 December 2026) */
 .sv-facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem 2.5rem;
+  display: grid;
+  gap: 0.75rem;
   margin: 1.1rem 0 0;
   padding: 0;
-}
-.sv-facts div {
-  flex: 0 1 auto;
-  max-width: 24rem;
+  text-align: left;
 }
 .sv-facts dt {
   font-size: 0.66rem;
@@ -2568,15 +2557,17 @@
   text-wrap: pretty;
 }
 .sv-note {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
+  text-align: left;
   font-size: 0.82rem;
   line-height: 1.5;
   color: var(--k-6b5030);
   text-wrap: pretty;
 }
-/* What you get, folded shut: an accordion row, its words alone underlined in
-   pencil and truly centred (no + or - mark beside them: it pulled the row
-   off centre); hovering turns them darker; inside, the list hangs off a
+/* What you get, folded shut: an accordion row at the column's left edge,
+   its words underlined in pencil and the site's italic pumpkin + close
+   beside them, a minus once open (back at the owner's ask, 15 December
+   2026, now the row is no longer centred); hovering turns them darker; inside, the list hangs off a
    margin line with a pumpkin thread, each line marked with a numeral, as the
    home page's builds */
 .sv-fold {
@@ -2589,7 +2580,8 @@
 .sv-fold-button {
   display: flex;
   align-items: baseline;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
   min-height: 2.75rem;
   padding: 0.5rem 0;
   font-family: var(--font-display);
@@ -2600,6 +2592,17 @@
   cursor: pointer;
   list-style: none;
   transition: color 0.2s var(--ease-smooth);
+}
+.sv-fold-mark::before {
+  content: "+";
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--color-pumpkin);
+}
+.sv-fold[open] .sv-fold-mark::before {
+  content: "\2212";
 }
 .sv-fold-button::-webkit-details-marker {
   display: none;
@@ -2613,10 +2616,8 @@
     color: var(--k-8a3a05);
   }
 }
-/* opened, the list reads from the left, as a list does, under the centred row */
+/* opened, the list reads from the left, as a list does, under its row */
 .sv-fold-inner {
-  max-width: 34rem;
-  margin-inline: auto;
   padding: 0.5rem 0 0.25rem;
   text-align: left;
 }
@@ -2856,8 +2857,11 @@
   margin-inline: auto;
   text-align: left;
 }
+/* its button starts at the column's left edge, under its words */
 .sv-start .pg-actions {
-  justify-content: center;
+  max-width: 42rem;
+  margin-inline: auto;
+  justify-content: flex-start;
 }
 
 /* The nav's badge leads here: its words take the pencil line, as the nav's links do */

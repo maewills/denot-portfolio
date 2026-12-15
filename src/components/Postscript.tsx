@@ -14,7 +14,8 @@ export const PS_WAIT = 400;
  * it scrolls into view, one line in italic (the part's name for a screen
  * reader, which the mark is hidden from), a note under it, and the way there.
  * The note is the other page's own words, so the two never disagree. The
- * About page's leads to Field Notes, the Work page's to About.
+ * About page's leads to Field Notes, the Work page's to About; the Sponsor
+ * page's is its thanks, and leads nowhere.
  */
 export function Postscript({
   id,
@@ -30,8 +31,10 @@ export function Postscript({
   mark: string;
   line: string;
   note: string;
-  href: string;
-  link: string;
+  /** where it leads, and the words of the way there: none for a page's
+   *  closing thanks, which leads nowhere */
+  href?: string;
+  link?: string;
   /** anything after the way there: the About page's date */
   children?: ReactNode;
 }) {
@@ -47,12 +50,14 @@ export function Postscript({
       <p className="pg-ps-note" data-enter="">
         {note}
       </p>
-      <p data-enter="">
-        <Link href={href} className="pg-ps-link">
-          <span className="pencil-underline">{link}</span>
-          <span className="pencil-arrow" aria-hidden="true" />
-        </Link>
-      </p>
+      {href && link ? (
+        <p data-enter="">
+          <Link href={href} className="pg-ps-link">
+            <span className="pencil-underline">{link}</span>
+            <span className="pencil-arrow" aria-hidden="true" />
+          </Link>
+        </p>
+      ) : null}
       {children}
     </section>
   );

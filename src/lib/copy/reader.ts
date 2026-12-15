@@ -53,3 +53,19 @@ export const paragraphsOf = (text: string): string[] =>
 
 /** A paragraph's lines, where a single line break was typed, each trimmed. */
 export const linesOf = (paragraph: string): string[] => paragraph.replace(/\r\n?/g, "\n").split("\n").map((line) => line.trim());
+
+/**
+ * Words split after their first sentence, or before their last: `[head,
+ * rest]`. A sentence ends at ".", "!" or "?" before a space and a capital.
+ * Words of one sentence give `[words, ""]`. A typed blank line wins: words of
+ * two paragraphs or more split there instead.
+ */
+export function splitSentence(text: string, at: "first" | "last"): [string, string] {
+  const paragraphs = paragraphsOf(text);
+  if (paragraphs.length > 1) return at === "first" ? [paragraphs[0], paragraphs.slice(1).join("\n\n")] : [paragraphs.slice(0, -1).join("\n\n"), paragraphs.at(-1)!];
+  const words = paragraphs[0] ?? "";
+  const ends = [...words.matchAll(/[.!?](?=\s+[A-Z])/g)].map((m) => m.index! + 1);
+  if (!ends.length) return [words, ""];
+  const cut = at === "first" ? ends[0] : ends.at(-1)!;
+  return [words.slice(0, cut).trim(), words.slice(cut).trim()];
+}

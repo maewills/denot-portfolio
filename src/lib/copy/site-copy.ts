@@ -553,6 +553,8 @@ const WRITTEN = {
   "support.involved.deadgoodclub": "Become a member, or donate",
   "support.involved.mobilefreemondays": "Take the pledge",
   "support.ui.thanks": "Thank you. Every coffee and every sponsor goes back into the work.",
+  // the hand-pencilled mark over the thanks, as the About page's postscript
+  "support.ui.ps.mark": "P.S.",
 
   // Services (src/app/services, src/lib/site/services.ts): the page's own
   // words are services.* (src/lib/copy/services.ts)

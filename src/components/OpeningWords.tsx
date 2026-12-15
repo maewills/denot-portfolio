@@ -3,14 +3,16 @@
  * reading column in the middle of the page, under its centred title, read
  * from the left. The first paragraph is the lede, in the display face, its
  * first letter a large italic pumpkin capital; any paragraphs after it stand
- * right of the site's sprig (globals.css, .sprig-quote). The owner asked for
- * Services and Sponsor to open the way About does (15 December 2026).
+ * right of the site's sprig (globals.css, .sprig-quote), or, given `aside`,
+ * those words do. The owner asked for Services and Sponsor to open the way
+ * About does (15 December 2026).
  */
 import { paragraphsOf } from "@/lib/copy/reader";
 import { Lines } from "@/components/Paragraphs";
 
-export function OpeningWords({ text }: { text: string }) {
-  const [lede, ...more] = paragraphsOf(text);
+export function OpeningWords({ text, aside }: { text: string; aside?: string }) {
+  const [lede, ...rest] = paragraphsOf(text);
+  const more = aside === undefined ? rest : paragraphsOf(aside);
   if (!lede) return null;
   return (
     <div className="container pg-opening" data-enter="">

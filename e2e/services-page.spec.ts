@@ -62,9 +62,20 @@ test.describe("the Services page, in a browser", () => {
     const flourish = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
     for (const selector of ["#product", "#care", ".sv-small"]) expect(await flourish(selector)).toContain("svg");
     expect(await flourish("#website")).toBe("none");
-    // the facts side by side in one strip
-    const tops = await page.locator("#website .sv-facts > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(tops[0]).toBe(tops[1]);
+    // Price, Timeline, the small print and What you get: one under the
+    // other, from the left edge of the offer's words, for every offer
+    for (const id of ["website", "product", "care"]) {
+      const edge = Math.round((await page.locator(`#${id} .sv-offer-body .pg-body`).first().boundingBox())!.x);
+      const rows = await page.locator(`#${id} .sv-facts > div, #${id} .sv-note, #${id} .sv-fold-words`).evaluateAll((all) =>
+        all.map((el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: r.top, bottom: r.bottom, align: getComputedStyle(el).textAlign }; }),
+      );
+      expect(rows.length, id).toBeGreaterThan(1);
+      for (const [i, row] of rows.entries()) {
+        expect(Math.abs(row.left - edge), `${id} row ${i}`).toBeLessThan(2);
+        if (i) expect(row.top, `${id} row ${i}`).toBeGreaterThanOrEqual(rows[i - 1].bottom - 1);
+      }
+    }
+    await expect(page.getByText("I need from you", { exact: false })).toHaveCount(0);
 
     // what you get is shut, and opens by keyboard
     const website = page.locator("#website");
@@ -84,17 +95,24 @@ test.describe("the Services page, in a browser", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test("centres What you get on its words alone, leaves the smaller slips bare with a flourish under them, and centres the sections below", async ({ page }) => {
+  test("gives What you get its words and the + beside them, leaves the smaller slips bare with a flourish under them, and centres the sections below", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/services");
     const middle = (b: { x: number; width: number } | null) => b!.x + b!.width / 2;
 
-    // What you get: its words, and their pencil line, on the page's middle, with no mark beside them
+    // What you get: its words with their pencil line, and the + close beside
+    // them, a minus once open
     for (const id of ["website", "product", "care"]) {
       const summary = page.locator(`#${id} summary`);
-      await expect(summary.locator("> *")).toHaveCount(1);
-      expect(Math.abs(middle(await summary.locator(".sv-fold-words").boundingBox()) - 720), id).toBeLessThan(2);
+      const words = (await summary.locator(".sv-fold-words").boundingBox())!;
+      const mark = (await summary.locator(".sv-fold-mark").boundingBox())!;
+      expect(mark.x - (words.x + words.width), id).toBeGreaterThan(0);
+      expect(mark.x - (words.x + words.width), id).toBeLessThan(12);
+      expect(await summary.locator(".sv-fold-mark").evaluate((el) => getComputedStyle(el, "::before").content), id).toBe('"+"');
     }
+    await page.locator("#website summary").click();
+    expect(await page.locator("#website .sv-fold-mark").evaluate((el) => getComputedStyle(el, "::before").content)).toBe('"\u2212"');
+    await page.locator("#website summary").click();
 
     // the smaller slips: no corner sprig, and the flourish centred under them
     for (const pseudo of ["::before", "::after"]) {
@@ -131,6 +149,10 @@ test.describe("the Services page, in a browser", () => {
     });
     expect(step.nameLeft).toBeGreaterThan(step.stepLeft + 10);
     expect(Math.abs(step.nameLeft - step.wordsLeft)).toBeLessThan(1);
+    // Start a project: its button starts where its words start
+    const startWords = (await page.locator(".sv-start .pg-body").first().boundingBox())!;
+    const startButton = (await page.locator(".sv-start .pg-actions a").boundingBox())!;
+    expect(Math.abs(startButton.x - startWords.x)).toBeLessThan(2);
     // the smaller projects in one column, one slip under the other
     const slips = await page.locator(".sv-card").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => ({ left: Math.round(r.left), top: r.top, bottom: r.bottom })));
     expect(new Set(slips.map((s) => s.left)).size).toBe(1);

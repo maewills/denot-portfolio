@@ -7,7 +7,7 @@
  *   services.ui.label, .title, .intro, .who ("For: {who}"), .get ("What you get")
  *   services.offer.<id>.title, .who, .body, .example.label, .example, .more, .note
  *   services.offer.<id>.get.<n>                  what you get, one item each
- *   services.offer.<id>.fact.<n>.label, .value   price, timeline, what is needed
+ *   services.offer.<id>.fact.<n>.label, .value   price, timeline
  *   services.small.heading, .intro, services.small.<n>
  *   services.other.heading, services.other.<n>
  *   services.steps.heading, services.steps.<n>
