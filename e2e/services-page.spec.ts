@@ -10,7 +10,7 @@ import { hydrated } from "./support/settle";
  * contact_clicked.
  */
 
-const TITLE = "Services | Websites, apps and digital experiences, Denot London";
+const TITLE = "Services | Websites, apps, and digital experiences, Denot London";
 const OFFERS = ["Custom websites", "Apps and interactive experiences", "Website improvements"];
 
 /** Every JSON-LD block in a page's HTML, parsed. */

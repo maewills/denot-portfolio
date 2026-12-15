@@ -104,7 +104,7 @@ describe("ABOUT_PAGE.words", () => {
         [],
         section("Questions", [], [entry("Who?", "Her.")]),
         section("Elsewhere", [
-          line("GitHub (maewills): Code, experiments and things built in the open", true),
+          line("GitHub (maewills): Code, experiments, and things built in the open", true),
           line("LinkedIn (in/maewills): Career, recommendations, and longer posts", true),
           line("Threads (maewills): Work in progress and passing thoughts", true),
           line("Bluesky (@maewills): Design, AI, and the open web", true),
@@ -156,7 +156,7 @@ describe("ABOUT_PAGE.blocks", () => {
     expect(texts).toContain(`Heading: ${code("profile.facet.1.heading")}`);
     const contact = texts.indexOf("Contact");
     const bullets = blocks.map((b, i) => [b, i] as const).filter(([b]) => b.type === "bulleted_list_item");
-    expect(bullets.slice(0, PROFILES.length).map(([b]) => textOf(b))).toContain("GitHub (maewills): Code, experiments and things built in the open");
+    expect(bullets.slice(0, PROFILES.length).map(([b]) => textOf(b))).toContain("GitHub (maewills): Code, experiments, and things built in the open");
     expect(bullets.slice(0, PROFILES.length).every(([, i]) => i > contact && i < texts.indexOf(code("profile.ui.facets")))).toBe(true);
     expect(bullets).toHaveLength(PROFILES.length);
     expect(texts.slice(-3)).toEqual(["P.S.", code("profile.ui.ps.line"), `Link: ${code("profile.ui.ps.link")}`]);

@@ -36,7 +36,7 @@ describe("the site's metadata", () => {
     expect({ ...meta, metadataBase: undefined }).toEqual({
       metadataBase: undefined,
       title: "Denot · AppCraft for the Strange, by Megan Aileen Williams",
-      description: "Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds.",
+      description: "Denot is the London studio of Megan Aileen Williams, product, UX, and web designer: carefully considered apps, websites, and digital worlds.",
       keywords: [
         "Megan Aileen Williams",
         "Megan Williams",
@@ -221,7 +221,7 @@ describe("the structured data", () => {
           "@id": "https://denot.app/#organization",
           name: "Denot",
           legalName: "Denot LTD",
-          description: "Denot is the London studio of Megan Aileen Williams: carefully considered apps, websites and digital worlds.",
+          description: "Denot is the London studio of Megan Aileen Williams: carefully considered apps, websites, and digital worlds.",
           url: "https://denot.app/",
           email: "hello@denot.app",
           founder: { "@id": "https://denot.app/#megan-williams" },
@@ -247,8 +247,8 @@ describe("the structured data", () => {
           familyName: "Williams",
           alternateName: ["Megan Williams"],
           description:
-            "Megan Aileen Williams is a London-based product, UX and web designer, founder, builder and artist. She founded the studio Denot, the vision board app Starboard Manifest and The Dead Good Club.",
-          jobTitle: "Product, UX and Web Designer",
+            "Megan Aileen Williams is a London-based product, UX, and web designer, founder, builder, and artist. She founded the studio Denot, the vision board app Starboard Manifest, and The Dead Good Club.",
+          jobTitle: "Product, UX, and Web Designer",
           url: "https://denot.app/about",
           mainEntityOfPage: "https://denot.app/about",
           email: "hello@denot.app",

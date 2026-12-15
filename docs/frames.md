@@ -14,7 +14,7 @@ small WebP pictures in `public/frames`, and hung with CSS (`border-image`) in
 | `ebony`     | ebonised pear        | the rippled and waved mouldings of 1600s Holland, with a wide mat         |
 | `chestnut`  | chestnut             | rococo C-scrolls round a shell, acanthus; a shell at each corner          |
 | `fruitwood` | cherry               | a bobbin frame: a row of turned balls                                     |
-| `pine`      | stripped pine        | gadroons, reeds and leaf tips                                             |
+| `pine`      | stripped pine        | gadroons, reeds, and leaf tips                                            |
 | `oval`      | walnut               | pearls, a laurel wreath tied with a bow at the crown, beads               |
 
 No gold, no silver: wood all through.

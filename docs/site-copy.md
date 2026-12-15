@@ -17,6 +17,7 @@ Copy, with one rule softened so the site can never go blank (see
 
 - [Change some words](#change-some-words)
 - [The rules](#the-rules)
+- [The Oxford comma](#the-oxford-comma)
 - [Find a slot](#find-a-slot)
 - [Blanks in curly brackets](#blanks-in-curly-brackets)
 - [Share pictures](#share-pictures)
@@ -102,6 +103,20 @@ the page.
 
 To try new words without losing the old ones, duplicate the row, untick the
 original, and edit the copy: the ticked row is the one read.
+
+## The Oxford comma
+
+Every list of three or more takes a comma before its last "and" or "or":
+"apps, websites, and digital worlds", never "apps, websites and digital
+worlds". This holds for every word on the site, in Notion and in the code
+alike: rows, page bodies, titles, descriptions, alt text, and metadata.
+
+The code's words are checked: `src/lib/copy/oxford.test.ts` reads every
+fallback slot and fails on a list without it. A comma before a phrase that is
+not a list (an aside such as "a cat with amber eyes, lying down and looking
+up", or a pair such as "open and click rates") is let stand by name in that
+test, with its reason. Notion is not checked by the tests, so write new rows
+with the comma.
 
 ## Find a slot
 
@@ -837,7 +852,7 @@ Organisation: Quadmark
 Client: Google
 Dates: Jun 2021 to Feb 2026
 Place: London, England
-Learning systems, digital journeys and communications across Waymo, ...
+Learning systems, digital journeys, and communications across Waymo, ...
 ### Early work in the Bay Area
 Before moving to London in 2011, I lived and worked in the San Francisco ...
 ### CRM and Digital Operations Specialist
@@ -884,20 +899,20 @@ and line (`book.project.*`, the Work rows'); and the note in its postscript
 is Field Notes' intro (`field-notes.intro`).
 
 ```
-Job title: Product, UX and Web Designer
+Job title: Product, UX, and Web Designer
 Roles: Founder, Builder, Designer, Artist
-Product, UX and web designer in London. Founder of Denot, Starboard Manifest and The Dead Good Club.
+Product, UX, and web designer in London. Founder of Denot, Starboard Manifest, and The Dead Good Club.
 
 ## In short
-Megan Aileen Williams is a London-based product, UX and web designer, ...
+Megan Aileen Williams is a London-based product, UX, and web designer, ...
 
 ## Contact
-- GitHub (maewills): Code, experiments and things built in the open
-- LinkedIn (in/maewills): Career, recommendations and longer posts
+- GitHub (maewills): Code, experiments, and things built in the open
+- LinkedIn (in/maewills): Career, recommendations, and longer posts
 
 ## Founder, builder, designer, artist
 ### Founder
-Heading: Denot, Starboard Manifest and The Dead Good Club
+Heading: Denot, Starboard Manifest, and The Dead Good Club
 Megan founded Denot, her one-person London studio, ...
 She is founder and product designer of Starboard Manifest, ...
 Link: See the work
@@ -1085,10 +1100,10 @@ rows' and their pages' ([A piece of work's own row](#a-piece-of-works-own-row)).
 Digital experiences people can move through, by {name}.
 
 ## Zero-to-one products
-From a blank page to something shipped: strategy, design, build and measurement.
+From a blank page to something shipped: strategy, design, build, and measurement.
 
 ## Learning journeys at scale
-Journeys, dialogue and systems that help large groups of people learn, and keep going.
+Journeys, dialogue, and systems that help large groups of people learn, and keep going.
 ...
 
 ## P.S.

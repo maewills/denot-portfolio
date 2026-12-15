@@ -12,7 +12,7 @@ import { pick } from "./support/seasons";
  */
 
 const PAGES = [
-  { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Founder, Builder, Designer & Artist$/ },
+  { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Founder, Builder, Designer, & Artist$/ },
   { path: "/cv", h1: "Megan Aileen Williams", title: /^CV · Megan Aileen Williams/ },
   { path: "/work", h1: "Work", title: /^Work · Megan Aileen Williams/ },
   { path: "/art", h1: "Art", title: /^Art · Megan Aileen Williams$/ },

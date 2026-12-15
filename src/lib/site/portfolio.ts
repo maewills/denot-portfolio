@@ -88,13 +88,13 @@ export const THEMES: WorkTheme[] = [
   {
     id: "zero-to-one",
     title: "Zero-to-one products",
-    intro: "From a blank page to something shipped: strategy, design, build and measurement.",
+    intro: "From a blank page to something shipped: strategy, design, build, and measurement.",
     projects: ["starboard", "deadgoodclub", "mobilefreemondays", "repothem"],
   },
   {
     id: "learning-journeys",
     title: "Learning journeys at scale",
-    intro: "Journeys, dialogue and systems that help large groups of people learn, and keep going.",
+    intro: "Journeys, dialogue, and systems that help large groups of people learn, and keep going.",
     projects: [],
   },
   {
@@ -150,7 +150,7 @@ export const ENTRIES: WorkEntry[] = [
     image: "/drawings/cat.png",
     shots: {
       desktop: { src: "/work/waymo.jpg", width: 1600, height: 900, alt: "A white Waymo self-driving car plugged in at a charging station" },
-      phone: { src: "/work/waymo-phone.jpg", width: 439, height: 952, alt: "Waymo's community page on a phone, headed \"Waymo community\", with links to Community Voices, Partners and Impact" },
+      phone: { src: "/work/waymo-phone.jpg", width: 439, height: 952, alt: "Waymo's community page on a phone, headed \"Waymo community\", with links to Community Voices, Partners, and Impact" },
     },
     credit: "Images: Waymo",
     clientWork: true,
@@ -162,8 +162,8 @@ export const ENTRIES: WorkEntry[] = [
     summary:
       "I designed trigger-based learning journeys that replaced manual training processes with clearer, more responsive dialogue.",
     did: [
-      "Trigger-based journeys for enrolment, due dates and milestones",
-      "Stuck paths: overdue, incomplete and repeat journeys",
+      "Trigger-based journeys for enrolment, due dates, and milestones",
+      "Stuck paths: overdue, incomplete, and repeat journeys",
       "Dialogue design and tone of voice",
     ],
     outcomes: ["The work brought the experience into one consistent voice across the system."],
@@ -189,7 +189,7 @@ export const ENTRIES: WorkEntry[] = [
     credit: "Images: Google",
     clientWork: true,
     name: "Compute with Google",
-    tagline: "The learner's journey, progress and comms",
+    tagline: "The learner's journey, progress, and comms",
     kind: "Learning platform",
     role: "Digital Experience Designer and Enablement Lead",
     client: "Google, via Quadmark",
@@ -198,7 +198,7 @@ export const ENTRIES: WorkEntry[] = [
     did: [
       "The user journey, from onboarding to offboarding",
       "Progress: how people track what they have learned and earned",
-      "Comms strategy across notifications, email, community and help desk support, with a style guide and workflows",
+      "Comms strategy across notifications, email, community, and help desk support, with a style guide and workflows",
     ],
     outcomes: ["The style guide and workflows enabled other people to produce the next messages and experiences consistently."],
   },
@@ -207,7 +207,7 @@ export const ENTRIES: WorkEntry[] = [
     theme: "small-worlds",
     image: "/scenes/moon.webp",
     shots: {
-      desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star and Shellback Turtle" },
+      desktop: { src: "/work/oracle.jpg", width: 1440, height: 900, alt: "The Sailor's Oracle: a Draw your card button above a deck of illustrated cards, among them Two Swallows, Anchor, Nautical Star, and Shellback Turtle" },
       phone: { src: "/work/oracle-phone.jpg", width: 438, height: 952, alt: "The Sailor's Oracle on a phone: the Golden Dragon card, for power and expansion, above its reading" },
     },
     site: { url: "https://oracle.starboardmanifest.com/", label: "The Sailor's Oracle" },
@@ -261,8 +261,8 @@ export const CV_WORK: { ref: string; name: string; summary: string }[] = [
   { ref: "google-retail-training", name: "Made by Google", summary: "The annual retail certification, rebuilt as a non-linear path with a test-out option and rewrote every assessment question against its supporting content. I developed the flow from awareness to Ambassador." },
   { ref: "waymo-learning-journeys", name: "Waymo University", summary: "A five-phase communications framework that triggered on enrolment, coupled with reusable guidance so the delivery team could improve and integrate their training systems and delivery." },
   { ref: "learn-chromebook", name: "Learn Chromebook", summary: "The user journey, progression, and comms strategy for the learning platform, including onboarding, gamification, and community building." },
-  { ref: "starboard", name: "Starboard Manifest", summary: "Designed, built, and shipped the daily vision-board app for iOS, Android and the web using AI-assisted development; helping people build a daily practice around their goals, with customisable reminders and personalisation features." },
-  { ref: "deadgoodclub", name: "The Dead Good Club", summary: "Built the concept, branding, website, and interactive tools for a community and periodical on AI ethics, media literacy and attention health. It draws on late-1960s and early-1970s magazine layout, so it reads as an editorial world rather than a blog." },
+  { ref: "starboard", name: "Starboard Manifest", summary: "Designed, built, and shipped the daily vision-board app for iOS, Android, and the web using AI-assisted development; helping people build a daily practice around their goals, with customisable reminders and personalisation features." },
+  { ref: "deadgoodclub", name: "The Dead Good Club", summary: "Built the concept, branding, website, and interactive tools for a community and periodical on AI ethics, media literacy, and attention health. It draws on late-1960s and early-1970s magazine layout, so it reads as an editorial world rather than a blog." },
   { ref: "how-to-puzzle-out-ai-writing", name: "AI Writing Tells", summary: "Wrote and built an illustrated essay and three interactive crossword puzzles on spotting patterns in AI-written prose. Building compassion and curiosity was at the heart of the design." },
   { ref: "sea-buddies", name: "Sea-Buddies", summary: "Made a small underwater world to decorate and play in, built as a newsletter gift and edutainment piece about AI's water use. Meant to spark exploration and nostalgia." },
   { ref: "oracle-cards", name: "The Sailor's Oracle", summary: "Designed and built a nautical oracle deck of cards based on sailor tattoo lore. Sixteen beautifully illustrated cards to explore or draw at random." },

@@ -1442,7 +1442,7 @@
   --wood: #70452f;
   border-image-source: url("/frames/fruitwood.webp");
 }
-/* Stripped pine: gadroons, reeds and leaf tips */
+/* Stripped pine: gadroons, reeds, and leaf tips */
 .pg-mount[data-frame="pine"] {
   --wood: #8f7454;
   border-image-source: url("/frames/pine.webp");

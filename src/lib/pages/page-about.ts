@@ -36,7 +36,7 @@ const FACET_FIELDS = fieldSet({ heading: ["Heading"], more: ["Link", "Link text"
 /** The postscript's field: the words of its link to Field Notes. */
 const PS_FIELDS = fieldSet({ link: ["Link", "Link text"] });
 
-/** A profile's line: "GitHub (maewills): Code, experiments and things built in the open". */
+/** A profile's line: "GitHub (maewills): Code, experiments, and things built in the open". */
 const profileText = (profile: { label: string; handle: string; note: string }) => labelLine(`${profile.label} (${profile.handle})`, profile.note);
 
 /** A profile's line read back: its label, its handle and its note (`profileText`). */

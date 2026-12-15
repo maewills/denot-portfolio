@@ -76,7 +76,7 @@ export function scrolledPast(el: Element): boolean {
  * keyboard reaches it, or, on a phone, a landscape comes into view (the
  * owner's choice, 14 December 2026, over a note always beside it), and a
  * screen reader hears what the season brings out (in autumn, "Eyes,
- * jack-o'-lanterns and a bat"). Off, the bulb is quiet. On, it flickers
+ * jack-o'-lanterns, and a bat"). Off, the bulb is quiet. On, it flickers
  * alight, glows warm with the season's colour round it, and throws off a
  * few sparkles.
  *

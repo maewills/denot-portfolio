@@ -36,7 +36,7 @@ describe("the Services page", () => {
   it("is titled and described as the owner wrote it, at /services", async () => {
     given();
     const meta = await generateMetadata();
-    expect(meta.title).toBe("Services | Websites, apps and digital experiences, Denot London");
+    expect(meta.title).toBe("Services | Websites, apps, and digital experiences, Denot London");
     expect(meta.description).toBe("Custom websites, small apps, interactive experiences, and thoughtful site improvements from a London design studio.");
     expect(meta.alternates?.canonical).toBe("/services");
     expect(meta.openGraph?.url).toBe("/services");
