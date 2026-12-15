@@ -5,7 +5,12 @@ import { makeT, type Words } from "@/lib/copy/words";
 import { setFestive, useFestive, useSeason } from "@/lib/season/store";
 import { prefersReducedMotion } from "@/lib/browser/reduced-motion";
 import { scrollPageTo } from "@/lib/motion/page-hold";
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { LANDSCAPE, inView, landingTop, landscapeToVisit, type Span } from "@/lib/season/landscape-view";
+
+/** How long the pencil waits as the note opens: until its slip of paper has
+ *  mostly unfolded (seasons.css, .festive-tip's clip-path, 0.35s). */
+export const TIP_WAIT_MS = 180;
 
 /**
  * The lightbulb, drawn as the season picker's glyphs are (src/lib/season/
@@ -108,6 +113,9 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
   const [onLandscape, setOnLandscape] = useState(false);
   // On a phone, which has no pointer to rest on it: its note, opened for a while as a landscape comes into view
   const [telling, setTelling] = useState(false);
+  // A mouse resting on it, or the keyboard's focus on it: its note opens, and is written in pencil each time
+  const [resting, setResting] = useState(false);
+  const [focused, setFocused] = useState(false);
   // What the scroll watcher reads: whether Festive is on now
   const on = useRef(festive);
   useEffect(() => {
@@ -200,6 +208,12 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
         }
         setFestive(!festive, "picker");
       }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setResting(true);
+      }}
+      onPointerLeave={() => setResting(false)}
+      onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
+      onBlur={() => setFocused(false)}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && event.animationName === "festive-nudge") setNudging(false);
       }}
@@ -216,9 +230,15 @@ export function FestiveButton({ words, ref }: { words: Words; ref?: Ref<HTMLButt
           {BULB_GLYPH}
         </svg>
       </span>
-      {/* What pressing it does, opening out of the bulb to a pointer resting on it, the keyboard's focus, or a phone arriving at a landscape */}
+      {/* What pressing it does, opening out of the bulb to a pointer resting on it, the keyboard's focus, or a phone arriving at a landscape,
+          and pencilled in as it opens, in the hand that signs the footer (M.Williams) */}
       <span className="festive-tip" aria-hidden="true">
-        {t(festive ? "nav.season.glow.remove" : "nav.season.glow.add")}
+        <Handwritten
+          text={t(festive ? "nav.season.glow.remove" : "nav.season.glow.add")}
+          className="hand festive-tip-hand"
+          play={resting || focused || telling}
+          delay={TIP_WAIT_MS}
+        />
       </span>
       {/* What the season's glow brings out, for a screen reader */}
       <span id={about} className="sr-only">

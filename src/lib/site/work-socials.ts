@@ -2,7 +2,8 @@
  * A piece of work's own accounts elsewhere, shown as a row of marks on its
  * plate on the Work page (src/app/work/page.tsx), under its description.
  *
- * The code gives a project's accounts (`socials` in src/lib/site/projects.ts).
+ * The code gives a piece of work's accounts (`socials` in src/lib/site/projects.ts
+ * and src/lib/site/portfolio.ts).
  * A Work row in Notion can give, move or take away any of them, for any work,
  * in its Text, one line an account (src/lib/notion/rows.ts, `workText`):
  *
@@ -31,6 +32,8 @@ export const WORK_NETWORKS = [
   { id: "bluesky", name: "Bluesky", hosts: ["bsky.app"] },
   { id: "linkedin", name: "LinkedIn", hosts: ["linkedin.com"] },
   { id: "discord", name: "Discord", hosts: ["discord.gg", "discord.com"] },
+  { id: "whatsapp", name: "WhatsApp", hosts: ["whatsapp.com"] },
+  { id: "facebook", name: "Facebook", hosts: ["facebook.com"] },
   { id: "github", name: "GitHub", hosts: ["github.com"] },
 ] as const satisfies readonly { id: IconName; name: string; hosts: readonly string[] }[];
 

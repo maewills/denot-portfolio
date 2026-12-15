@@ -215,7 +215,7 @@ export default async function WorkPage() {
               item.project ? (
                 <StudyPlate key={item.id} project={item.project} plate={item.plate} labels={labels} socials={workSocials(item.project.socials, content.workSocials?.[item.id])} />
               ) : item.entry ? (
-                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} socials={workSocials(undefined, content.workSocials?.[item.id])} />
+                <EntryPlate key={item.id} entry={item.entry} plate={item.plate} labels={labels} socials={workSocials(item.entry.socials, content.workSocials?.[item.id])} />
               ) : null,
             )}
           </div>

@@ -528,13 +528,18 @@ test.describe("the picker", () => {
     await expect(festive).toHaveCSS("box-shadow", "none");
     // Its note says what pressing it does. At rest it is folded into the bulb;
     // a pointer resting on it opens it out, leftwards, on a slip of the page's
-    // own paper, in the secondary button's italic, the bulb at its right-hand end
+    // own paper, the bulb at its right-hand end, and its words are pencilled
+    // in as it opens, in the hand that signs the footer
     const tip = festive.locator(".festive-tip");
+    const hand = tip.locator(".handwritten.hand");
     await expect(tip).toHaveText(DEFAULT_COPY["nav.season.glow.add"]);
     await expect(tip).toHaveCSS("clip-path", "inset(0px 0px 0px 100%)");
+    await expect(hand).toHaveAttribute("data-write", "waiting");
     await festive.hover();
     await expect(tip).toHaveCSS("clip-path", "inset(0px)");
-    await expect(tip).toHaveCSS("font-style", "italic");
+    await expect(hand).toHaveAttribute("data-write", "written");
+    await expect(hand).toHaveCSS("font-family", /Reenie/);
+    await expect(hand).toHaveCSS("font-style", "normal");
     await expect(tip).toHaveCSS("box-shadow", "none");
     await expect(tip).toHaveCSS("text-shadow", "none");
     expect(await tip.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(

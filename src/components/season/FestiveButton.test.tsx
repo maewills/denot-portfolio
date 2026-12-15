@@ -18,7 +18,7 @@ vi.mock("@/lib/motion/page-hold", () => ({
   scrollPageTo: (top: number, { instant = false }: { instant?: boolean } = {}) => scrolledTo.push({ top, instant }),
 }));
 
-import { FestiveButton, TELLING_MS, scrolledPast } from "./FestiveButton";
+import { FestiveButton, TELLING_MS, TIP_WAIT_MS, scrolledPast } from "./FestiveButton";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -318,12 +318,21 @@ describe("its size, its breath and its note", () => {
     }
   });
 
-  it("says what it does as the secondary button does, italic over a pencil line, on a slip of the page's own paper", () => {
+  it("says what it does in the hand that signs the footer, pencilled in and underlined, on a slip of the page's own paper", () => {
     const tip = styleOf(seasons, ".festive-tip");
-    expect(tip["font-family"]).toBe("var(--font-display)");
-    expect(tip["font-style"]).toBe("italic");
-    expect(px(tip["font-size"])).toBeGreaterThanOrEqual(17);
-    expect(styleOf(seasons, ".festive-tip::after").background).toContain("var(--orn-pencil-line)");
+    // no italic of its own, no line drawn by the slip: the words are the handwriting's (.hand)
+    expect(tip["font-family"]).toBeUndefined();
+    expect(tip["font-style"]).toBeUndefined();
+    expect(rules(seasons).some(({ selector }) => selector.includes(".festive-tip::after"))).toBe(false);
+    const hand = styleOf(seasons, ".festive-tip-hand");
+    expect(px(hand["font-size"])).toBeGreaterThanOrEqual(28);
+    expect(px(styleOf(media(seasons, "(min-width: 768px)"), ".festive-tip-hand")["font-size"])).toBeGreaterThan(px(hand["font-size"]));
+    // its pencil line drawn after the last letter, as under the signature
+    expect(hand.background).toContain("var(--orn-pencil-line)");
+    expect(hand.background).toContain("var(--hw-line, 100%)");
+    const tipHand = render().querySelector(".festive-tip .handwritten")!;
+    expect(tipHand.classList.contains("hand")).toBe(true);
+    expect(tipHand.classList.contains("festive-tip-hand")).toBe(true);
     // the page's own paper, no outline, no shadow, not a pill
     expect(tip.background).toBe("var(--color-paper)");
     expect(tip.border).toBeUndefined();
@@ -344,6 +353,87 @@ describe("its size, its breath and its note", () => {
     // with reduced motion it opens and folds without sliding
     const still = rules(media(seasons, "(prefers-reduced-motion: reduce)")).filter(({ declarations }) => declarations.transition === "none");
     expect(still.flatMap(({ selector }) => selector.split(",").map((one) => one.trim()))).toContain(".festive-tip");
+  });
+});
+
+describe("its note, written in pencil", () => {
+  /** The browser draws every frame asked for so far. */
+  const draw = () =>
+    act(() => {
+      while (frames.length) frames.splice(0).forEach((frame) => frame(0));
+    });
+  /** The browser draws the one frame now due. */
+  const step = () =>
+    act(() => {
+      frames.splice(0).forEach((frame) => frame(0));
+    });
+  const hand = (button: HTMLElement) => button.querySelector<HTMLElement>(".festive-tip .handwritten")!;
+  const pointer = (button: HTMLElement, type: "pointerover" | "pointerout", pointerType: string) => {
+    const event = new MouseEvent(type, { bubbles: true });
+    Object.defineProperty(event, "pointerType", { value: pointerType });
+    act(() => button.dispatchEvent(event));
+  };
+
+  it("waits covered while folded, and is written each time a mouse rests on the bulb", () => {
+    const button = render();
+    draw();
+    expect(hand(button).dataset.write).toBe("waiting");
+    pointer(button, "pointerover", "mouse");
+    draw();
+    expect(hand(button).dataset.write).toBe("written");
+    // folding away, it stays written so it leaves whole
+    pointer(button, "pointerout", "mouse");
+    draw();
+    expect(hand(button).dataset.write).toBe("written");
+    // and back again: covered, then written afresh
+    pointer(button, "pointerover", "mouse");
+    step();
+    expect(hand(button).dataset.write).toBe("waiting");
+    draw();
+    expect(hand(button).dataset.write).toBe("written");
+  });
+
+  it("writes the new words afresh when pressed while open", () => {
+    const button = render();
+    pointer(button, "pointerover", "mouse");
+    draw();
+    act(() => button.click());
+    step();
+    expect(hand(button).dataset.write).toBe("waiting");
+    draw();
+    expect(hand(button).dataset.write).toBe("written");
+    expect(hand(button).textContent).toBe(DEFAULT_COPY["nav.season.glow.remove"]);
+  });
+
+  it("waits for the slip to open before the pencil starts", () => {
+    const button = render();
+    expect(hand(button).style.getPropertyValue("--hw-wait")).toBe(`${TIP_WAIT_MS}ms`);
+    expect(TIP_WAIT_MS).toBeGreaterThan(0);
+    expect(TIP_WAIT_MS).toBeLessThan(350);
+  });
+
+  it("is not written by a touch, which opens no note, but is by a phone arriving at a landscape", () => {
+    noHover = true;
+    const land = landscape(2000, 2600);
+    const button = render();
+    draw();
+    pointer(button, "pointerover", "touch");
+    draw();
+    expect(hand(button).dataset.write).toBe("waiting");
+    land.top = 100;
+    land.bottom = 600;
+    scroll();
+    draw();
+    expect(button.hasAttribute("data-telling")).toBe(true);
+    expect(hand(button).dataset.write).toBe("written");
+  });
+
+  it("is simply there, unwritten, for a reader who asks for less motion", () => {
+    reduced = true;
+    const button = render();
+    pointer(button, "pointerover", "mouse");
+    draw();
+    expect(hand(button).dataset.write).toBe("plain");
   });
 });
 

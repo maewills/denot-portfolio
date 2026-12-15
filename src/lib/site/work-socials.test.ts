@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ICON_NAMES } from "@/lib/site/icons";
 import { projects } from "@/lib/site/projects";
+import { ENTRIES } from "@/lib/site/portfolio";
 import { networkNamed, notionSocials, socialUrl, WORK_NETWORKS, workSocials } from "./work-socials";
 
 describe("a piece of work's own accounts", () => {
@@ -57,5 +58,14 @@ describe("a piece of work's own accounts", () => {
     const ids = (id: string) => workSocials(projects.find((p) => p.id === id)!.socials, undefined).map((s) => s.id);
     expect(ids("starboard")).toEqual(["instagram", "tiktok", "pinterest"]);
     expect(ids("deadgoodclub")).toEqual(["instagram", "discord"]);
+  });
+
+  it("gives other work its accounts too, World Zombie Day's four among them", () => {
+    for (const entry of ENTRIES) {
+      const given = Object.keys(entry.socials ?? {});
+      expect(workSocials(entry.socials, undefined).map((social) => social.id).sort(), entry.slug).toEqual([...given].sort());
+    }
+    const zombies = ENTRIES.find((entry) => entry.slug === "world-zombie-day-london")!;
+    expect(workSocials(zombies.socials, undefined).map((s) => s.id)).toEqual(["instagram", "discord", "whatsapp", "facebook"]);
   });
 });

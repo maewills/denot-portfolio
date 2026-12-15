@@ -561,9 +561,8 @@ nav[data-paper] .season-picker {
   0%, 100% { opacity: 0; scale: 0.95; }
   50% { opacity: 0.8; scale: 1.4; }
 }
-/* Its note: what pressing it does ("Add glow", "No glow"), set as the
-   Links page's Home button is (the secondary button): italic, underlined
-   in pencil. At rest the bulb stands alone. Asked for (a pointer resting
+/* Its note: what pressing it does ("Add glow", "No glow"), written in
+   pencil as the Links page's Home link is. At rest the bulb stands alone. Asked for (a pointer resting
    on it, the keyboard's focus) the note opens out of the bulb, leftwards,
    on a slip of the page's own paper: no outline, no shadow, the page's own
    colour, and the paper under the words is what keeps them readable over
@@ -584,30 +583,27 @@ nav[data-paper] .season-picker {
   padding: 0 50px 0 16px;
   border-radius: 10px 10px 2px 2px;
   background: var(--color-paper);
-  color: var(--color-charcoal);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
   white-space: nowrap;
   pointer-events: none;
   /* folded into the bulb: the slip is clipped away from its left edge */
   clip-path: inset(0 0 0 100%);
-  transition:
-    clip-path 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
-    color 0.4s;
+  transition: clip-path 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-/* the pencil line under the words, as under the secondary button's */
-.festive-tip::after {
-  content: "";
-  position: absolute;
-  left: 16px;
-  right: 50px;
-  bottom: 9px;
-  height: 0.42em;
-  background: var(--orn-pencil-line) left bottom / 100% 100% no-repeat;
+/* The words, pencilled in as the slip opens, in the hand that signs the
+   footer (M.Williams, .footer-mw): written letter by letter each time
+   (Handwritten, held by FestiveButton), then underlined in pencil. The
+   owner asked for this hand over the secondary button's italic on 15
+   December 2026. */
+.festive-tip-hand {
+  /* one line, whatever the slip's width: the hand's word breaks are for prose */
+  width: max-content;
+  white-space: nowrap;
+  padding: 0 0.15em 0.2em;
+  font-size: 30px;
+  /* the hand's own space is a hairline: a pencilled gap between the words */
+  word-spacing: 0.18em;
+  transform: rotate(-2deg);
+  background: var(--orn-pencil-line) left bottom / var(--hw-line, 100%) 0.3em no-repeat;
 }
 @media (hover: hover) {
   .festive-button:hover .festive-tip {
@@ -622,12 +618,9 @@ nav[data-paper] .season-picker {
   .festive-tip {
     height: 60px;
     padding: 0 68px 0 20px;
-    font-size: 19px;
   }
-  .festive-tip::after {
-    left: 20px;
-    right: 68px;
-    bottom: 12px;
+  .festive-tip-hand {
+    font-size: 36px;
   }
 }
 /* The nudge, past the storybook: the bulb swells twice, its light flaring

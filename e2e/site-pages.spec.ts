@@ -819,12 +819,16 @@ test.describe("the link-in-bio page on a phone", () => {
     const swash = (li: string) => page.locator(li).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
     expect(await swash('.bio-links li:has(> .bio-link[href="/sponsor"])')).toContain("svg");
     expect(await swash('.bio-links li:has(> .bio-link[href*="starboard"])')).toBe("none");
-    // home: the site's quiet secondary button under the QR card, above the foot
-    // (no pills: Home and Save my contact are the site's own buttons)
+    // home: pencilled in by hand under the QR card, above the foot, in the
+    // footer signature's hand (no pills; Save my contact is the site's own button)
     const home = page.locator("[data-bio-home]");
     await expect(home).toHaveAttribute("href", "/");
     await expect(home).toHaveText("Home · Denot");
-    await expect(home).toHaveClass(/\bbtn-secondary\b/);
+    await expect(home).not.toHaveClass(/\bbtn-secondary\b/);
+    await expect(home.locator(".handwritten.hand")).toHaveCSS("font-family", /Reenie/);
+    // it waits, covered, until it is scrolled to, then writes itself in
+    await home.scrollIntoViewIfNeeded();
+    await expect(home.locator(".handwritten")).toHaveAttribute("data-write", "written");
     await expect(page.locator("[data-bio-vcard]")).toHaveClass(/\bbtn-secondary\b/);
     await expect(page.locator("[data-bio-vcard]")).toHaveCSS("border-top-left-radius", "0px");
     const [homeBox, qrBox, footBox] = [(await home.boundingBox())!, (await page.locator(".bio-qr").boundingBox())!, (await page.locator(".bio-foot").boundingBox())!];

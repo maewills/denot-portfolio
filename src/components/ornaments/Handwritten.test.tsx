@@ -133,4 +133,39 @@ describe("Handwritten, once it has mounted", () => {
     expect(mark().dataset.write).toBe("plain");
     expect(seen).toEqual([]);
   });
+  it("waits for the page's entrance when seen at once, but not when scrolled to later", () => {
+    vi.spyOn(performance, "now").mockReturnValue(400);
+    act(() => root.render(<Handwritten text="Home" after={2000} />));
+    act(() => seen[0]([{ isIntersecting: true }]));
+    expect(mark().style.getPropertyValue("--hw-wait")).toBe("1600ms");
+    act(() => root.unmount());
+    root = createRoot(container);
+    vi.spyOn(performance, "now").mockReturnValue(9000);
+    act(() => root.render(<Handwritten text="Home" after={2000} delay={50} />));
+    act(() => seen.at(-1)!([{ isIntersecting: true }]));
+    expect(mark().style.getPropertyValue("--hw-wait")).toBe("50ms");
+  });
+
+  it("held, waits covered whatever is seen, and is written each time it is asked to, afresh when its words change", () => {
+    const held = (play: boolean, text = "Add glow") => act(() => root.render(<Handwritten text={text} play={play} delay={180} />));
+    held(false);
+    expect(mark().dataset.write).toBe("waiting");
+    // it watches nothing: its holder says when
+    expect(seen).toEqual([]);
+    held(true);
+    expect(mark().dataset.write).toBe("written");
+    expect(mark().style.getPropertyValue("--hw-wait")).toBe("180ms");
+    // closed, it stays written while it folds away
+    held(false);
+    expect(mark().dataset.write).toBe("written");
+    held(true, "No glow");
+    expect(mark().dataset.write).toBe("written");
+    expect(mark().textContent).toBe("No glow");
+  });
+
+  it("held, is simply there for a reader who asks for less motion", () => {
+    reduced = true;
+    act(() => root.render(<Handwritten text="Add glow" play />));
+    expect(mark().dataset.write).toBe("plain");
+  });
 });

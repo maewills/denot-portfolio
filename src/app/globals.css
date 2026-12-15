@@ -2763,9 +2763,11 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
     background-image: var(--orn-pencil-stroke-dark);
   }
 }
+/* Held to five lines: room for a description set in a reader's own wider
+   text spacing (WCAG 1.4.12) inside the card's padding */
 .fn-card-desc {
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: 0.92rem;
@@ -2811,7 +2813,7 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
 }
 .fn-card-feature .fn-card-desc {
   font-size: 1rem;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 6;
 }
 @media (min-width: 900px) {
   .fn-card-feature .fn-card-link:has(.fn-card-cover) {
