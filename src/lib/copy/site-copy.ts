@@ -530,7 +530,8 @@ const WRITTEN = {
   "meta.support.image": "Sponsor · Megan Aileen Williams",
   "support.ui.label": "Show your support",
   "support.ui.title": "Sponsor the work",
-  "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM, and these field notes. If any of it has been useful to you, you can help it carry on.",
+  "support.ui.intro": "Denot is one person in London. Much of what I make is free to use: The Dead Good Club and its tools, Mobile Free Mondays, REPO THEM, and these field notes.",
+  "support.ui.aside": "If anything I’ve made has been useful to you, consider buying me a coffee or sponsoring a project. Your support helps me keep going, and it means a lot to know my work is reaching people.",
   "support.ui.coffee.heading": "Buy me a coffee",
   "support.ui.coffee.intro": "A one-off thank you, of any size, or a small sum each month.",
   "support.way.kofi": "Ko-fi",
@@ -620,7 +621,10 @@ export function defaultWords(key: string): string | undefined {
  * go without leaving a gap or a nameless control. Any other slot left blank
  * shows its words above.
  */
-export const HIDEABLE: readonly string[] = ["intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5", "intro.card.2", "intro.card.3", "intro.card.4", "privacy.use.1", "privacy.use.2", "privacy.use.3", "privacy.use.4", "privacy.rights.1", "privacy.rights.2", "privacy.rights.3", "privacy.rights.4", "privacy.rights.5", "terms.responsibilities.1", "terms.responsibilities.2", "terms.responsibilities.3", "terms.responsibilities.4", "terms.responsibilities.5",
+export const HIDEABLE: readonly string[] = [
+  // the Sponsor page's line beside its sprig
+  "support.ui.aside",
+  "intro.builds.1", "intro.builds.2", "intro.builds.3", "intro.builds.4", "intro.builds.5", "intro.card.2", "intro.card.3", "intro.card.4", "privacy.use.1", "privacy.use.2", "privacy.use.3", "privacy.use.4", "privacy.rights.1", "privacy.rights.2", "privacy.rights.3", "privacy.rights.4", "privacy.rights.5", "terms.responsibilities.1", "terms.responsibilities.2", "terms.responsibilities.3", "terms.responsibilities.4", "terms.responsibilities.5",
   // the lists on the pages about Megan: what she does, and her four roles
   ...Object.keys(pagesCopyDefaults()).filter((key) => /^(cv\.do|profile\.role)\.\d+$/.test(key)),
   // the lists in a piece of work's story: a Work row's body that has fewer

@@ -33,9 +33,10 @@ const email = (slot: SlotKey) => field(slot, ["Email"], "legal.email.label");
 /** A legal page's closing words, under a divider or a heading called Footnote. */
 const footnote = (slot: SlotKey) => ({ also: ["Footnote"], pieces: [text(slot)] });
 
-/** Sponsor (src/app/sponsor): the intro, a part for each way to help, the thanks. */
+/** Sponsor (src/app/sponsor): the intro and the line beside its sprig, a part for each way to help, the thanks. */
 const sponsor: Outline = {
-  opening: [text("support.ui.intro")],
+  // the intro's first paragraph, then the line beside the sprig
+  opening: [text("support.ui.intro", { lines: 1 }), text("support.ui.aside")],
   sections: [
     titled("support.ui.coffee.heading", text("support.ui.coffee.intro")),
     titled("support.ui.sponsor.heading", text("support.ui.sponsor.intro")),

@@ -325,6 +325,12 @@ describe("the closing", () => {
     });
     expect(read("terms", [h2("Footnote"), p("Changes happen.")]).slots).toEqual({ "terms.footnote": "Changes happen." });
     expect(read("sponsor", [p("Intro."), hr(), p("Thanks.")]).slots).toEqual({ "support.ui.intro": "Intro.", "support.ui.thanks": "Thanks." });
+    // the opening's second paragraph is the line beside the sprig
+    expect(read("sponsor", [p("Intro."), p("Beside the sprig."), hr(), p("Thanks.")]).slots).toEqual({
+      "support.ui.intro": "Intro.",
+      "support.ui.aside": "Beside the sprig.",
+      "support.ui.thanks": "Thanks.",
+    });
   });
 
   it("on a page with none, a divider is only a line across the page", () => {

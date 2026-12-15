@@ -69,8 +69,10 @@ export default async function SponsorPage() {
     projects.filter((project) => project.id === id).map((project) => ({ project, url: involvedUrl(id, links), label: t(`support.involved.${id}`) })),
   );
 
-  // the intro's last sentence stands beside the sprig (the owner's ask, 15 December 2026)
-  const [intro, aside] = splitSentence(t("support.ui.intro"), "last");
+  // the line beside the sprig is its own slot, so it can be found and edited
+  // in Notion (the owner's ask, 15 December 2026); emptied, there is no sprig line
+  const intro = t("support.ui.intro");
+  const aside = t("support.ui.aside").trim() || undefined;
   const [thanks, thanksNote] = splitSentence(t("support.ui.thanks"), "first");
   const more = (project: Project) => fillIn(t("support.ui.sponsor.more"), { name: project.name });
 

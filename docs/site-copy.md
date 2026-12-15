@@ -96,6 +96,7 @@ These slots can be emptied to remove a line:
   (`profile.facet.*.body.*`). Emptying a question leaves it out.
 - On the home page: About's paragraphs (`about.body.1` to `about.body.8`).
   Merge two into one row and untick the other: the page closes up.
+- On the Sponsor page: the line beside the sprig (`support.ui.aside`).
 
 Headings, buttons, links, labels read by screen readers and metadata always
 keep words. Emptying one of those shows the code's words instead of breaking
@@ -946,7 +947,7 @@ the About row's.
 
 | Heading | What it holds | Slots |
 |---|---|---|
-| (the words before the first heading) | The intro under the page's title | `support.ui.intro` |
+| (the words before the first heading) | Its first paragraph: the intro under the page's title, with its drop cap. The next paragraph: the line beside the sprig | `support.ui.intro`, `support.ui.aside` |
 | **Buy me a coffee** (its title) | The section's title, and the line under it | `support.ui.coffee.heading`, `support.ui.coffee.intro` |
 | **Sponsor a project** (its title) | The same | `support.ui.sponsor.heading`, `support.ui.sponsor.intro` |
 | **Get involved** (its title) | The same | `support.ui.involved.heading`, `support.ui.involved.intro` |

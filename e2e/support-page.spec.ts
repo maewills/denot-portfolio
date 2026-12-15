@@ -120,7 +120,7 @@ test.describe("the sponsor page", () => {
       return { float: first.float, style: first.fontStyle };
     });
     expect(cap).toEqual({ float: "left", style: "italic" });
-    // its intro's last sentence beside the sprig; its thanks a postscript: the
+    // its own sprig line (support.ui.aside) beside the sprig; its thanks a postscript: the
     // flourish, the pencilled P.S., the line in italic, centred, no sprig
     await expect(page.locator(".pg-opening .sprig-quote")).toHaveCount(1);
     const ps = page.locator(".pg-ps");

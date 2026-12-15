@@ -51,6 +51,7 @@ describe("missingOxfordCommas", () => {
  */
 const NOT_A_LIST: ReadonlyArray<readonly [slot: string, words: string, reason: string]> = [
   ["xd.cat.alt", "lying down and looking up", "an aside about the cat, not a list"],
+  ["support.ui.aside", "consider buying me a coffee or sponsoring a project", "an address to the reader, then two ways to help: not a list of three"],
   ["art.drawing.1.alt", "ink and coloured pencil", "a pair, after an aside"],
   ["book.project.deadgoodclub.approach", "AI and media-literacy", "one item, a library of two subjects"],
   ["book.project.how-to-puzzle-out-ai-writing.approach", "the em dash and the typewriter", "one item in an asyndetic list, as the Notion row has it"],
