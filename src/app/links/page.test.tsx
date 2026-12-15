@@ -82,4 +82,18 @@ describe("the Links page", () => {
     await draw({});
     expect(document.querySelector("a.bio-portrait-link")?.getAttribute("aria-label")).toBe(BIO_LINKS.find((link) => link.href === ABOUT_PATH)!.label);
   });
+  it("pencils Home in by hand, as the footer is signed", async () => {
+    await draw({}, { "links.ui.homeTop": "Home · Denot" });
+    const home = document.querySelector<HTMLAnchorElement>("a[data-bio-home]")!;
+    expect(home.getAttribute("href")).toBe("/");
+    // the handwriting, not the secondary button's italic
+    expect(home.classList.contains("btn-secondary")).toBe(false);
+    const hand = home.querySelector<HTMLElement>(".handwritten.hand.bio-home-hand")!;
+    expect(hand).not.toBeNull();
+    // named once, by its words, for a screen reader
+    expect(home.textContent).toBe("Home · Denot");
+    expect(hand.querySelector(".sr-only")?.textContent).toBe("Home · Denot");
+    // plainly there until it mounts and writes itself
+    expect(hand.dataset.write).toBe("plain");
+  });
 });

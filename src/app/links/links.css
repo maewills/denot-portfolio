@@ -483,19 +483,47 @@
   animation-delay: 0.9s;
 }
 
-/* ── Home: the site's secondary button under the QR card, the way back to
-   denot.app (.btn .btn-secondary, its words underlined in pencil), where
-   the ground is calm enough to read it (the owner's choice, December 2026) */
+/* ── Home: the way back to denot.app under the QR card, where the ground is
+   calm enough to read it (the owner's choice, December 2026), pencilled in
+   by hand as the footer is signed (M.Williams, .footer-mw) and underlined
+   in pencil once written: the owner asked for this hand over the secondary
+   button's italic on 15 December 2026. It writes itself once the page has
+   dealt itself out (Handwritten's `after`, page.tsx). */
 
 .bio-home {
   display: flex;
+  align-items: center;
+  justify-content: center;
   width: fit-content;
   min-height: 2.75rem;
-  margin: 1.6rem auto 0;
-  font-size: 1.1rem;
-  color: var(--color-ink);
+  margin: 1.4rem auto 0;
+  padding: 0.25rem 0.5rem;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition: rotate 0.3s ease, scale 0.2s ease;
   animation: bio-fade 1s ease-out calc(var(--bio-deal) + (var(--n, 8) + 5) * var(--bio-step)) both;
+}
+.bio-home-hand {
+  padding: 0 0.2em 0.25em;
+  font-size: 2.4rem;
+  /* the hand's own space is a hairline: a pencilled gap round the dot */
+  word-spacing: 0.18em;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  background: var(--orn-pencil-line) left bottom / var(--hw-line, 100%) 0.3em no-repeat;
+}
+.bio-home:focus-visible {
+  outline: 2px solid var(--color-pumpkin);
+  outline-offset: 3px;
+  rotate: -1.5deg;
+}
+@media (hover: hover) {
+  .bio-home:hover {
+    rotate: -1.5deg;
+  }
+}
+.bio-home:active {
+  scale: 0.97;
 }
 
 /* ── The buttons ──────────────────────────────────────────────────────── */

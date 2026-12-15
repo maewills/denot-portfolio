@@ -7,6 +7,7 @@ import { BioMotion } from "@/components/links/BioMotion";
 import { BioScene } from "@/components/links/BioScene";
 import { MAIN_ID } from "@/components/chrome/SkipLink";
 import { SocialIcon } from "@/components/SocialIcon";
+import { Handwritten } from "@/components/ornaments/Handwritten";
 import { JsonLd } from "@/components/JsonLd";
 import { getSiteContent } from "@/lib/content/store";
 import { sitePageMetadata } from "@/lib/seo/metadata";
@@ -32,6 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const isExternal = (href: string) => href.startsWith("http");
+
+/** When the Home link has faded in with the page's entrance (links.css,
+ *  .bio-home: --bio-deal 0.55s, then (--n + 5) steps of 75ms, over 1s), in
+ *  milliseconds from the page's start: its pencil waits for it, most of the
+ *  way through the fade, so it is written where it can be seen. */
+const homeEntranceMs = (buttons: number) => Math.round((0.55 + (buttons + 5) * 0.075 + 0.6) * 1000);
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -183,8 +190,9 @@ export default async function LinksPage() {
           </figcaption>
         </figure>
 
-        <Link href="/" className="btn btn-secondary bio-home" data-bio-home="">
-          <span>{t("links.ui.homeTop")}</span>
+        {/* Home, pencilled in by hand as the footer is signed (M.Williams), once the page has dealt itself out */}
+        <Link href="/" className="bio-home" data-bio-home="">
+          <Handwritten text={t("links.ui.homeTop")} className="hand bio-home-hand" after={homeEntranceMs(links.length)} />
         </Link>
 
         <p className="bio-foot">

@@ -52,6 +52,17 @@ export function writtenWords(text: string, starts: readonly number[]): { letter:
  * paper, the words are simply there. `delay` holds the pencil back
  * (milliseconds), for handwriting that follows something else; `pace` slows
  * it, for a short mark that would otherwise be written before it is noticed.
+ *
+ * `after` keeps the pencil from starting before that many milliseconds
+ * since the page began loading, for words that fade in with the page's own
+ * entrance: seen at once, they wait for it; scrolled to later, they are
+ * written straight away.
+ *
+ * `play` hands the pencil to its holder, for words that are hidden until
+ * asked for (the glow bulb's note, folded into the bulb until a pointer
+ * rests on it): they wait covered, are written each time `play` turns true,
+ * and are written again when they change while open. Words that close stay
+ * written until they open again, so they fold away whole.
  */
 export function Handwritten({
   text,
@@ -59,24 +70,51 @@ export function Handwritten({
   delay = 0,
   pace = 1,
   style,
+  play,
+  after = 0,
 }: {
   text: string;
   className?: string;
   delay?: number;
   pace?: number;
   style?: CSSProperties;
+  play?: boolean;
+  after?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<"plain" | "waiting" | "written">("plain");
+  const [wait, setWait] = useState(delay);
+  const held = play !== undefined;
 
+  // Held: covered until asked for, then written, afresh each time it opens or its words change
+  useEffect(() => {
+    if (!held || prefersReducedMotion()) return;
+    let frame = 0;
+    if (!play) {
+      // closed: covered for next time, unless it is already written and folding away
+      frame = requestAnimationFrame(() => setState((now) => (now === "written" ? now : "waiting")));
+      return () => cancelAnimationFrame(frame);
+    }
+    // opened: covered, then written from a frame later, so every letter is written afresh
+    frame = requestAnimationFrame(() => {
+      setState("waiting");
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setState("written"));
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [held, play, text]);
+
+  // Free: written once, as it scrolls into view
   useEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    if (held || !el || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
     // cover the letters on the next frame, once the page has been drawn with them
     const cover = requestAnimationFrame(() => setState("waiting"));
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
+        setWait(Math.max(delay, Math.round(after - performance.now())));
         // a frame after the cover, so the letters have somewhere to be written from
         requestAnimationFrame(() => requestAnimationFrame(() => setState("written")));
         seen.disconnect();
@@ -88,7 +126,7 @@ export function Handwritten({
       cancelAnimationFrame(cover);
       seen.disconnect();
     };
-  }, []);
+  }, [held, delay, after]);
 
   const { starts, stroke, total } = writingTimes(text, pace);
   return (
@@ -96,7 +134,7 @@ export function Handwritten({
       ref={ref}
       className={`handwritten ${className}`.trim()}
       data-write={state}
-      style={{ ...style, "--hw-wait": `${delay}ms`, "--hw-total": `${total}ms`, "--hw-stroke": `${stroke}ms` } as CSSProperties}
+      style={{ ...style, "--hw-wait": `${held ? delay : wait}ms`, "--hw-total": `${total}ms`, "--hw-stroke": `${stroke}ms` } as CSSProperties}
     >
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
