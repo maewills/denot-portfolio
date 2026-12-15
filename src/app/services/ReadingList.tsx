@@ -16,12 +16,12 @@ export function bareName(name: string): string {
  * Other services, drawn as the home page's "Denot builds" list: an italic
  * numeral before each line, a margin line with a thread down it, and the
  * list read one line at a time (use-reading-pace.ts; globals.css, "What Denot
- * builds"). Each line is only its name, one line, at the builds list's size;
- * the rest of it is folded away under the list, where the line being read
- * shows its words (site-pages.css, "Other services"). A screen reader reads
- * every line's words with its name. Until the list is read line by line
- * (no script, reduced motion) each line's words sit small under its name.
- * A line of one sentence has no name: its words are its label.
+ * builds"). Each line is its name, at the builds list's size, with its own
+ * words small under it, so a name's words always stay with it (the owner's
+ * ask, 15 December 2026, over one place under the list that showed only the
+ * line being read). The line being read takes its ink, words and all
+ * (site-pages.css, "Other services"). A line of one sentence has no name:
+ * its words are its label.
  */
 export function ReadingList({ items }: { items: readonly string[] }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -53,14 +53,6 @@ export function ReadingList({ items }: { items: readonly string[] }) {
           </li>
         ))}
       </ul>
-      {/* what is seen of the line being read: the same words as the list's, so hidden from a screen reader */}
-      <div className="sv-reading-captions" aria-hidden="true">
-        {lines.map(({ name, text }, i) => (
-          <p key={i} className="sv-reading-caption">
-            {name ? <Lines text={text} /> : null}
-          </p>
-        ))}
-      </div>
     </div>
   );
 }

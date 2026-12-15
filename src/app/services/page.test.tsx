@@ -137,12 +137,11 @@ describe("the Services page", () => {
       "Notion website guidance.",
       "AI workflows for small teams.",
     ]);
-    // the list shows each line's name alone, as the home list does; its
-    // words are read with it, and seen folded under the list, unread twice
+    // each name keeps its own words under it, inside its own line, read once
     expect(text(".sv-reading-item .sv-stop")).toEqual([".", ".", ".", ".", "."]);
-    expect(text(".sv-reading-item .sv-item-text")[0]).toBe(text(".sv-reading-caption")[0]);
-    expect(text(".sv-reading-caption")).toHaveLength(5);
-    expect($(".sv-reading-captions")?.getAttribute("aria-hidden")).toBe("true");
+    expect(text(".sv-reading-item .sv-item-text")).toHaveLength(5);
+    expect(text(".sv-reading-item .sv-item-text")[3]).toContain("A practical session or recorded guide");
+    expect($(".sv-reading-captions")).toBeNull();
     expect($("ol.sv-steps")).not.toBeNull();
     expect(text(".sv-step .sv-item-name")).toEqual(["Tell me about your project.", "We agree what you need.", "Receive a proposal.", "See the work take shape.", "Get your handover."]);
     expect(text(".sv-step .sv-item-text")[1]).toBe(
@@ -182,12 +181,11 @@ describe("the Services page", () => {
     expect(text(".sv-step .sv-item-name").at(-1)).toBe("We keep in touch.");
   });
 
-  it("sets a one-sentence line of Other services as its own label, with nothing folded under the list for it", async () => {
+  it("sets a one-sentence line of Other services as its own label, with no words under it", async () => {
     await draw({ "services.other.2": "Workshops on request" });
     expect(text(".sv-reading-item")[1]).toBe("Workshops on request");
     expect($$(".sv-reading-item")[1].querySelector(".builds-words")?.textContent).toBe("Workshops on request");
     expect($$(".sv-reading-item")[1].querySelector(".sv-item-text")).toBeNull();
-    expect(text(".sv-reading-caption")[1]).toBe("");
   });
 
   it("tells search engines its trail and the three services, with the prices it gives", async () => {
@@ -205,4 +203,18 @@ describe("the Services page", () => {
     await draw();
     expect(words()).not.toMatch(/[\u2014\u2015]/);
   });
+
+describe("How it works's layout", () => {
+  it("stacks each step's words under its name on every screen, so no long name pushes them aside", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync("src/app/site-pages.css", "utf8");
+    const start = css.indexOf(".sv-steps {");
+    const block = css.slice(start, css.indexOf(".sv-why", start));
+    expect(block).not.toContain("subgrid");
+    expect(block).not.toContain("max-content");
+    expect(block).not.toContain("@media");
+    expect(block).toMatch(/\.sv-step \.sv-item-text \{[^}]*grid-column: 2;/);
+  });
+});
+
 });

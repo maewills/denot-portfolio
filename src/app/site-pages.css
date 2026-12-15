@@ -2877,11 +2877,10 @@
 }
 
 /* Other services: the home page's "Denot builds" list (globals.css,
-   .builds; ReadingList.tsx) at its own measure, size and spacing, each line
-   only its name. The rest of each line is folded away under the list: the
-   line being read (or pointed at) shows its words there, in one place whose
-   height is the longest's, so nothing below moves as the lines are read.
-   Before a line is read, the first one's words are there. */
+   .builds; ReadingList.tsx) at its own measure, size and spacing. Each
+   line's words sit small under its name and stay with it, dimmed with
+   the name while another line is read and inked with it when it is. The
+   stop after a name is read by a screen reader and not seen. */
 .sv-reading-wrap {
   max-width: 34.5rem;
   margin-top: 2rem;
@@ -2889,13 +2888,7 @@
 .sv-reading-body {
   display: block;
 }
-/* the stop after a name is read by a screen reader and not seen; so are a
-   line's own words once the list is read line by line (data-pace, set by
-   use-reading-pace.ts). Until then (no script, reduced motion, no
-   IntersectionObserver) each line's words sit small under its name, and
-   the place under the list is not drawn. */
-.sv-reading .sv-stop,
-.sv-reading[data-pace] .sv-item-text {
+.sv-reading .sv-stop {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2905,56 +2898,28 @@
 }
 .sv-reading .sv-item-text {
   display: block;
-  margin-top: 0.2rem;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--color-charcoal);
-}
-.sv-reading-wrap:not(:has(> .sv-reading[data-pace])) .sv-reading-captions {
-  display: none;
-}
-.sv-reading-captions {
-  display: grid;
-  /* under the words, past the margin line and the numerals */
-  margin: 1.1rem 0 0 4rem;
-}
-.sv-reading-caption {
-  grid-area: 1 / 1;
-  margin: 0;
+  margin-top: 0.35rem;
   font-size: 0.95rem;
   line-height: 1.6;
   color: var(--color-charcoal);
-  text-wrap: pretty;
-  opacity: 0;
-  translate: 0 0.25rem;
-  transition:
-    opacity 0.5s var(--ease-out-expo),
-    translate 0.5s var(--ease-out-expo);
+  transition: color 0.6s var(--read-ease);
 }
-.sv-reading-wrap:not(:has([data-read="now"])) .sv-reading-caption:first-child,
-.sv-reading-wrap:has(.sv-reading-item:nth-child(1)[data-read="now"]) .sv-reading-caption:nth-child(1),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(2)[data-read="now"]) .sv-reading-caption:nth-child(2),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(3)[data-read="now"]) .sv-reading-caption:nth-child(3),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(4)[data-read="now"]) .sv-reading-caption:nth-child(4),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(5)[data-read="now"]) .sv-reading-caption:nth-child(5),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(6)[data-read="now"]) .sv-reading-caption:nth-child(6),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(7)[data-read="now"]) .sv-reading-caption:nth-child(7),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(8)[data-read="now"]) .sv-reading-caption:nth-child(8),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(9)[data-read="now"]) .sv-reading-caption:nth-child(9),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(10)[data-read="now"]) .sv-reading-caption:nth-child(10),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(11)[data-read="now"]) .sv-reading-caption:nth-child(11),
-.sv-reading-wrap:has(.sv-reading-item:nth-child(12)[data-read="now"]) .sv-reading-caption:nth-child(12) {
-  opacity: 1;
-  translate: 0 0;
+.sv-reading[data-pace] .sv-reading-item:not([data-read="now"]) .sv-item-text {
+  color: rgb(var(--k-26-15-2) / 0.42);
+}
+.sv-reading[data-pace="scroll"] .sv-item-text {
+  transition-duration: 0.3s;
 }
 
-/* How it works: five short steps, each on a row on a wide screen (its
-   numeral, its name, then its words beside it); stacked on a phone, the
-   numeral small before the name */
+/* How it works: five short steps, each its numeral, its name, and its
+   words under the name, in one reading column on every screen. The owner
+   chose this stacked layout on 15 December 2026 over a column of names
+   with the words beside them, where the longest name pushed every step's
+   words far off to the right. */
 .sv-steps {
   display: grid;
-  gap: 1.1rem;
-  max-width: 60rem;
+  gap: 1.6rem;
+  max-width: 40rem;
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
@@ -2963,7 +2928,7 @@
 .sv-step {
   display: grid;
   grid-template-columns: 1.75rem minmax(0, 1fr);
-  column-gap: 0.5rem;
+  column-gap: 0.75rem;
   row-gap: 0.15rem;
   align-items: baseline;
   counter-increment: step;
@@ -2989,22 +2954,6 @@
   grid-column: 2;
   font-size: 0.95rem;
   line-height: 1.6;
-}
-/* on a wide screen the names share one column, as wide as the longest
-   name, so every step's words start just after it (a subgrid) */
-@media (min-width: 900px) {
-  .sv-steps {
-    grid-template-columns: 1.75rem max-content minmax(0, 1fr);
-    column-gap: 1.5rem;
-  }
-  .sv-step {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-  .sv-step .sv-item-text {
-    grid-column: 3;
-    grid-row: 1;
-  }
 }
 
 .sv-why .pg-body:first-child {
