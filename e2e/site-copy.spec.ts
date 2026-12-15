@@ -116,6 +116,6 @@ test("paragraphs and line breaks typed into a row's Text show as typed", { tag: 
   // the opening lede (OpeningWords) keeps its line break too
   const intro = page.locator(".pg-opening p.pg-lede").first();
   expect(await intro.evaluate((p) => (p as HTMLElement).innerText)).toBe(SUPPORT_INTRO);
-  // and its last sentence stands beside the sprig
+  // and its own sprig line (support.ui.aside) stands beside the sprig
   await expect(page.locator(".pg-opening .sprig-quote")).toHaveText("If any of it has been useful, help it carry on.");
 });

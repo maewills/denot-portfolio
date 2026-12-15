@@ -2852,16 +2852,15 @@
 .sv-start {
   text-align: center;
 }
+/* the page's closing call stays centred, words and button both: the one
+   exception to its left-aligned body text (the owner, 15 December 2026) */
 .sv-start .pg-body {
   max-width: 42rem;
   margin-inline: auto;
-  text-align: left;
+  text-align: center;
 }
-/* its button starts at the column's left edge, under its words */
 .sv-start .pg-actions {
-  max-width: 42rem;
-  margin-inline: auto;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 /* The nav's badge leads here: its words take the pencil line, as the nav's links do */

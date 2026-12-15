@@ -80,7 +80,8 @@ export const COPY_EDITS: Record<string, { text: string; published?: boolean; edi
   // paragraph for each blank line, a break for each line break…
   "support.ui.sponsor.intro": { text: "Sponsoring keeps the lights on.\n\nEvery build stays open,\nfor anyone to read." },
   // …and a line break shows wherever the words are drawn (globals.css)
-  "support.ui.intro": { text: "Support the studio.\nKeep the strange things coming. If any of it has been useful, help it carry on." },
+  "support.ui.intro": { text: "Support the studio.\nKeep the strange things coming." },
+  "support.ui.aside": { text: "If any of it has been useful, help it carry on." },
 };
 
 /**

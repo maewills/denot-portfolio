@@ -136,7 +136,7 @@ test.describe("the Services page, in a browser", () => {
     for (const selector of [".sv-steps", ".sv-why"]) {
       expect(Math.abs(middle(await page.locator(selector).boundingBox()) - 720), selector).toBeLessThan(2);
     }
-    for (const selector of [".sv-step .sv-item-name", ".sv-step .sv-item-text", ".sv-why .pg-body", ".sv-offer-body .pg-body", ".sv-small .pg-body", ".sv-card", ".sv-start .pg-body"]) {
+    for (const selector of [".sv-step .sv-item-name", ".sv-step .sv-item-text", ".sv-why .pg-body", ".sv-offer-body .pg-body", ".sv-small .pg-body", ".sv-card"]) {
       const aligns = await page.locator(selector).evaluateAll((all) => all.map((el) => getComputedStyle(el).textAlign));
       expect(aligns.length, selector).toBeGreaterThan(0);
       for (const a of aligns) expect(a, selector).toBe("left");
@@ -149,10 +149,9 @@ test.describe("the Services page, in a browser", () => {
     });
     expect(step.nameLeft).toBeGreaterThan(step.stepLeft + 10);
     expect(Math.abs(step.nameLeft - step.wordsLeft)).toBeLessThan(1);
-    // Start a project: its button starts where its words start
-    const startWords = (await page.locator(".sv-start .pg-body").first().boundingBox())!;
-    const startButton = (await page.locator(".sv-start .pg-actions a").boundingBox())!;
-    expect(Math.abs(startButton.x - startWords.x)).toBeLessThan(2);
+    // Start a project, the page's closing call, stays centred: its words and its button
+    await expect(page.locator(".sv-start .pg-body").first()).toHaveCSS("text-align", "center");
+    expect(Math.abs(middle(await page.locator(".sv-start .pg-actions a").boundingBox()) - 720)).toBeLessThan(2);
     // the smaller projects in one column, one slip under the other
     const slips = await page.locator(".sv-card").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => ({ left: Math.round(r.left), top: r.top, bottom: r.bottom })));
     expect(new Set(slips.map((s) => s.left)).size).toBe(1);
