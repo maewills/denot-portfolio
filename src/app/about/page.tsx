@@ -57,7 +57,7 @@ export default async function AboutPage() {
           and an imprint at the foot, as the first page of a book is set. */}
       <header className="container pg-title-page">
         <div className="pg-title-head">
-          <p className="pg-title-label" data-enter="">
+          <p className="section-label page-label" data-enter="">
             {t("profile.ui.label")}
           </p>
           <h1 className="text-display page-title pg-title-name" data-enter="">

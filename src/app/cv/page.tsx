@@ -58,7 +58,7 @@ export default async function CvPage() {
     <PageFrame location="cv">
       <article className="pg-cv">
         <header className="container pg-header">
-          <p className="section-label pg-print-hide" data-enter="">
+          <p className="section-label page-label pg-print-hide" data-enter="">
             {t("cv.ui.label")}
           </p>
           <h1 className="text-display page-title" data-enter="">

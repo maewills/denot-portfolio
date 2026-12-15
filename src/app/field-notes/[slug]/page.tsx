@@ -141,7 +141,7 @@ export default async function FieldNotePage(props: Props) {
           <Link href="/field-notes" className="fn-back" data-enter="">
             {`← ${t("field-notes.back")}`}
           </Link>
-          <p className="section-label" data-enter="">
+          <p className="section-label page-label" data-enter="">
             {note.category?.name ?? t("field-notes.note.category")}
           </p>
           <h1 className="text-display fn-article-title" data-enter="">

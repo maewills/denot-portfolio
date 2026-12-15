@@ -960,6 +960,22 @@ h2.text-display,
     text-transform: uppercase;
     color: var(--k-6b5030);
   }
+  /* Over a page's title (h1): a fleuron each side, as the home page's
+     "Once upon a time" has, the same on every page (the owner's ask, 15
+     December 2026). It sits as a line of its own, centred where its
+     page's header is centred. */
+  .page-label {
+    width: fit-content;
+    font-family: var(--font-sans);
+  }
+  :where(.pg-centred, .sv-header, .pg-work-header, .pg-title-head, .pg-art-title) > .page-label {
+    margin-inline: auto;
+  }
+  /* the right-hand one turned to face the words, as the hero's is (.orn-fleuron-flip) */
+  .page-label::after {
+    scale: -1 1;
+  }
+  .page-label::after,
   .section-label::before {
     content: "";
     width: 0.95rem;
@@ -2486,15 +2502,22 @@ html[data-consent="essential"] .cookie-pocket[data-first]:not([data-open]) {
    paper they sit on by src/lib/field-notes/styles.test.ts. */
 
 /* Index and tag page header */
+/* centred, the title, its words and the tags under them (the owner's ask,
+   15 December 2026) */
 .fn-header {
   position: relative;
   max-width: calc(64rem + 2 * var(--content-padding));
+  text-align: center;
+}
+.fn-header .page-intro,
+.fn-header > .page-label {
+  margin-inline: auto;
 }
 .fn-header-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 1rem 2rem;
   margin-top: 2.25rem;
   padding-top: 1.25rem;

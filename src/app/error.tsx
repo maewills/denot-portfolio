@@ -18,7 +18,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
     logFor("page").error("could not be drawn:", error.digest ?? error.message);
   }, [error]);
   return (
-    <LegalPage back={t("legal.back")} title={t("error.title")} footnote={t("error.footnote")}>
+    <LegalPage back={t("legal.back")} label={t("error.label")} title={t("error.title")} footnote={t("error.footnote")}>
       <LegalText>{t("error.body")}</LegalText>
       <LegalText>
         <button type="button" className="btn btn-primary" onClick={reset}>

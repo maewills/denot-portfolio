@@ -71,8 +71,8 @@ export default async function SponsorPage() {
 
   return (
     <PageFrame location="support">
-      <header className="container pg-header">
-        <p className="section-label" data-enter="">
+      <header className="container pg-header pg-centred">
+        <p className="section-label page-label" data-enter="">
           {t("support.ui.label")}
         </p>
         <h1 className="text-display page-title" data-enter="">
@@ -84,7 +84,7 @@ export default async function SponsorPage() {
       </header>
 
       {ways.length ? (
-        <section className="container pg-section" aria-labelledby="coffee">
+        <section className="container pg-section pg-centred" aria-labelledby="coffee">
           <h2 id="coffee" className="pg-h2" data-enter="">
             {t("support.ui.coffee.heading")}
           </h2>
@@ -122,7 +122,7 @@ export default async function SponsorPage() {
         </section>
       ) : null}
 
-      <section className="container pg-section" aria-labelledby="sponsor">
+      <section className="container pg-section pg-centred" aria-labelledby="sponsor">
         <h2 id="sponsor" className="pg-h2" data-enter="">
           {t("support.ui.sponsor.heading")}
         </h2>
@@ -148,7 +148,7 @@ export default async function SponsorPage() {
       </section>
 
       {involved.length ? (
-        <section className="container pg-section" aria-labelledby="involved">
+        <section className="container pg-section pg-centred" aria-labelledby="involved">
           <h2 id="involved" className="pg-h2" data-enter="">
             {t("support.ui.involved.heading")}
           </h2>
@@ -173,7 +173,7 @@ export default async function SponsorPage() {
         </section>
       ) : null}
 
-      <section className="container pg-section">
+      <section className="container pg-section pg-centred">
         <span className="orn-flourish" aria-hidden="true" />
         <p className="pg-sponsor-thanks" data-enter="">
           {t("support.ui.thanks")}

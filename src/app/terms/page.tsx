@@ -17,7 +17,7 @@ export default async function TermsOfService() {
   const { copy } = await getSiteContent();
   const t = wordsFor(copy, TERMS_SLOTS);
   return (
-    <LegalPage back={t("legal.back")} title={t("terms.title")} footnote={t("terms.footnote")}>
+    <LegalPage back={t("legal.back")} label={t("legal.label")} title={t("terms.title")} footnote={t("terms.footnote")}>
       <LegalText>
         <Labelled label={t("legal.updated.label")}>{t("terms.updated")}</Labelled>
       </LegalText>

@@ -41,7 +41,7 @@ test.describe("the Services page", { tag: "@smoke" }, () => {
 });
 
 test.describe("the Services page, in a browser", () => {
-  test("sets its offers and smaller projects two by two, and folds what you get shut until it is opened", async ({ page }) => {
+  test("sets its offers and smaller projects centred in one column, a flourish between each, and folds what you get shut until it is opened", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/services");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Services");
@@ -49,15 +49,19 @@ test.describe("the Services page, in a browser", () => {
     const number = await page.locator(".sv-offer h2").first().evaluate((el) => getComputedStyle(el, "::before").content);
     expect(number).toContain("counter(offer");
 
-    // two by two: Custom websites beside Apps, then Website improvements beside the smaller projects
+    // one column, each centred on the page, one under the other
     const box = (selector: string) => page.locator(selector).boundingBox().then((b) => b!);
-    const [webBox, appBox, careBox, smallBox] = await Promise.all(["#website", "#product", "#care", ".sv-small"].map(box));
-    expect(appBox.x).toBeGreaterThan(webBox.x + webBox.width);
-    expect(Math.round(appBox.y)).toBe(Math.round(webBox.y));
-    expect(careBox.x).toBe(webBox.x);
-    expect(careBox.y).toBeGreaterThan(Math.max(webBox.y + webBox.height, appBox.y + appBox.height) - 1);
-    expect(smallBox.x).toBe(appBox.x);
-    expect(smallBox.y).toBeGreaterThan(appBox.y + appBox.height - 1);
+    const blocks = await Promise.all(["#website", "#product", "#care", ".sv-small"].map(box));
+    for (const [i, b] of blocks.entries()) {
+      expect(Math.abs(b.x + b.width / 2 - 720), `block ${i} centred`).toBeLessThan(2);
+      if (i) expect(b.y).toBeGreaterThan(blocks[i - 1].y + blocks[i - 1].height - 1);
+    }
+    await expect(page.locator(".sv-header h1")).toHaveCSS("text-align", "center");
+    await expect(page.locator("#website h2")).toHaveCSS("text-align", "center");
+    // the flourish between each, and none before the first
+    const flourish = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage);
+    for (const selector of ["#product", "#care", ".sv-small"]) expect(await flourish(selector)).toContain("svg");
+    expect(await flourish("#website")).toBe("none");
     // the facts side by side in one strip
     const tops = await page.locator("#website .sv-facts > div").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(tops[0]).toBe(tops[1]);

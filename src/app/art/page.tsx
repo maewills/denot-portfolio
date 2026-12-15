@@ -97,7 +97,7 @@ export default async function ArtPage() {
       <div className="pg-art">
         {/* The album's title page */}
         <header className="container pg-art-title">
-          <p className="pg-title-label" data-enter="">
+          <p className="section-label page-label" data-enter="">
             {t("art.ui.label")}
           </p>
           <h1 className="text-display page-title" data-enter="">

@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotFound() {
   const t = await words();
   return (
-    <LegalPage back={t("legal.back")} title={t("notfound.title")} footnote={t("notfound.footnote")}>
+    <LegalPage back={t("legal.back")} label={t("notfound.label")} title={t("notfound.title")} footnote={t("notfound.footnote")}>
       <LegalText>{t("notfound.body")}</LegalText>
       <LegalText>
         <Link href="/field-notes" className="btn btn-secondary btn-arrow" data-track-location="not_found">
