@@ -113,6 +113,16 @@ export async function describeDataSource(
   return readAs<{ properties?: DataSourceProperties; description?: RichRun[] }>(await call(() => client.dataSources.retrieve({ data_source_id: dataSourceId })));
 }
 
+/**
+ * How the client waits out a throttle (429). It waits as long as Notion's
+ * Retry-After asks, up to `maxRetryDelayMs`. That cap was 10 seconds once,
+ * and a build's many pages at once drew a 429 asking for 22: each try came
+ * back too early, was throttled again, and the fourth failed the whole
+ * production build (Vercel, 2026-12-15, "rate_limited", retry_after "22").
+ * So the cap sits above any wait Notion asks for, with tries to spare.
+ */
+export const NOTION_RETRY = { maxRetries: 8, initialRetryDelayMs: 1_000, maxRetryDelayMs: 90_000 } as const;
+
 /** A client for a token. */
 export function notionWith(token: string | undefined): NotionClient {
   const baseUrl = notionApiBaseUrl();
@@ -120,7 +130,7 @@ export function notionWith(token: string | undefined): NotionClient {
     auth: token,
     notionVersion: NOTION_VERSION,
     timeoutMs: 15_000,
-    retry: { maxRetries: 4, initialRetryDelayMs: 400, maxRetryDelayMs: 10_000 },
+    retry: { ...NOTION_RETRY },
     ...(baseUrl ? { baseUrl } : {}),
   });
 }

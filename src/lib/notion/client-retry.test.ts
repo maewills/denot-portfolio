@@ -65,3 +65,13 @@ describe("the site's reads", () => {
     expect(sdk.query).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a throttle", () => {
+  it("is waited out as long as Notion asks, not cut short", async () => {
+    // Notion asked for 22 seconds during a production build (2026-12-15); a
+    // 10 second cap retried too early four times and failed the deployment
+    const { NOTION_RETRY } = await import("./client");
+    expect(NOTION_RETRY.maxRetryDelayMs).toBeGreaterThanOrEqual(60_000);
+    expect(NOTION_RETRY.maxRetries).toBeGreaterThanOrEqual(6);
+  });
+});

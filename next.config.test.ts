@@ -42,6 +42,12 @@ async function matcher(source: string) {
   return getPathMatch(source, { strict: true, removeUnnamedParams: true });
 }
 
+describe("the build", () => {
+  it("renders a page again whose Notion read failed, rather than failing the deployment", () => {
+    expect(config.experimental?.staticGenerationRetryCount).toBeGreaterThanOrEqual(2);
+  });
+});
+
 describe("the headers", () => {
   it("do not say which server sends the page", () => {
     expect(config.poweredByHeader).toBe(false);

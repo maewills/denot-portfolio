@@ -118,12 +118,10 @@ describe("the Services page", () => {
     await draw();
     const facts = (id: string) => $$(`#${id} .sv-facts > div`).map((div) => [div.querySelector("dt")?.textContent, div.querySelector("dd")?.textContent]);
     expect(facts("website")).toEqual([
-      ["Price", "from £5,000"],
-      ["Timeline", "typically 6 to 8 weeks"],
+      ["Price and timeline", "A custom website starts from £5,000 and typically takes 6 to 8 weeks."],
     ]);
     expect(facts("product")).toEqual([
-      ["Price", "quoted per project"],
-      ["Timeline", "agreed once we’ve worked out the scope"],
+      ["Price and timeline", "Apps and interactive experiences are quoted per project, with a timeline agreed once we’ve scoped it."],
     ]);
     expect(facts("care").map(([label]) => label)).toEqual(["Price and timeline"]);
     // no offer says what it needs from the client (the owner took it off, 15 December 2026)
