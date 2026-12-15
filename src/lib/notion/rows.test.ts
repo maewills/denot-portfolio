@@ -598,13 +598,13 @@ describe("readContent", () => {
       row({
         kind: "Person",
         title: "Megan Aileen Williams",
-        description: "Product, UX and Web Designer",
+        description: "Product, UX, and Web Designer",
         text: "A line about her.",
         link: "https://denot.app/about",
         image: [{ type: "file", name: "megan.jpg", file: { url: "https://s3.example/megan.jpg?sig" } }],
       }),
     );
-    expect(person).toMatchObject({ name: "Megan Aileen Williams", role: "Product, UX and Web Designer", bio: "A line about her.", link: "https://denot.app/about" });
+    expect(person).toMatchObject({ name: "Megan Aileen Williams", role: "Product, UX, and Web Designer", bio: "A line about her.", link: "https://denot.app/about" });
     expect(person?.image).toMatchObject({ field: "prop", prop: "Image", index: 0 });
     expect(JSON.stringify(person)).not.toContain("s3.example");
   });

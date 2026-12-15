@@ -92,7 +92,7 @@ so edit the rows (or untick them):
 | --- | --- |
 | `meta.site.author` | Megan Aileen Williams |
 | `meta.site.title` | Denot · AppCraft for the Strange, by Megan Aileen Williams |
-| `meta.site.description` | Denot is the London studio of Megan Aileen Williams, product, UX and web designer: carefully considered apps, websites, and digital worlds. |
+| `meta.site.description` | Denot is the London studio of Megan Aileen Williams, product, UX, and web designer: carefully considered apps, websites, and digital worlds. |
 | `meta.site.keywords` | Megan Aileen Williams, Megan Williams, product designer London, UX designer, web designer, founder, Denot, Starboard Manifest, The Dead Good Club, digital experience design, learning experience design |
 | `jsonld.person.alternateNames` | Megan Williams |
 | `nav.links.work` | Work |
@@ -318,7 +318,7 @@ In order of how much each one matters.
    and Bluesky: the name "Megan Aileen Williams", the same photo, and
    this bio (or a shortened form of it):
 
-   > Product, UX and web designer in London. Founder of Denot, Starboard and
+   > Product, UX, and web designer in London. Founder of Denot, Starboard and
    > The Dead Good Club.
 
    Put `denot.app/about` in each profile's website field, or `denot.app/links`

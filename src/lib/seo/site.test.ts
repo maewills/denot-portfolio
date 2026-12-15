@@ -59,7 +59,7 @@ describe("who the site says Megan is", () => {
     expect(person.givenName).toBe("Megan");
     expect(person.additionalName).toBe("Aileen");
     expect(person.familyName).toBe("Williams");
-    expect(person.jobTitle).toBe("Product, UX and Web Designer");
+    expect(person.jobTitle).toBe("Product, UX, and Web Designer");
     expect(person.url).toBe("https://denot.app/about");
   });
 
@@ -130,7 +130,7 @@ describe("who the site says Megan is", () => {
 
   it("gives each page its own title, her bio on About, and a share picture whatever Notion holds", () => {
     const about = sitePageMetadata(EMPTY, "about", "/about", "profile");
-    expect(about.title).toBe("Megan Aileen Williams · Founder, Builder, Designer & Artist");
+    expect(about.title).toBe("Megan Aileen Williams · Founder, Builder, Designer, & Artist");
     expect(about.description).toBe(PERSON.description);
     expect(about.alternates).toEqual({ canonical: "/about" });
     expect(about.openGraph).toMatchObject({ type: "profile", url: "/about", images: [{ url: "https://denot.app/opengraph-image" }] });

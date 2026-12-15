@@ -76,8 +76,15 @@ describe("the home page with a Page row of its own", () => {
     expect(document.body.textContent).toContain("A studio of one");
     expect(document.body.textContent).not.toContain(DEFAULT_COPY["about.title"]);
     expect(document.body.textContent).toContain("A new first paragraph.");
-    expect(document.body.textContent).toContain(DEFAULT_COPY["about.body.2"]);
     expect(document.querySelector(".pull-quote")?.textContent).toBe("A new pull quote.");
+  });
+
+  it("draws About as the body has it, either side of its quote, plain, with no paragraph twice", () => {
+    draw(<HowWeWork words={words(h2("About"), p("Led by her."), p("For those who want."), q("That sensibility."), p("A maker at heart."), p("After a decade."))} />);
+    expect([...document.querySelectorAll(".about-copy > .text-body, .about-copy > .pull-quote")].map((el) => el.textContent)).toEqual([
+      "Led by her.", "For those who want.", "That sensibility.", "A maker at heart.", "After a decade.",
+    ]);
+    expect(document.querySelectorAll("#about .italic")).toHaveLength(0);
   });
 
   it("draws only the About paragraphs with words: a line merged into another and unticked leaves no gap", () => {

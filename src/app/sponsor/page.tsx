@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { KofiPopup } from "@/components/KofiPopup";
 import { PageFrame } from "@/components/chrome/PageFrame";
+import { OpeningWords } from "@/components/OpeningWords";
 import { Paragraphs } from "@/components/Paragraphs";
 import { SocialIcon } from "@/components/SocialIcon";
 import { JsonLd } from "@/components/JsonLd";
@@ -78,10 +79,8 @@ export default async function SponsorPage() {
         <h1 className="text-display page-title" data-enter="">
           {t("support.ui.title")}
         </h1>
-        <p className="page-intro" data-enter="">
-          {t("support.ui.intro")}
-        </p>
       </header>
+      <OpeningWords text={t("support.ui.intro")} />
 
       {ways.length ? (
         <section className="container pg-section pg-centred" aria-labelledby="coffee">
@@ -175,9 +174,9 @@ export default async function SponsorPage() {
 
       <section className="container pg-section pg-centred">
         <span className="orn-flourish" aria-hidden="true" />
-        <p className="pg-sponsor-thanks" data-enter="">
-          {t("support.ui.thanks")}
-        </p>
+        <blockquote className="pg-quote sprig-quote pg-sponsor-thanks" data-enter="">
+          <Paragraphs text={t("support.ui.thanks")} />
+        </blockquote>
       </section>
 
       <JsonLd data={breadcrumbJsonLd(copy, [{ name: t("jsonld.crumb.support"), path: SPONSOR_PATH }])} />

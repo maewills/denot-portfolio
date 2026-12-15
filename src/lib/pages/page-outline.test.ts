@@ -82,6 +82,11 @@ describe("a part's heading", () => {
     expect(words).not.toHaveProperty("portfolio.ui.ps.mark");
     // by its other names, wherever it is
     expect(read("work", [h2("Postscript"), p("Ahead of the rest.")]).slots).toEqual({ "portfolio.ui.ps.line": "Ahead of the rest." });
+    // its first paragraph is its line, the rest the note under it
+    expect(read("work", [h2("P.S."), p("Who makes this?"), p("Meet her."), p("And more.")]).slots).toEqual({
+      "portfolio.ui.ps.line": "Who makes this?",
+      "portfolio.ui.ps.note": "Meet her.\n\nAnd more.",
+    });
     // and as Site Copy rewords its mark
     expect(read("work", [h2("PPS"), p("Again.")], { "portfolio.ui.ps.mark": "PPS" }).slots).toEqual({ "portfolio.ui.ps.line": "Again." });
     // never by its place: a heading of hers after the themes that names nothing stays hers alone
@@ -164,7 +169,7 @@ describe("a part's lines", () => {
   });
 
   it("reads a quote block as the part's quote", () => {
-    expect(words(p("Text."), q("Quoted.")).slots).toEqual({ "privacy.use.intro": "Text.", "about.pullquote": "Quoted." });
+    expect(words(p("Text."), q("Quoted.")).slots).toMatchObject({ "privacy.use.intro": "Text.", "about.pullquote": "Quoted." });
   });
 
   it("takes the first line that gives a field as the field's, and the rest as nothing", () => {
@@ -174,7 +179,7 @@ describe("a part's lines", () => {
   it("reads a quote block as text in a part with no quote, and quotes after the first as more of the quote", () => {
     const plainPart: Outline = { opening: [text("privacy.use.intro")], sections: [] };
     expect(readOutline(plainPart, readPageBody([q("Quoted, as text.")])).slots).toEqual({ "privacy.use.intro": "Quoted, as text." });
-    expect(words(q("One."), q("Two.")).slots).toEqual({ "about.pullquote": "One.\n\nTwo." });
+    expect(words(q("One."), q("Two.")).slots).toMatchObject({ "about.pullquote": "One.\n\nTwo." });
   });
 
   it("places text after a field or a labelled line in the first text piece after it", () => {
@@ -339,6 +344,37 @@ describe("leaving something out", () => {
     expect(t("about.pullquote")).toBe(code("about.pullquote"));
   });
 
+  it("reads the home page's About either side of its quote: the paragraphs before it are the first five places, those after it the last three", () => {
+    const T0 = "2026-11-20T09:00:00.000Z";
+    const T1 = "2026-12-10T13:21:00.000Z";
+    const at = (made: ReadBlock): ReadBlock => ({ ...made, edited: T1 });
+    // her body, as Notion has it: two paragraphs, the quote, two more
+    const body = readPageBody([h2("About"), p("Title: A studio"), p("Led by her."), p("For those who want."), q("That sensibility."), p("A maker at heart."), p("After a decade.")].map(at));
+    // her older rows: the same words in the design's places, which the body must not repeat
+    const copy = { "about.body.3": "For those who want.", "about.body.6": "A maker at heart.", "about.body.8": "After a decade." };
+    const rows = { "about.body.3": T0, "about.body.6": T0, "about.body.8": T0 };
+    const t = makeT(resolveCopy(withPageBodies(copy, { home: body }, rows), ["about."]));
+    const shown = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => t(`about.body.${k}` as SlotKey));
+    expect(shown).toEqual(["Led by her.", "For those who want.", "", "", "", "A maker at heart.", "After a decade.", ""]);
+    expect(t("about.pullquote")).toBe("That sensibility.");
+    // a row edited since the body keeps its words
+    const later = { ...rows, "about.body.8": "2026-12-12T09:00:00.000Z" };
+    expect(makeT(resolveCopy(withPageBodies(copy, { home: body }, later), ["about."]))("about.body.8")).toBe("After a decade.");
+  });
+
+  it("with no quote in the body, fills About's places in order, and the rest keep their words", () => {
+    const words = read("home", [h2("About"), ...[1, 2, 3, 4, 5, 6].map((k) => p(`Paragraph ${k}.`))]);
+    expect(words.slots).toEqual(Object.fromEntries([1, 2, 3, 4, 5, 6].map((k) => [`about.body.${k}`, `Paragraph ${k}.`])));
+  });
+
+  it("writes About's quote after its fifth place, and reads back what it wrote", () => {
+    const t = makeT(DEFAULT_COPY);
+    const blocks = pageBodyBlocks("home", t).map((made, i) => ({ ...made, id: `w${i}` }) as unknown as ReadBlock);
+    const back = makeT(resolveCopy(withPageBodies({}, { home: readPageBody(blocks) }), ["about."]));
+    for (const k of [1, 2, 3, 4, 5, 6, 7, 8]) expect(back(`about.body.${k}` as SlotKey)).toBe(t(`about.body.${k}` as SlotKey));
+    expect(back("about.pullquote")).toBe(t("about.pullquote"));
+  });
+
   it("keeps the words before the first heading off the home page, which has no opening", () => {
     expect(read("home", [p("A note to myself.")]).slots).toEqual({});
   });
@@ -373,6 +409,9 @@ describe("the newest edit", () => {
       "about.title": T1,
       "about.body.1": T1,
       "about.body.2": T3,
+      // with its quote, About is the body's whole: the places it leaves empty are blank, dated by the lines around them
+      ...Object.fromEntries([3, 4, 5].map((k) => [`about.body.${k}`, T3])),
+      ...Object.fromEntries([6, 7, 8].map((k) => [`about.body.${k}`, T2])),
       "about.pullquote": T2,
       "xd.if.1": T1,
       "xd.if.2": T2,
@@ -546,9 +585,10 @@ describe("the bodies written", () => {
       ...themesWithWords(makeT(DEFAULT_COPY)).map((theme) => `heading_2: ${theme.title}`),
       `heading_2: ${code("portfolio.ui.ps.mark")}`,
     ]);
-    expect(work.slice(-3)).toEqual([
+    expect(work.slice(-4)).toEqual([
       `heading_2: ${code("portfolio.ui.ps.mark")}`,
       `paragraph: ${code("portfolio.ui.ps.line")}`,
+      `paragraph: ${code("portfolio.ui.ps.note")}`,
       `paragraph: Link: ${code("portfolio.ui.ps.link")}`,
     ]);
   });

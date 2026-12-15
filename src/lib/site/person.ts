@@ -67,12 +67,12 @@ export const PERSON = {
   image: PORTRAIT,
   /** The four words the site is built to be found for, in this order. */
   roles: ["Founder", "Builder", "Designer", "Artist"],
-  jobTitle: "Product, UX and Web Designer",
+  jobTitle: "Product, UX, and Web Designer",
   /** One sentence, third person: the line a search result or an AI answer shows. */
   description:
-    "Megan Aileen Williams is a London-based product, UX and web designer, founder, builder and artist. She founded the studio Denot, the vision board app Starboard Manifest and The Dead Good Club.",
+    "Megan Aileen Williams is a London-based product, UX, and web designer, founder, builder, and artist. She founded the studio Denot, the vision board app Starboard Manifest, and The Dead Good Club.",
   /** The same, short enough for a bio line. */
-  tagline: "Product, UX and web designer in London. Founder of Denot, Starboard Manifest and The Dead Good Club.",
+  tagline: "Product, UX, and web designer in London. Founder of Denot, Starboard Manifest, and The Dead Good Club.",
   /** What she knows about, as a comma-separated list. */
   knowsAbout:
     "Product design, UX design, Web design, Digital experience design, Learning experience design, Service and journey mapping, Design systems, Content systems, AI-assisted product development, Responsible AI, Media literacy, Lifecycle communication",
@@ -80,10 +80,10 @@ export const PERSON = {
   facets: [
     {
       role: "Founder",
-      heading: "Denot, Starboard Manifest and The Dead Good Club",
+      heading: "Denot, Starboard Manifest, and The Dead Good Club",
       body: [
         "Megan founded Denot, her one-person London studio, under the motto “AppCraft for the Strange”.",
-        "She is founder and product designer of Starboard Manifest, a daily vision board app, and founder and director of The Dead Good Club CIC, which explores AI ethics, media literacy and attention health.",
+        "She is founder and product designer of Starboard Manifest, a daily vision board app, and founder and director of The Dead Good Club CIC, which explores AI ethics, media literacy, and attention health.",
       ],
       href: WORK_PATH,
       more: "See the work",
@@ -92,26 +92,26 @@ export const PERSON = {
       role: "Builder",
       heading: "From first framing to shipped product",
       body: [
-        "She designs, builds and ships her own work in Next.js, React and TypeScript, for iOS, Android and the web. Starboard went from idea to launch in six months, made by her alone.",
-        "She builds with AI as part of the process, through agentic workflows with a human in the loop, and cares most about what happens after the demo: adoption, quality and maintenance.",
+        "She designs, builds, and ships her own work in Next.js, React, and TypeScript, for iOS, Android, and the web. Starboard went from idea to launch in six months, made by her alone.",
+        "She builds with AI as part of the process, through agentic workflows with a human in the loop, and cares most about what happens after the demo: adoption, quality, and maintenance.",
       ],
       href: "/work/starboard",
       more: "Read the Starboard case study",
     },
     {
       role: "Designer",
-      heading: "Product, UX and web design",
+      heading: "Product, UX, and web design",
       body: [
-        "From 2021 to 2026 she was Digital Experience Designer and Enablement Lead at Quadmark, working for Google across Waymo, Chromebook, Made by Google and Google Retail Training.",
-        "Before that she spent ten years as a digital product designer and transformation lead, with organisations including Mastercard, Unilever, Coca-Cola, Diageo and PwC.",
+        "From 2021 to 2026 she was Digital Experience Designer and Enablement Lead at Quadmark, working for Google across Waymo, Chromebook, Made by Google, and Google Retail Training.",
+        "Before that she spent ten years as a digital product designer and transformation lead, with organisations including Mastercard, Unilever, Coca-Cola, Diageo, and PwC.",
       ],
       more: "Read the CV",
     },
     {
       role: "Artist",
-      heading: "Dance, image-making and world-building",
+      heading: "Dance, image-making, and world-building",
       body: [
-        "Megan trained as a dancer, with a BFA in Dance from Cornish College of the Arts in Seattle, and worked as a ballet dancer, dance teacher and assistant director of a modern dance company.",
+        "Megan trained as a dancer, with a BFA in Dance from Cornish College of the Arts in Seattle, and worked as a ballet dancer, dance teacher, and assistant director of a modern dance company.",
         "Today her art is in the worlds she makes: the drawings on this site, a work of historical nautical fiction, and World Zombie Day: London.",
       ],
       href: ART_PATH,
@@ -126,23 +126,23 @@ export const PERSON = {
   questions: [
     {
       q: "Who is Megan Aileen Williams?",
-      a: "Megan Aileen Williams is a London-based product, UX and web designer, founder, builder and artist. She founded the studio Denot, the vision board app Starboard Manifest and The Dead Good Club.",
+      a: "Megan Aileen Williams is a London-based product, UX, and web designer, founder, builder, and artist. She founded the studio Denot, the vision board app Starboard Manifest, and The Dead Good Club.",
     },
     {
       q: "What does Megan Aileen Williams do?",
-      a: "Megan Aileen Williams designs and builds digital experiences: websites, products, learning journeys and small worlds with a clear point of view. Her work brings together UX design, content systems, learning design, analytics, lifecycle communication and AI-assisted product building.",
+      a: "Megan Aileen Williams designs and builds digital experiences: websites, products, learning journeys, and small worlds with a clear point of view. Her work brings together UX design, content systems, learning design, analytics, lifecycle communication, and AI-assisted product building.",
     },
     {
       q: "What is Denot?",
-      a: "Denot is Megan Aileen Williams's one-person design and development studio in London. Its motto is “AppCraft for the Strange”, and it makes custom apps, story-led websites and digital worlds.",
+      a: "Denot is Megan Aileen Williams's one-person design and development studio in London. Its motto is “AppCraft for the Strange”, and it makes custom apps, story-led websites, and digital worlds.",
     },
     {
       q: "What is Starboard Manifest?",
-      a: "Starboard Manifest is a daily vision board and ritual app for iOS, Android and the web. Megan Aileen Williams designed, built and shipped it on her own in six months.",
+      a: "Starboard Manifest is a daily vision board and ritual app for iOS, Android, and the web. Megan Aileen Williams designed, built, and shipped it on her own in six months.",
     },
     {
       q: "What is The Dead Good Club?",
-      a: "The Dead Good Club is a community interest company founded and directed by Megan Aileen Williams. It explores AI ethics, media literacy and attention health through tools such as interactive crosswords that teach people to recognise AI-generated writing.",
+      a: "The Dead Good Club is a community interest company founded and directed by Megan Aileen Williams. It explores AI ethics, media literacy, and attention health through tools such as interactive crosswords that teach people to recognise AI-generated writing.",
     },
     {
       q: "How can I contact Megan Aileen Williams?",
@@ -158,8 +158,7 @@ export type Profile = {
    *  its mark (src/components/SocialIcon.tsx). */
   id: IconName;
   href: string;
-  /** The three she posts on: in the About page's box of ways to reach her,
-   *  and the "Follow" buttons under a field note (FollowBlock.tsx). */
+  /** The three she posts on: in the About page's box of ways to reach her. */
   primary?: boolean;
   label: string;
   handle: string;
@@ -178,7 +177,7 @@ export const PROFILES: readonly Profile[] = [
     primary: true,
     label: "GitHub",
     handle: "maewills",
-    note: "Code, experiments and things built in the open",
+    note: "Code, experiments, and things built in the open",
   },
   {
     id: "linkedin",
@@ -186,7 +185,7 @@ export const PROFILES: readonly Profile[] = [
     primary: true,
     label: "LinkedIn",
     handle: "in/maewills",
-    note: "Career, recommendations and longer posts",
+    note: "Career, recommendations, and longer posts",
   },
   {
     id: "threads",
@@ -202,7 +201,7 @@ export const PROFILES: readonly Profile[] = [
     href: "https://bsky.app/profile/maewills.bsky.social",
     label: "Bluesky",
     handle: "@maewills",
-    note: "Design, AI and the open web",
+    note: "Design, AI, and the open web",
   },
 ];
 

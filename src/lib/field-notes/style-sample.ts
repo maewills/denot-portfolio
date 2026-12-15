@@ -109,7 +109,7 @@ const BODY: Spec[] = [
   b("to_do", { rich_text: [t("A task that is done")], checked: true, color: "default" }),
   b("to_do", { rich_text: [t("A task still to do")], checked: false, color: "default" }),
 
-  h(1, "Quotes, callouts and toggles"),
+  h(1, "Quotes, callouts, and toggles"),
   b("quote", { rich_text: [t("A quotation, set in italic beside a sprig. Make the mark, then make it mean something.")], color: "default" }),
   b("callout", { rich_text: [t("A callout with an icon of its own and a yellow background.")], icon: { type: "emoji", emoji: "🕯️" }, color: "yellow_background" }),
   b("callout", { rich_text: [t("A callout with no icon, which takes the site's star.")], icon: null, color: "default" }),

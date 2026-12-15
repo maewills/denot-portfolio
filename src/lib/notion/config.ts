@@ -111,7 +111,7 @@ export function notionErrorFields(error: unknown): { status?: number; code?: str
 export function notionRefusal(error: unknown, asked: NotionAsked): string | undefined {
   const { status, code } = notionErrorFields(error);
   if (status === 401 || code === "unauthorized")
-    return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy.";
+    return "Notion refused NOTION_TOKEN (unauthorized): the secret is wrong, revoked, or regenerated. Copy the integration's secret again from notion.so/profile/integrations, set NOTION_TOKEN in Vercel and redeploy.";
   if (isNotionNotFound(error)) return notFoundText(asked, error);
   if (status === 403 || code === "restricted_resource")
     return "Notion's integration doesn't have Read content: turn it on at notion.so/profile/integrations.";

@@ -12,17 +12,12 @@ import { pick } from "./support/seasons";
  */
 
 const PAGES = [
-  { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Founder, Builder, Designer & Artist$/ },
+  { path: "/about", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Founder, Builder, Designer, & Artist$/ },
   { path: "/cv", h1: "Megan Aileen Williams", title: /^CV · Megan Aileen Williams/ },
   { path: "/work", h1: "Work", title: /^Work · Megan Aileen Williams/ },
   { path: "/art", h1: "Art", title: /^Art · Megan Aileen Williams$/ },
   { path: "/links", h1: "Megan Aileen Williams", title: /^Megan Aileen Williams · Links$/ },
 ];
-
-/** Field Notes' intro, as the stand-in Notion's Site Copy row has it
- *  (FAKE_INTRO in e2e/support/fake-notion-data.mts, which runs as an ES
- *  module of its own). */
-const FAKE_INTRO = "Field-tested notes from the Denot workshop, written in Notion.";
 
 /** Every JSON-LD block in a page's HTML, parsed. */
 function jsonLd(html: string): unknown[] {
@@ -115,8 +110,8 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     await expect(page.locator("#elsewhere")).toHaveCount(0);
     await expect(page.locator('main a[href="https://www.starboardmanifest.com/"]')).toHaveCount(0);
     await expect(page.getByRole("region", { name: DEFAULT_COPY["profile.ui.ps.line"] })).toBeVisible();
-    // the note under its line is Field Notes' own intro (the stand-in's Site Copy row)
-    await expect(ps.locator(".pg-ps-note")).toHaveText(FAKE_INTRO);
+    // the note under its line is its own slot's
+    await expect(ps.locator(".pg-ps-note")).toHaveText(DEFAULT_COPY["profile.ui.ps.note"]);
     // the mark is in pencil, the season's own (never the pumpkin of the flourish above it)
     const mark = ps.locator(".pg-ps-hand");
     const colours = await mark.evaluate((el) => {
@@ -197,12 +192,7 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     await context.close();
   });
 
-  test("the work page ends on a postscript, as the about page does, that leads to About: her tagline as About has it under its line", async ({ page }) => {
-    // her tagline, as her About page's title page says it
-    await page.goto("/about");
-    const tagline = (await page.locator("main .pg-title-foot .page-intro").innerText()).trim();
-    expect(tagline.length).toBeGreaterThan(0);
-
+  test("the work page ends on a postscript, as the about page does, that leads to About: a note of its own under its line", async ({ page }) => {
     await page.goto("/work");
     await hydrated(page);
     const ps = page.locator("main section.pg-ps");
@@ -211,7 +201,7 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     const after = await ps.evaluate((el) => [...document.querySelectorAll("main .pg-chapter")].every((chapter) => chapter.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
     expect(after).toBe(true);
     await expect(page.getByRole("region", { name: DEFAULT_COPY["portfolio.ui.ps.line"] })).toBeVisible();
-    await expect(ps.locator(".pg-ps-note")).toHaveText(tagline);
+    await expect(ps.locator(".pg-ps-note")).toHaveText(DEFAULT_COPY["portfolio.ui.ps.note"]);
     // the mark in the season's pencil, written in as it is seen, as the about page's is
     const mark = ps.locator(".pg-ps-hand");
     await expect(mark).toHaveText(DEFAULT_COPY["portfolio.ui.ps.mark"]);
@@ -241,7 +231,6 @@ test.describe("pages about Megan", { tag: "@smoke" }, () => {
     await risen(link);
     await link.click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.locator("main .pg-title-foot .page-intro")).toHaveText(tagline);
   });
 
   test("the work page's postscript is simply there with motion reduced, and fits a phone", async ({ browser }) => {

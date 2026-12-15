@@ -28,7 +28,7 @@ const everyProject: Project[] = [
     name: "Starboard Manifest",
     tagline: "Daily Vision Board App",
     hook: "A vision board you replay every day, not one you make once and forget.",
-    description: "Starboard is a vision board app that turns your images into daily video montages with healing-frequency audio and gentle reminders. It is live on iOS, Android and the web, with a free-forever plan.",
+    description: "Starboard is a vision board app that turns your images into daily video montages with healing-frequency audio and gentle reminders. It is live on iOS, Android, and the web, with a free-forever plan.",
     year: "2026",
     role: "Founder, Design + Development",
     stack: [
@@ -42,12 +42,12 @@ const everyProject: Project[] = [
     decisions: [
       "Boards that move: images become a short montage with text and music, because a board you replay becomes a habit and a board you file does not.",
       "Reminders over streaks: affirmations have no character limit and come back when you set them, with no guilt mechanics.",
-      "A free plan worth using: three boards, fifty images and three reminders, private by default.",
+      "A free plan worth using: three boards, fifty images, and three reminders, private by default.",
     ],
-    proof: { figure: "3", caption: "platforms at launch (iOS, Android and the web), with a free-forever plan" },
+    proof: { figure: "3", caption: "platforms at launch (iOS, Android, and the web), with a free-forever plan" },
     outcomes: [
-      "Live on iOS, Android and the web, with Free, Annual ($33 a year) and Lifetime ($69 once) plans.",
-      "A three-step loop of gather, build and revisit that turns a one-off collage into a daily practice.",
+      "Live on iOS, Android, and the web, with Free, Annual ($33 a year) and Lifetime ($69 once) plans.",
+      "A three-step loop of gather, build, and revisit that turns a one-off collage into a daily practice.",
       "Privacy by default: private boards, first-party analytics only, and no tracking across other apps or sites.",
     ],
     fieldNotes: [
@@ -75,7 +75,7 @@ const everyProject: Project[] = [
     name: "Dead Good Club",
     tagline: "Reclaim your brain",
     hook: "A pro-human club for people who love horror and want their attention back.",
-    description: "The Dead Good Club is a not-for-profit periodical and community on AI ethics, media literacy and the art of staying human. Born from World Zombie Day: London, it is a modern-day athenaeum for outsiders who love horror culture.",
+    description: "The Dead Good Club is a not-for-profit periodical and community on AI ethics, media literacy, and the art of staying human. Born from World Zombie Day: London, it is a modern-day athenaeum for outsiders who love horror culture.",
     year: "2023",
     role: "Product + Frontend",
     stack: [
@@ -85,15 +85,15 @@ const everyProject: Project[] = [
       "Radix UI",
     ],
     problem: "Brain rot and doom scrolling aren't a personal failing. They are the result of systems built to profit from attention, and the people hit hardest are often the ones whose brains were already wired differently. There was nowhere to learn AI and media literacy that felt like it was made for them.",
-    approach: "Built the club its home as a periodical: a manifesto, a library of AI and media-literacy resources, a community, memberships and events, all in the voice of a mid-century horror magazine.",
+    approach: "Built the club its home as a periodical: a manifesto, a library of AI and media-literacy resources, a community, memberships, and events, all in the voice of a mid-century horror magazine.",
     decisions: [
       "Pro-human, not anti-AI: the stance is stated on the first screen, so nobody mistakes it for a scare campaign.",
-      "Print-era craft for a screen-era problem: mail-order coupons, special editions and an Easy Eyes mode make slow reading the default.",
-      "Every project funds the next: profits are reinvested, so memberships, events and campaigns serve one mission.",
+      "Print-era craft for a screen-era problem: mail-order coupons, special editions, and an Easy Eyes mode make slow reading the default.",
+      "Every project funds the next: profits are reinvested, so memberships, events, and campaigns serve one mission.",
     ],
-    proof: { figure: "3", caption: "free resources for every new member: an AI and water-use infographic, AI-writing crosswords and a Mobile Free Mondays pack" },
+    proof: { figure: "3", caption: "free resources for every new member: an AI and water-use infographic, AI-writing crosswords, and a Mobile Free Mondays pack" },
     outcomes: [
-      "A live periodical with a manifesto, a library, a community, memberships and events.",
+      "A live periodical with a manifesto, a library, a community, memberships, and events.",
       "Ghost Mode: a weekly window of phone-free, live co-working where nothing can reach you.",
       "Two campaigns under one roof: Mobile Free Mondays, and the annual World Zombie Day walk through central London.",
     ],
@@ -102,7 +102,7 @@ const everyProject: Project[] = [
       "We seek to uplift the user, not the tool.",
       "World Zombie Day is the purest version of the idea: collective permission to be strange in daylight.",
     ],
-    next: "Therapy with a Zombie interviews with technologists and creatives, and the Dead Good Awards for young makers of practical effects, costume, film and sound.",
+    next: "Therapy with a Zombie interviews with technologists and creatives, and the Dead Good Awards for young makers of practical effects, costume, film, and sound.",
     shotCaption: "the front page",
     site: { url: "https://deadgoodclub.com/", label: "deadgoodclub.com" },
     // the accounts its own site links to
@@ -129,7 +129,7 @@ const everyProject: Project[] = [
     problem:
       "A newsletter's sign-up gift is usually a PDF nobody opens. The Dead Good Club is about attention and about what AI costs the world in water, so its gift had to be worth some attention, and had to say something about water without lecturing.",
     approach:
-      "I designed and built a small, complete world: a side-on tank, a kit of four packets (Water Purifier, Instant Live Eggs, Growth Food, Magic Plasma) added in order, twenty accessories to decorate with, and a buddy that learns to swim, roll and jump. Imagery was polished in Recraft and by hand in Affinity; the soundtrack mixes natural and Suno-made sounds.",
+      "I designed and built a small, complete world: a side-on tank, a kit of four packets (Water Purifier, Instant Live Eggs, Growth Food, Magic Plasma) added in order, twenty accessories to decorate with, and a buddy that learns to swim, roll, and jump. Imagery was polished in Recraft and by hand in Affinity; the soundtrack mixes natural and Suno-made sounds.",
     decisions: [
       "The ritual is the game: the four packets go in one at a time, as the coupon promised, so the tank comes to life in front of you.",
       "What you build decides who grows up: the decorations you choose change which buddy your egg becomes, so no two tanks are alike.",
@@ -147,7 +147,7 @@ const everyProject: Project[] = [
     shotCaption: "a decorated tank",
     site: { url: "https://sea-buddies.deadgoodclub.com/", label: "Sea-Buddies" },
     shots: {
-      desktop: { src: "/work/sea-buddies-desktop.jpg", alt: "Sea-Buddies: a side-on tank with a purple castle, seaweed, coral, a shell and a treasure chest", width: 1440, height: 900 },
+      desktop: { src: "/work/sea-buddies-desktop.jpg", alt: "Sea-Buddies: a side-on tank with a purple castle, seaweed, coral, a shell, and a treasure chest", width: 1440, height: 900 },
       phone: { src: "/work/sea-buddies-phone.jpg", alt: "Sea-Buddies on a phone: an empty tank under a starburst asking about AI and water, above the four numbered kit packets", width: 780, height: 1688 },
     },
     illustration: "diver",
@@ -160,18 +160,18 @@ const everyProject: Project[] = [
     description:
       "How to Puzzle Out AI Writing is an illustrated essay and three interactive crosswords from the Dead Good Club Funnies. It shows the common signs of AI-generated writing, from em dashes and buzzwords to familiar phrases and repeated patterns, and asks you to be kind about it.",
     year: "2026",
-    role: "Writing, design and build",
+    role: "Writing, design, and build",
     stack: ["HTML", "CSS", "JavaScript"],
     problem:
       "Lists of AI tells are easy to skim and easy to turn into accusations, and detectors wrongly flag people writing in a second language. People remember what they work out for themselves, and a puzzle is a kinder teacher than a checklist.",
     approach:
-      "I wrote the essay first: where AI's habits come from (corporate word salad, the em dash and the typewriter, how each generation writes), and what the research says about spotting it. Then three crosswords, each on one kind of tell: The Words, The Shapes and The Chat-Back, with letter, word and puzzle checks, a reveal, a timer, and a booklet to print.",
+      "I wrote the essay first: where AI's habits come from (corporate word salad, the em dash and the typewriter, how each generation writes), and what the research says about spotting it. Then three crosswords, each on one kind of tell: The Words, The Shapes, and The Chat-Back, with letter, word, and puzzle checks, a reveal, a timer, and a booklet to print.",
     decisions: [
       "Understand before you accuse: the essay explains where each habit came from, human or machine, before any puzzle begins.",
       "Three small puzzles, not one big one: each kind of tell gets a grid of its own.",
       "Made to be read slowly: an Easy Eyes mode, and a printable booklet for paper.",
     ],
-    proof: { figure: "3", caption: "crosswords: The Words, The Shapes and The Chat-Back" },
+    proof: { figure: "3", caption: "crosswords: The Words, The Shapes, and The Chat-Back" },
     outcomes: ["Media literacy that does not turn into a gotcha: one habit alone proves nothing, but several in one paragraph means something is up."],
     fieldNotes: [
       "Mark Twain used more em dashes than GPT-4.1, per thousand words.",
@@ -192,7 +192,7 @@ const everyProject: Project[] = [
     name: "Mobile Free Mondays",
     tagline: "One day a week without your phone",
     hook: "A weekly invitation to give your phone the whole day off.",
-    description: "Mobile Free Mondays is a Dead Good Club campaign that invites people to make Monday a phone-free day. It is free to join, with a pledge, a screen-time calculator, printable posters and guides for homes, schools, workplaces and venues.",
+    description: "Mobile Free Mondays is a Dead Good Club campaign that invites people to make Monday a phone-free day. It is free to join, with a pledge, a screen-time calculator, printable posters and guides for homes, schools, workplaces, and venues.",
     year: "2026",
     role: "Campaign Design + Development",
     stack: [
@@ -201,16 +201,16 @@ const everyProject: Project[] = [
       "Notion",
     ],
     problem: "On average we spend 4.5 hours a day on our phones, and 41% of people in the UK say they have little or no control over how they use them. Detoxes and challenges ask for too much and rarely last past the first week.",
-    approach: "Framed it as an invitation, not a detox: one day, every week, no proof required. Built the pledge, a screen-time calculator, a public wall of names and free printable guides for four settings.",
+    approach: "Framed it as an invitation, not a detox: one day, every week, no proof required. Built the pledge, a screen-time calculator, a public wall of names, and free printable guides for four settings.",
     decisions: [
-      "Monday on purpose: the \"fresh start effect\" (Dai, Milkman and Riis, 2014) shows a new week makes a new habit easier to begin.",
+      "Monday on purpose: the \"fresh start effect\" (Dai, Milkman, and Riis, 2014) shows a new week makes a new habit easier to begin.",
       "A pledge with no strings: not a petition, no donation, and nobody checks your screen time.",
       "Plan for the people around you: the guide starts with telling others and keeping urgent contact working.",
     ],
     proof: { figure: "234", caption: "hours a year taken back per person, from one phone-free day a week" },
     outcomes: [
-      "A live campaign site with a pledge, a calculator, a public wall of names and free posters.",
-      "Practical guides for home, schools, workplaces, and cafés, pubs and clubs.",
+      "A live campaign site with a pledge, a calculator, a public wall of names, and free posters.",
+      "Practical guides for home, schools, workplaces, and cafés, pubs, and clubs.",
       "The arithmetic made visible: 234 hours a year each, and a modelled 72,000 tonnes of CO₂e a year if one in ten UK smartphone owners took part.",
     ],
     fieldNotes: [
@@ -244,11 +244,11 @@ const everyProject: Project[] = [
       "Vercel",
     ],
     problem: "Small sites end up with a CMS nobody wants to log in to, or with words locked in code that only a developer can change. Building a site with AI is quick, but the copy is then stuck where the people who write it cannot reach it.",
-    approach: "Made Notion the CMS. One database holds copy, pages, blog posts, plans, products and questions, and the site reads it. Packaged as a GitHub template that sets up in three steps with no code.",
+    approach: "Made Notion the CMS. One database holds copy, pages, blog posts, plans, products, and questions, and the site reads it. Packaged as a GitHub template that sets up in three steps with no code.",
     decisions: [
       "Read-only by design: the site never writes to Notion, so its integration needs 'Read content' and nothing more.",
       "Plain on purpose, \"like a tin with a label that says what's in it\", so a fork starts from clarity, with four looks to choose from.",
-      "Accessibility and search built in from the start: WCAG 2.2 AA, metadata, a sitemap and /llms.txt.",
+      "Accessibility and search built in from the start: WCAG 2.2 AA, metadata, a sitemap, and /llms.txt.",
     ],
     proof: { figure: "10", caption: "minutes from fork to a live site, with nothing to install" },
     outcomes: [
@@ -288,7 +288,7 @@ const everyProject: Project[] = [
     decisions: [
       "Badges over bookings: progress is what brings people back, not a calendar slot.",
       "Pay per visit, belong all year: no monthly lock-in.",
-      "Prove the loop first: the MVP is check-in, badge, ritual and nothing else.",
+      "Prove the loop first: the MVP is check-in, badge, ritual, and nothing else.",
     ],
     proof: { figure: "12", caption: "badges mapped across three ranks, from Pup to Pathfinder" },
     outcomes: [

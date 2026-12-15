@@ -48,7 +48,7 @@ export const FRAMES = {
   ebony: { kind: "moulding", moulding: MOULDINGS.ebony, wood: WOODS.ebony, about: "ebonised pear: the rippled and waved mouldings of 1600s Holland" },
   chestnut: { kind: "moulding", moulding: MOULDINGS.chestnut, wood: WOODS.chestnut, about: "chestnut: rococo C-scrolls round a shell, acanthus, a shell over each corner" },
   fruitwood: { kind: "moulding", moulding: MOULDINGS.fruitwood, wood: WOODS.fruitwood, about: "cherry: a bobbin frame, a row of turned balls" },
-  pine: { kind: "moulding", moulding: MOULDINGS.pine, wood: WOODS.pine, about: "stripped pine: gadroons, reeds and leaf tips" },
+  pine: { kind: "moulding", moulding: MOULDINGS.pine, wood: WOODS.pine, about: "stripped pine: gadroons, reeds, and leaf tips" },
   oval: { kind: "oval", wood: WOODS.walnut, about: "a walnut oval: pearls, a laurel wreath tied with a bow, beads" },
 } satisfies Record<string, Frame>;
 

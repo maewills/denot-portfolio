@@ -134,7 +134,8 @@
 .pg-about .pg-bio {
   display: block;
 }
-.pg-about .pg-lede::first-letter {
+.pg-about .pg-lede::first-letter,
+.pg-opening-lede::first-letter {
   float: left;
   margin: 0.08em 0.1em 0 0;
   font-size: 3.5em;
@@ -939,109 +940,6 @@
   color: var(--color-charcoal);
 }
 
-/* Follow @maewills */
-.pg-follow {
-  padding: 1.75rem;
-  background: var(--k-4a3b32);
-  color: var(--k-f2e4c4);
-}
-.pg-follow-heading {
-  margin: 0 0 1.25rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  line-height: 1.1;
-}
-.pg-follow ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 768px) {
-  .pg-follow ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.pg-follow a {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  height: 100%;
-  min-height: 4.5rem;
-  padding: 1rem 1.15rem;
-  background: rgb(var(--k-242-228-196) / 0.08);
-  color: var(--k-f2e4c4);
-  text-decoration: none;
-  transition: background-color 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
-}
-.pg-follow a:focus-visible {
-  background: var(--color-pumpkin);
-  transform: translateY(-2px);
-}
-@media (hover: hover) {
-  .pg-follow a:hover {
-    background: var(--color-pumpkin);
-    transform: translateY(-2px);
-  }
-}
-.pg-follow-name {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.1;
-}
-/* the pencil arrow, drawn in the card's own pale ink: it leaves the site */
-.pg-follow-name::after {
-  content: "";
-  display: inline-block;
-  width: 1.9rem;
-  height: 0.85rem;
-  margin-left: 0.55rem;
-  vertical-align: middle;
-  background: currentColor;
-  -webkit-mask: var(--orn-pencil-arrow) center / contain no-repeat;
-  mask: var(--orn-pencil-arrow) center / contain no-repeat;
-  transform: rotate(-24deg);
-  transition: transform 0.25s var(--ease-smooth);
-}
-.pg-follow a:focus-visible .pg-follow-name::after {
-  transform: rotate(-24deg) translateX(0.25rem);
-}
-@media (hover: hover) {
-  .pg-follow a:hover .pg-follow-name::after {
-    transform: rotate(-24deg) translateX(0.25rem);
-  }
-}
-.pg-follow-handle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  color: var(--k-f0c98a);
-}
-.pg-follow a:focus-visible .pg-follow-handle {
-  color: #fff;
-}
-@media (hover: hover) {
-  .pg-follow a:hover .pg-follow-handle {
-    color: #fff;
-  }
-}
-.pg-follow-icon {
-  flex: none;
-  width: 0.95rem;
-  height: 0.95rem;
-}
-.pg-follow-note {
-  margin-top: 0.35rem;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: rgb(var(--k-242-228-196) / 0.85);
-}
-.fn-follow {
-  max-width: calc(46rem + 2 * var(--content-padding));
-}
 
 /* Questions */
 .pg-questions {
@@ -1545,7 +1443,7 @@
   --wood: #70452f;
   border-image-source: url("/frames/fruitwood.webp");
 }
-/* Stripped pine: gadroons, reeds and leaf tips */
+/* Stripped pine: gadroons, reeds, and leaf tips */
 .pg-mount[data-frame="pine"] {
   --wood: #8f7454;
   border-image-source: url("/frames/pine.webp");
@@ -2174,10 +2072,11 @@
   padding: 0;
   list-style: none;
 }
-@media (min-width: 820px) {
-  .pg-sponsors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* one column on every screen, each slip the reading column's width, under
+   the words above it (the owner's ask, 15 December 2026) */
+.pg-centred .pg-sponsors {
+  max-width: 42rem;
+  margin-inline: auto;
 }
 /* Each slip is a Field Notes card (globals.css, .fn-card-link): the same
    paper, shading and corner sprig, no line round it and no drop shadow, and
@@ -2295,6 +2194,12 @@
 .pg-centred .pg-body {
   margin-inline: auto;
 }
+/* but its words read from the left, in the column under the centred
+   heading, as the About page's do (the owner's ask, 15 December 2026) */
+.pg-centred .pg-body {
+  max-width: 42rem;
+  text-align: left;
+}
 .pg-centred .pg-sponsor-ways,
 .pg-centred .pg-sponsor-actions {
   justify-content: center;
@@ -2302,21 +2207,19 @@
 .pg-centred .pg-sponsor-actions a {
   text-align: center;
 }
-/* a list of one slip sits in the middle, a slip's width, not in the left column */
-@media (min-width: 820px) {
-  .pg-centred .pg-sponsors:has(> :only-child) {
-    grid-template-columns: minmax(0, calc(50% - 0.625rem));
-    justify-content: center;
-  }
-}
+/* the thanks that closes the page: italic, read from the left, beside the
+   site's sprig, as the About page's quote is */
 .pg-sponsor-thanks {
   max-width: 34rem;
   margin: 1.5rem auto 0;
+  text-align: left;
+}
+.pg-sponsor-thanks p {
+  margin: 0;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.2rem, 2.2vw, 1.5rem);
   line-height: 1.4;
-  text-align: center;
   color: var(--color-charcoal);
 }
 
@@ -2352,7 +2255,6 @@
   footer,
   .page-ornaments,
   .pg-print-hide,
-  .pg-follow,
   main.page-frame ~ section,
   [class*="cookie"],
   [data-cookie-banner],
@@ -2569,7 +2471,7 @@
   margin-top: 1rem;
 }
 .sv-grid {
-  max-width: 42rem;
+  max-width: calc(42rem + 2 * var(--content-padding));
   text-align: center;
 }
 .sv-offers {
@@ -2599,7 +2501,9 @@
   font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
 .sv-small .pg-body {
+  max-width: none;
   margin-inline: auto;
+  text-align: left;
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -2626,9 +2530,12 @@
   font-size: 1.05rem;
   text-wrap: pretty;
 }
+/* an offer's paragraphs read from the left in the centred column, under
+   its centred numeral, title and tagline */
 .sv-offer-body .pg-body {
   max-width: 46rem;
   margin: 0 auto 0.6rem;
+  text-align: left;
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -2788,14 +2695,12 @@
   padding: 0;
   list-style: none;
 }
-@media (min-width: 820px) {
-  .sv-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+/* one column on every screen, each slip under the one before (the owner's
+   ask, 15 December 2026, over two side by side) */
 /* no box, fill, line or sprig: the words alone, centred, each slip set off
    by space (the owner took the corner sprigs off on 15 December 2026) */
 .sv-card {
+  text-align: left;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -2803,6 +2708,10 @@
 }
 .sv-small .sv-cards {
   gap: 0.5rem clamp(1.5rem, 5vw, 3rem);
+}
+/* the slips' words start at the column's edge, under the intro's */
+.sv-small .sv-card {
+  padding-inline: 0;
 }
 /* and under the slips, the site's flourish, centred, closes the column
    before Other services */
@@ -2865,7 +2774,7 @@
 }
 
 /* Centred, as the offers above are (the owner's ask, 15 December 2026):
-   Other services, How it works and Why me, headings and all. */
+   Other services, How it works and Why me, their headings and columns. */
 .sv-centred {
   text-align: center;
 }
@@ -2874,26 +2783,17 @@
 .sv-centred .pg-body {
   margin-inline: auto;
 }
-/* centred, a line has no margin to hang from: the margin line and its thread
-   go, and each line's numeral sits over its name, as an offer's does; the
-   list is still read one line at a time, the line being read in full ink */
-.sv-centred .sv-reading {
-  padding-left: 0;
-}
-.sv-centred .sv-reading::before,
-.sv-centred .sv-reading::after {
-  display: none;
-}
-.sv-centred .sv-reading-item {
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-}
-.sv-centred .sv-reading-item::before {
-  width: auto;
-}
-.sv-centred .sv-reading-item[data-read="now"]::before {
-  translate: none;
+/* Body text in a centred column reads from the left, as the About page's
+   does (the owner's ask, 15 December 2026): the column sits in the middle
+   of the page, its heading centred over it, but Other services' lines (each
+   numeral hanging beside its name on the margin line), How it works' steps
+   (the numeral beside the name, the words under the name) and Why me's
+   paragraphs all start at its left edge. */
+.sv-centred .sv-reading-wrap,
+.sv-centred .sv-steps,
+.sv-centred .pg-body {
+  max-width: 42rem;
+  text-align: left;
 }
 
 /* How it works: five short steps, each its numeral, its name, and its
@@ -2940,22 +2840,11 @@
   font-size: 0.95rem;
   line-height: 1.6;
 }
-/* centred, each step's numeral sits over its name, and its words under that */
-.sv-centred .sv-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-}
-.sv-centred .sv-step::before {
-  margin-bottom: 0.15rem;
-}
 
 .sv-why .pg-body:first-child {
   font-family: var(--font-display);
   font-size: clamp(1.3rem, 2.4vw, 1.6rem);
   line-height: 1.4;
-  max-width: 44rem;
   color: var(--color-ink);
 }
 
@@ -2963,7 +2852,9 @@
   text-align: center;
 }
 .sv-start .pg-body {
+  max-width: 42rem;
   margin-inline: auto;
+  text-align: left;
 }
 .sv-start .pg-actions {
   justify-content: center;
@@ -2986,4 +2877,20 @@
 /* an offer that says no one in particular opens straight on its words */
 .sv-offer-title + .sv-offer-body {
   margin-top: 0.75rem;
+}
+
+/* A page's opening words, as the About page's "In short" (OpeningWords.tsx):
+   one reading column in the middle of the page, read from the left, the
+   lede's first letter a large italic capital and the paragraphs after it
+   beside the site's sprig (the owner's ask, 15 December 2026) */
+.pg-opening {
+  max-width: calc(42rem + 2 * var(--content-padding));
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  text-align: left;
+}
+.pg-opening .pg-lede {
+  margin-bottom: 0;
+}
+.pg-opening .pg-quote {
+  margin-top: 1.5rem;
 }

@@ -125,7 +125,7 @@ export const SECTIONS: ArtSection[] = [
     plate: "stage",
     body: [
       "Megan trained as a dancer and holds a BFA in Dance from Cornish College of the Arts in Seattle.",
-      "She worked as a ballet dancer, a dance teacher, and Assistant Director of a modern dance company: holding the shape of a performance through rehearsal, feedback and precision.",
+      "She worked as a ballet dancer, a dance teacher, and Assistant Director of a modern dance company: holding the shape of a performance through rehearsal, feedback, and precision.",
       "It is where her design work comes from. She still thinks of an experience as something people move through.",
     ],
     pictures: [],
@@ -136,7 +136,7 @@ export const SECTIONS: ArtSection[] = [
     plate: "route",
     body: [
       "World Zombie Day: London is the city’s annual charity zombie walk: a ritual at the scale of a city, which people can step into together.",
-      "Megan designed its public website, which carries registration, access information and a confidential meeting point, and raises funds for The Dead Good Club.",
+      "Megan designed its public website, which carries registration, access information, and a confidential meeting point, and raises funds for The Dead Good Club.",
     ],
     pictures: [],
   },
@@ -145,7 +145,7 @@ export const SECTIONS: ArtSection[] = [
     title: "Fiction",
     plate: "chart",
     body: [
-      "Megan is writing a work of historical nautical fiction, bridging research, storytelling and maritime culture into long-form narrative.",
+      "Megan is writing a work of historical nautical fiction, bridging research, storytelling, and maritime culture into long-form narrative.",
       "The same maritime lore is a compass for Starboard’s identity.",
     ],
     pictures: [],
@@ -158,7 +158,7 @@ export const SECTIONS: ArtSection[] = [
     body: [
       "There is a meadow at the edge of sleep: a green-tinged jazz club lost in the forest, serving magic mushroom tea.",
       "Midori Note // Dreamwave LoFi is Megan’s YouTube channel: a sanctuary of trippy 80s fantasy animation, inspired by The Secret of NIMH and The Last Unicorn.",
-      "Each film is a quiet space for a mind that needs to rest: lo-fi, vaporwave and ambient sound, binaural beats and healing frequencies, and gentle rain, under drifting fantasy visuals.",
+      "Each film is a quiet space for a mind that needs to rest: lo-fi, vaporwave, and ambient sound, binaural beats and healing frequencies, and gentle rain, under drifting fantasy visuals.",
     ],
     pictures: [],
     place: "youtube",

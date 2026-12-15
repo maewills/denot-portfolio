@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { blockLabels, makeContext } from "@/components/field-notes/blocks/context";
-import { FollowBlock } from "@/components/FollowBlock";
 import { FieldNotesFrame } from "@/components/field-notes/FieldNotesFrame";
 import { FieldNoteTracker } from "@/components/field-notes/FieldNoteTracker";
 import { JsonLd } from "@/components/JsonLd";
@@ -245,9 +244,6 @@ export default async function FieldNotePage(props: Props) {
           </p>
         </div>
       </article>
-      <div className="container pg-section fn-follow">
-        <FollowBlock />
-      </div>
       <JsonLd data={noteJsonLd(note, { authorName, wordCount: words.split(/\s+/).filter(Boolean).length, t, image: notePicture(content, note).url })} />
       <FieldNoteTracker slug={note.slug} tags={note.tags.map((tag) => tag.name)} />
     </FieldNotesFrame>

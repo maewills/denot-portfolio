@@ -73,9 +73,10 @@ describe("ABOUT_PAGE.words", () => {
     expect(slots["profile.social.bluesky.note"]).toBe("Open web");
   });
 
-  it("reads the P.S. part: its lines as the postscript's line, its Link line as its link's words", () => {
-    const { slots } = ABOUT_PAGE.words(body([], section("Postscript", [line("The notes are where it all goes."), line("Link text: Read them")])), {});
+  it("reads the P.S. part: its first line as the postscript's line, the rest as the note under it, its Link line as its link's words", () => {
+    const { slots } = ABOUT_PAGE.words(body([], section("Postscript", [line("The notes are where it all goes."), line("Field Notes holds the workings."), line("Link text: Read them")])), {});
     expect(slots["profile.ui.ps.line"]).toBe("The notes are where it all goes.");
+    expect(slots["profile.ui.ps.note"]).toBe("Field Notes holds the workings.");
     expect(slots["profile.ui.ps.link"]).toBe("Read them");
     // the heading only names the part: the mark is its own Site Copy row's
     expect(slots["profile.ui.ps.mark"]).toBeUndefined();
@@ -104,7 +105,7 @@ describe("ABOUT_PAGE.words", () => {
         [],
         section("Questions", [], [entry("Who?", "Her.")]),
         section("Elsewhere", [
-          line("GitHub (maewills): Code, experiments and things built in the open", true),
+          line("GitHub (maewills): Code, experiments, and things built in the open", true),
           line("LinkedIn (in/maewills): Career, recommendations, and longer posts", true),
           line("Threads (maewills): Work in progress and passing thoughts", true),
           line("Bluesky (@maewills): Design, AI, and the open web", true),
@@ -156,10 +157,10 @@ describe("ABOUT_PAGE.blocks", () => {
     expect(texts).toContain(`Heading: ${code("profile.facet.1.heading")}`);
     const contact = texts.indexOf("Contact");
     const bullets = blocks.map((b, i) => [b, i] as const).filter(([b]) => b.type === "bulleted_list_item");
-    expect(bullets.slice(0, PROFILES.length).map(([b]) => textOf(b))).toContain("GitHub (maewills): Code, experiments and things built in the open");
+    expect(bullets.slice(0, PROFILES.length).map(([b]) => textOf(b))).toContain("GitHub (maewills): Code, experiments, and things built in the open");
     expect(bullets.slice(0, PROFILES.length).every(([, i]) => i > contact && i < texts.indexOf(code("profile.ui.facets")))).toBe(true);
     expect(bullets).toHaveLength(PROFILES.length);
-    expect(texts.slice(-3)).toEqual(["P.S.", code("profile.ui.ps.line"), `Link: ${code("profile.ui.ps.link")}`]);
+    expect(texts.slice(-4)).toEqual(["P.S.", code("profile.ui.ps.line"), code("profile.ui.ps.note"), `Link: ${code("profile.ui.ps.link")}`]);
   });
 
   it("reads back to the same words", () => {

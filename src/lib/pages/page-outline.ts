@@ -9,14 +9,19 @@
  * have entries of its own, each under a Heading 3. Each part holds pieces, the
  * page's slots in the order the page shows them:
  *
- *   text      paragraphs, a blank line between each, in one slot
+ *   text      paragraphs, a blank line between each, in one slot (with
+ *             `lines`, at most that many; the next go to the next text piece)
  *   field     a line `Label: value` (or a bold label), its value in one slot
  *   labelled  lines that open with an item's label: a bold label sets the
  *             label slot as written, the rest sets the value slot
  *   list      bullets (or paragraphs) as a whole list, `prefix.1`… the site
  *             blanks the items past the body's last (src/lib/pages/page-words.ts)
  *   seq       paragraphs in order, into a designed component's fixed places
- *   quote     a quote block, in one slot
+ *             (`prefix.<from>` on); a full one passes the next line on to
+ *             the next text piece
+ *   quote     a quote block, in one slot. A part whose quote the body gives
+ *             is the body's whole: each seq's places it leaves empty are
+ *             blank, so the words fall either side of the quote as written
  *
  * A part's heading is known by its name, whatever its case or closing colon
  * (`headingKey`): the words the code and Site Copy give the part's `title` slot
@@ -52,8 +57,9 @@ import {
 
 // ---------------------------------------------------------------- outlines
 
-/** Paragraphs not claimed by another piece, a blank line between each. */
-export type TextPiece = { kind: "text"; slot: SlotKey };
+/** Paragraphs not claimed by another piece, a blank line between each; with
+ *  `lines`, at most that many, the next passed on to the next text piece. */
+export type TextPiece = { kind: "text"; slot: SlotKey; lines?: number };
 /** A line `Label: value`, or a bold label and its value: the value. The
  *  label is one of the `label` slot's words (as the code or Site Copy has
  *  them) or one of `also`. */
@@ -66,8 +72,10 @@ export type LabelledPiece = { kind: "labelled"; as: "item" | "paragraph"; items:
 /** A whole list, `prefix.1`…: the part's bullets, or its paragraphs. Past
  *  `max` (the places a designed component has), items are not read. */
 export type ListPiece = { kind: "list"; prefix: ListName; from: "items" | "paragraphs"; max?: number };
-/** Paragraphs in order into `prefix.1` to `prefix.<count>`: fewer leave the rest as they were. */
-export type SeqPiece = { kind: "seq"; prefix: ListName; count: number };
+/** Paragraphs in order into `prefix.<from>` (1 unless said) and the `count`
+ *  places from it: fewer leave the rest as they were, unless the body gives
+ *  the part's quote, when the rest are blank. */
+export type SeqPiece = { kind: "seq"; prefix: ListName; count: number; from?: number };
 /** A quote block. The writer puts it after the block of slot `after`, where
  *  the page shows it. */
 export type QuotePiece = { kind: "quote"; slot: SlotKey; after?: SlotKey };
@@ -99,7 +107,7 @@ export type Outline = {
   closing?: { also: readonly string[]; pieces: readonly Piece[] };
 };
 
-export const text = (slot: SlotKey): TextPiece => ({ kind: "text", slot });
+export const text = (slot: SlotKey, { lines }: { lines?: number } = {}): TextPiece => ({ kind: "text", slot, ...(lines ? { lines } : {}) });
 /** A field: its slot, its other names, and the slot of the label the page shows it with, if any. */
 export const field = (slot: SlotKey, also: readonly string[] = [], label?: SlotKey): FieldPiece => ({ kind: "field", slot, also, ...(label ? { label } : {}) });
 export const labelled = (as: LabelledPiece["as"], items: readonly (readonly [SlotKey, SlotKey])[]): LabelledPiece => ({
@@ -108,7 +116,9 @@ export const labelled = (as: LabelledPiece["as"], items: readonly (readonly [Slo
   items: items.map(([label, value]) => ({ label, value })),
 });
 export const list = (prefix: ListName, { from = "items", max }: { from?: ListPiece["from"]; max?: number } = {}): ListPiece => ({ kind: "list", prefix, from, ...(max ? { max } : {}) });
-export const seq = (prefix: ListName, count: number): SeqPiece => ({ kind: "seq", prefix, count });
+export const seq = (prefix: ListName, count: number, { from }: { from?: number } = {}): SeqPiece => ({ kind: "seq", prefix, count, ...(from ? { from } : {}) });
+/** A seq's place `n`, counted from 0, as its slot. */
+const seqKey = (piece: SeqPiece, n: number) => itemKey(piece.prefix, (piece.from ?? 1) + n);
 export const quote = (slot: SlotKey, { after }: { after?: SlotKey } = {}): QuotePiece => ({ kind: "quote", slot, ...(after ? { after } : {}) });
 
 // ---------------------------------------------------------------- reading
@@ -213,8 +223,13 @@ function placeLines(pieces: readonly Piece[], lines: readonly PageLine[], claims
       if (pieces[claim.at].kind !== "labelled") held[claim.at].push({ text: claim.value, edited: claim.edited });
       return;
     }
-    const at = pick(line.item && bullets.length ? bullets : textual, pointer);
-    if (at === undefined) return;
+    const picked = pick(line.item && bullets.length ? bullets : textual, pointer);
+    if (picked === undefined) return;
+    // a seq with every place taken, or text with all its lines, passes the line on to the next text piece
+    const piece = pieces[picked];
+    const room = piece.kind === "seq" ? piece.count : piece.kind === "text" ? piece.lines : undefined;
+    const full = room !== undefined && held[picked].length >= room;
+    const at = (full && textual.find((later) => later > picked)) || picked;
     held[at].push(line);
     pointer = at;
   });
@@ -229,12 +244,18 @@ function fillPieces(pieces: readonly Piece[], held: readonly Said[][], claims: C
     out.put(claim.item.label, claim.label, claim);
     out.put(claim.item.value, claim.value, claim);
   }
+  // with its quote, the part is the body's whole
+  const quoted = pieces.some((piece, at) => piece.kind === "quote" && held[at].length > 0);
+  const quoteLines = pieces.flatMap((piece, at) => (piece.kind === "quote" ? held[at] : []));
   pieces.forEach((piece, at) => {
     const words = held[at];
     // the first line that gives a field is the field's
     if (piece.kind === "field") out.put(piece.slot, words[0]?.text, words[0]);
     else if (piece.kind === "text" || piece.kind === "quote") out.put(piece.slot, paragraphs(words), words);
-    else if (piece.kind === "seq") words.slice(0, piece.count).forEach((line, n) => out.put(itemKey(piece.prefix, n + 1), line.text, line));
+    else if (piece.kind === "seq") {
+      words.slice(0, piece.count).forEach((line, n) => out.put(seqKey(piece, n), line.text, line));
+      if (quoted) for (let n = words.length; n < piece.count; n++) out.set(seqKey(piece, n), "", [...words, ...quoteLines]);
+    }
     else if (piece.kind === "list") out.list(piece.prefix, piece.max ? words.slice(0, piece.max) : words);
   });
 }
@@ -325,9 +346,9 @@ function writePieces(pieces: readonly Piece[], t: T): NewBlock[] {
       const shown = piece.max ? items.slice(0, piece.max) : items;
       shown.forEach((item, i) => push(itemKey(piece.prefix, i + 1), piece.from === "items" ? li(item) : p(item)));
     } else if (piece.kind === "seq") {
-      for (let n = 1; n <= piece.count; n++) {
-        const line = t(itemKey(piece.prefix, n));
-        if (line) push(itemKey(piece.prefix, n), p(line));
+      for (let n = 0; n < piece.count; n++) {
+        const line = t(seqKey(piece, n));
+        if (line) push(seqKey(piece, n), p(line));
       }
     } else {
       const words = t(piece.slot);

@@ -36,7 +36,7 @@ describe("the Services page", () => {
   it("is titled and described as the owner wrote it, at /services", async () => {
     given();
     const meta = await generateMetadata();
-    expect(meta.title).toBe("Services | Websites, apps and digital experiences, Denot London");
+    expect(meta.title).toBe("Services | Websites, apps, and digital experiences, Denot London");
     expect(meta.description).toBe("Custom websites, small apps, interactive experiences, and thoughtful site improvements from a London design studio.");
     expect(meta.alternates?.canonical).toBe("/services");
     expect(meta.openGraph?.url).toBe("/services");
@@ -45,8 +45,12 @@ describe("the Services page", () => {
   it("opens with its title and both paragraphs of the intro", async () => {
     await draw();
     expect(text("h1")).toEqual(["Services"]);
-    expect(text(".page-intro")).toEqual([
+    // as About's "In short": the first paragraph the lede (its first letter
+    // the drop cap), the next beside the sprig
+    expect(text(".pg-opening .pg-lede")).toEqual([
       "I design and build digital spaces people can explore: websites that are easy to update, small apps, and interactive experiences.",
+    ]);
+    expect(text(".pg-opening .sprig-quote .pg-body")).toEqual([
       "Whether you have an idea you want to bring to life or a site that needs some care, we can find a starting point that fits.",
     ]);
   });

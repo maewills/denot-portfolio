@@ -124,7 +124,8 @@ const work: Outline = {
       names: ["portfolio.ui.ps.mark"],
       also: ["P.S.", "PS", "Postscript"],
       byName: true,
-      pieces: [text("portfolio.ui.ps.line"), field("portfolio.ui.ps.link", ["Link"])],
+      // its first paragraph is its line, the rest the note under it
+      pieces: [text("portfolio.ui.ps.line", { lines: 1 }), text("portfolio.ui.ps.note"), field("portfolio.ui.ps.link", ["Link"])],
     },
   ],
 };
@@ -160,8 +161,9 @@ const home: Outline = {
     {
       names: ["about.label"],
       also: ["About"],
-      // eight paragraphs, and the pull quote after the fifth, as the design has them
-      pieces: [field("about.title", ["Title"]), seq("about.body", 8), quote("about.pullquote", { after: "about.body.5" })],
+      // eight paragraphs, and the pull quote after the fifth, as the design has them: in the body,
+      // the paragraphs before the quote are the first five places, those after it the last three
+      pieces: [field("about.title", ["Title"]), seq("about.body", 5), quote("about.pullquote"), seq("about.body", 3, { from: 6 })],
     },
     {
       names: ["xd.label"],

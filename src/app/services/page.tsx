@@ -9,6 +9,7 @@ import { servicesWithWords } from "@/lib/copy/services";
 import { wordsFor } from "@/lib/copy/slots";
 import { SERVICES_SLOTS } from "@/lib/copy/surfaces";
 import { fillIn } from "@/lib/copy/reader";
+import { OpeningWords } from "@/components/OpeningWords";
 import { breadcrumbJsonLd, servicesJsonLd } from "@/lib/seo/jsonld";
 import { sitePageMetadata } from "@/lib/seo/metadata";
 import { PERSON } from "@/lib/site/person";
@@ -138,10 +139,8 @@ export default async function ServicesPage() {
         <h1 className="text-display page-title" data-enter="">
           {words.title}
         </h1>
-        <div data-enter="">
-          <Paragraphs className="page-intro" text={words.intro} />
-        </div>
       </header>
+      <OpeningWords text={words.intro} />
 
       {/* the three offers and the smaller projects, two by two where there is room */}
       <div className="container pg-section sv-grid">

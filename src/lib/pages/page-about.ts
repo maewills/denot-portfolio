@@ -36,7 +36,7 @@ const FACET_FIELDS = fieldSet({ heading: ["Heading"], more: ["Link", "Link text"
 /** The postscript's field: the words of its link to Field Notes. */
 const PS_FIELDS = fieldSet({ link: ["Link", "Link text"] });
 
-/** A profile's line: "GitHub (maewills): Code, experiments and things built in the open". */
+/** A profile's line: "GitHub (maewills): Code, experiments, and things built in the open". */
 const profileText = (profile: { label: string; handle: string; note: string }) => labelLine(`${profile.label} (${profile.handle})`, profile.note);
 
 /** A profile's line read back: its label, its handle and its note (`profileText`). */
@@ -60,9 +60,9 @@ function profileLine(text: string) {
  *  - Questions: each Heading 3 a question, its lines the answer; the whole list;
  *  - Contact: each list item a profile, "Label (handle): note" (the box
  *    under In short, beside her address);
- *  - P.S.: the postscript that ends the page, its line (`profile.ui.ps.line`)
- *    and a `Link:` line, the words of its link to Field Notes. The note under
- *    the line is Field Notes' own intro, not written here;
+ *  - P.S.: the postscript that ends the page: its line (`profile.ui.ps.line`),
+ *    the paragraphs after it the note under it (`profile.ui.ps.note`), and a
+ *    `Link:` line, the words of its link to Field Notes;
  *  - Elsewhere, no longer on the page: a body written before it had a
  *    Contact part gives its profiles here, matched by label alone.
  */
@@ -109,14 +109,15 @@ function aboutWords(body: PageBody, copy: SiteCopy): PageWords {
   });
   count(slotPath("profile", "question"), questions.length, questions.flatMap((question) => [question, ...question.lines]));
 
-  // the postscript: its line, and its link's words
+  // the postscript: its line, the note under it, and its link's words
   const said: PageLine[] = [];
   for (const line of linesOf(known.ps)) {
     const field = PS_FIELDS.read(line.text);
     if (field) put("profile.ui.ps.link", field[1], line);
     else said.push(line);
   }
-  put("profile.ui.ps.line", paragraphs(said), said);
+  put("profile.ui.ps.line", said[0]?.text, said[0]);
+  put("profile.ui.ps.note", paragraphs(said.slice(1)), said.slice(1));
 
   // list items only: a paragraph there is a note to herself, never a link
   const items = (part?: PageSection) => linesOf(part).filter((line) => line.item);
@@ -161,6 +162,7 @@ function aboutBlocks(t: T): NewBlock[] {
     ...person.questions.flatMap(({ q, a }) => [h3(q), p(a)]),
     h2(t("profile.ui.ps.mark")),
     p(t("profile.ui.ps.line")),
+    p(t("profile.ui.ps.note")),
     PS_FIELDS.line("link", t("profile.ui.ps.link")),
   ];
 }

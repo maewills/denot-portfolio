@@ -17,6 +17,7 @@ Copy, with one rule softened so the site can never go blank (see
 
 - [Change some words](#change-some-words)
 - [The rules](#the-rules)
+- [The Oxford comma](#the-oxford-comma)
 - [Find a slot](#find-a-slot)
 - [Blanks in curly brackets](#blanks-in-curly-brackets)
 - [Share pictures](#share-pictures)
@@ -103,6 +104,20 @@ the page.
 To try new words without losing the old ones, duplicate the row, untick the
 original, and edit the copy: the ticked row is the one read.
 
+## The Oxford comma
+
+Every list of three or more takes a comma before its last "and" or "or":
+"apps, websites, and digital worlds", never "apps, websites and digital
+worlds". This holds for every word on the site, in Notion and in the code
+alike: rows, page bodies, titles, descriptions, alt text, and metadata.
+
+The code's words are checked: `src/lib/copy/oxford.test.ts` reads every
+fallback slot and fails on a list without it. A comma before a phrase that is
+not a list (an aside such as "a cat with amber eyes, lying down and looking
+up", or a pair such as "open and click rates") is let stand by name in that
+test, with its reason. Notion is not checked by the tests, so write new rows
+with the comma.
+
 ## Find a slot
 
 Titles are `area.name`, so rows sort into groups:
@@ -115,7 +130,6 @@ Titles are `area.name`, so rows sort into groups:
 | `jsonld.` | What search engines are told about Denot, Megan and Starboard Manifest, and the names in the trail above a search result (`jsonld.crumb.*`) |
 | `profile.` | Who Megan is, on `/about` and everywhere else: `description` (her one-sentence bio), `tagline`, `jobTitle`, `role.1` to `4`, `knowsAbout` (a comma list), the four facets (`facet.1.role`, `.heading`, `.body.1`…, `.more`), the questions and answers (`question.1.q`, `.a`), and each profile's words (`social.linkedin.label`, `.handle`, `.note`) |
 | `profile.ui.` | The About page's own headings, buttons, the label over her address in the box of ways to reach her (`facts.contact`), and the postscript that ends it (`ps.mark`, `ps.line`, `ps.link`) |
-| `follow.` | The heading of the "Follow @maewills" block under a field note |
 | `cv.` | The CV: `quote.text` and `quote.cite` (the quote over the Profile and where it is from: blank `quote.text` and the quote goes, blank `quote.cite` and it goes without its source), `intro.1`…, `do.1`… (what she does), `range`, each job (`job.1.title`, `.organisation`, `.client`, `.from`, `.to`, `.summary.1`…), `earlier`, `skill.1.area` / `.detail`, `education.1.award` / `.school` / `.place`, `closing.*`, and its selected work (`work.1.name`, `.summary`) |
 | `cv.ui.` | The CV's headings and buttons |
 | `portfolio.` | The Work page: each theme (`theme.<theme>.title`, `.intro`), and the work outside Selected Work, on its plate and in its shorter case study at `/work/<work>` (`entry.<work>.name`, `.tagline`, `.kind`, `.role`, `.client`, `.summary`, `.did.1`…, `.outcome.1`…) |
@@ -838,7 +852,7 @@ Organisation: Quadmark
 Client: Google
 Dates: Jun 2021 to Feb 2026
 Place: London, England
-Learning systems, digital journeys and communications across Waymo, ...
+Learning systems, digital journeys, and communications across Waymo, ...
 ### Early work in the Bay Area
 Before moving to London in 2011, I lived and worked in the San Francisco ...
 ### CRM and Digital Operations Specialist
@@ -869,10 +883,10 @@ If you're working on a digital product, learning experience, website, ...
 |---|---|---|
 | (the words before the first heading) | The title page: a `Job title:` line, a `Roles:` line (the roles under her name, commas between), and the line under them | `profile.jobTitle`, `profile.role.1`…, `profile.tagline` |
 | **In short** (or Bio, Short bio) | Her one-sentence bio, in the third person | `profile.description` |
-| **Contact** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`: the box under In short, beside her address (and the footer, `/links` and the Follow box under each field note). Matched by label, or by its place when renamed; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
+| **Contact** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`: the box under In short, beside her address (and the footer and `/links`). Matched by label, or by its place when renamed; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
 | **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
 | **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
-| **P.S.** (its mark; or PS, Postscript, Field Notes) | The postscript that ends the page, its one way on: a line, in italic under the pencilled "P.S.", and a `Link:` line, the words of its link to Field Notes. The note between them is Field Notes' own intro (`field-notes.intro`), so it is not written here. The mark is its Site Copy row's (`profile.ui.ps.mark`); the heading only names the part | `profile.ui.ps.line`, `.link` |
+| **P.S.** (its mark; or PS, Postscript, Field Notes) | The postscript that ends the page, its one way on: a line, in italic under the pencilled "P.S.", the paragraphs after it (the note under the line), and a `Link:` line, the words of its link to Field Notes. The mark is its Site Copy row's (`profile.ui.ps.mark`); the heading only names the part | `profile.ui.ps.line`, `.note`, `.link` |
 | **Elsewhere** | No longer on the page. A body written before it had a Contact part may keep its profiles here, matched by label alone; nothing else here is read | |
 
 These words are who she is everywhere, not on the About page alone: her job
@@ -885,20 +899,20 @@ and line (`book.project.*`, the Work rows'); and the note in its postscript
 is Field Notes' intro (`field-notes.intro`).
 
 ```
-Job title: Product, UX and Web Designer
+Job title: Product, UX, and Web Designer
 Roles: Founder, Builder, Designer, Artist
-Product, UX and web designer in London. Founder of Denot, Starboard Manifest and The Dead Good Club.
+Product, UX, and web designer in London. Founder of Denot, Starboard Manifest, and The Dead Good Club.
 
 ## In short
-Megan Aileen Williams is a London-based product, UX and web designer, ...
+Megan Aileen Williams is a London-based product, UX, and web designer, ...
 
 ## Contact
-- GitHub (maewills): Code, experiments and things built in the open
-- LinkedIn (in/maewills): Career, recommendations and longer posts
+- GitHub (maewills): Code, experiments, and things built in the open
+- LinkedIn (in/maewills): Career, recommendations, and longer posts
 
 ## Founder, builder, designer, artist
 ### Founder
-Heading: Denot, Starboard Manifest and The Dead Good Club
+Heading: Denot, Starboard Manifest, and The Dead Good Club
 Megan founded Denot, her one-person London studio, ...
 She is founder and product designer of Starboard Manifest, ...
 Link: See the work
@@ -908,7 +922,8 @@ Link: See the work
 Denot is Megan Aileen Williams's one-person design and development studio in London. ...
 
 ## P.S.
-The workings behind all of this live in the Field Notes.
+Want to peek behind the curtain?
+Field Notes is where you'll find the explorations and philosophies behind the work
 Link: Read the Field Notes
 ```
 
@@ -1074,7 +1089,7 @@ It is where her design work comes from. ...
 |---|---|---|
 | (the words before the first heading) | The intro under the page's title | `portfolio.ui.intro` |
 | Each theme, by its title: **Zero-to-one products**, **Learning journeys at scale**, **Small worlds and play**, **Public and community** | The theme's title, and the line under it | `portfolio.theme.<id>.title`, `.intro` |
-| **P.S.** (its mark; or PS, Postscript) | The postscript that ends the page, as the About page's does, its way on to About: a line, in italic under the pencilled "P.S.", and a `Link:` line, the words of its link. The note between them is her own tagline (`profile.tagline`), so it is not written here. The mark is its Site Copy row's (`portfolio.ui.ps.mark`); the heading only names the part. Known by its name alone: a heading after the themes that names nothing is never read into it | `portfolio.ui.ps.line`, `.link` |
+| **P.S.** (its mark; or PS, Postscript) | The postscript that ends the page, as the About page's does, its way on to About: a line, in italic under the pencilled "P.S.", the paragraphs after it (the note under the line), and a `Link:` line, the words of its link. The mark is its Site Copy row's (`portfolio.ui.ps.mark`); the heading only names the part. Known by its name alone: a heading after the themes that names nothing is never read into it | `portfolio.ui.ps.line`, `.note`, `.link` |
 
 A Work row's **Theme** files its work under the chapter whose title it names,
 as the code has the title or as Notion has it now. So when you rename a theme
@@ -1086,10 +1101,10 @@ rows' and their pages' ([A piece of work's own row](#a-piece-of-works-own-row)).
 Digital experiences people can move through, by {name}.
 
 ## Zero-to-one products
-From a blank page to something shipped: strategy, design, build and measurement.
+From a blank page to something shipped: strategy, design, build, and measurement.
 
 ## Learning journeys at scale
-Journeys, dialogue and systems that help large groups of people learn, and keep going.
+Journeys, dialogue, and systems that help large groups of people learn, and keep going.
 ...
 
 ## P.S.
@@ -1109,16 +1124,20 @@ heading are not read.
 | **Hero** | `Prehead:`, `Title:` and `Subtitle:` lines, then the paragraph under them | `hero.prehead`, `hero.title`, `hero.subtitle`, `hero.body` |
 | **Intro** (or its eyebrow label) | A `Title:` line and the paragraph under it; a Heading 3 **Denot builds:** (its words are the list's heading) with up to five bullets; a Heading 3 **Cards** with the card's four lines | `intro.title`, `intro.body`, `intro.builds.heading`, `intro.builds.1`… to `.5`, `intro.card.1` to `.4` |
 | **Selected work** (or Work, or its eyebrow label) | A `Title:` line | `work.title` |
-| **About** (or its eyebrow label) | A `Title:` line, then up to eight paragraphs, and a quote block: the pull quote | `about.title`, `about.body.1` to `.8`, `about.pullquote` |
+| **About** (or its eyebrow label) | A `Title:` line, up to five paragraphs, a quote block (the pull quote), then up to three more paragraphs | `about.title`, `about.body.1` to `.8`, `about.pullquote` |
 | **Builds** (or Experience design, or its eyebrow label) | A `Title:` line, the line under it, up to three bullets (the "If..." lines), then the closing line | `xd.title`, `xd.lead`, `xd.if.1` to `.3`, `xd.closing` |
 
 **Fixed places.** The home page is drawn to a design, so its sections have a
 set number of places. The card's lines and About's paragraphs fill their
 places in order: write fewer and the rest keep their words; past the last
-place, a line is not shown. An About paragraph with no words (its row
-unticked or left empty, and not rewritten in the page since) is left out and
-the section closes up. The pull quote sits after the fifth paragraph
-wherever the quote block is. "Denot builds:" shows up to five bullets and the
+place, a line is not shown. About is read either side of its quote block:
+the paragraphs above it are the first five places, those below it the last
+three, so the page shows them as the body has them. With the quote block in
+the body, About is the body's whole: the places it leaves empty are blank
+(unless a row was edited since), so an older row never repeats a paragraph.
+Without one, the paragraphs fill the places in order. An About paragraph
+with no words (its row unticked or left empty, and not rewritten in the
+page since) is left out and the section closes up. "Denot builds:" shows up to five bullets and the
 "If..." lines up to three: write fewer and only those show. The buttons, the
 scroll hint, the moon's alt text, the slider's words and the stamps stay Site
 Copy rows.

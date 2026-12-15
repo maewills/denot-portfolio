@@ -5,7 +5,7 @@ import type { Person } from "@/lib/notion/rows";
 import { authorLink, isSiteAuthorName, noteAuthor, portraitOf, portraitUrl, siteAuthor } from "./author";
 
 const ref = { owner: "page", id: "11111111-2222-3333-4444-555555555555", field: "prop", prop: "Image", index: 0, v: "abc" } as const;
-const megan: Person = { name: "Megan Aileen Williams", role: "Product, UX and Web Designer", bio: "Her line.", image: ref, imageAt: 25 };
+const megan: Person = { name: "Megan Aileen Williams", role: "Product, UX, and Web Designer", bio: "Her line.", image: ref, imageAt: 25 };
 const guest: Person = { name: "Ada Guest", role: "Writer", bio: "", link: "https://ada.example" };
 
 describe("Megan as an author", () => {

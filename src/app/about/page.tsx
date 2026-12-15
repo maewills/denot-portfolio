@@ -211,13 +211,13 @@ export default async function AboutPage() {
         </dl>
       </section>
 
-      {/* The postscript: the page's one way on, to her Field Notes; the note
-          under its line is Field Notes' own intro. */}
+      {/* The postscript: the page's one way on, to her Field Notes, with a
+          note of its own under its line. */}
       <Postscript
         id="postscript"
         mark={t("profile.ui.ps.mark")}
         line={t("profile.ui.ps.line")}
-        note={t("field-notes.intro")}
+        note={t("profile.ui.ps.note")}
         href={FIELD_NOTES_PATH}
         link={t("profile.ui.ps.link")}
       >

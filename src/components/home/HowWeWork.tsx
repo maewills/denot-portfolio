@@ -73,7 +73,7 @@ export function HowWeWork({ words }: { words: Words }) {
               </p>
             )}
             {aside && (
-              <p className="text-body text-lg lg:text-xl leading-relaxed italic">
+              <p className="text-body text-lg lg:text-xl leading-relaxed about-aside">
                 {aside}
               </p>
             )}
@@ -93,7 +93,7 @@ export function HowWeWork({ words }: { words: Words }) {
               </p>
             )}
             {craft && (
-              <p className="text-body text-lg lg:text-xl leading-relaxed font-medium">
+              <p className="text-body text-lg lg:text-xl leading-relaxed">
                 {craft}
               </p>
             )}

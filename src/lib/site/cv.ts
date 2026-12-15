@@ -76,7 +76,7 @@ export const CV = {
       place: "London, England",
       founded: true,
       summary: [
-        "Designed, built, and launched a vision-board app for iOS, Android and the web.",
+        "Designed, built, and launched a vision-board app for iOS, Android, and the web.",
         "I shaped the experience from the first idea through to how people return to their boards over time. I directed the AI-assisted development starting with a detailed PRD and branding decisions; testing and reviewing the results as the app took shape. The onboarding, daily loop, and communications are all designed around how people return to their own ideas over time.",
       ],
     },
@@ -88,7 +88,7 @@ export const CV = {
       place: "London, England",
       founded: true,
       summary: [
-        "Brand, product, web and experience design for a community and periodical on AI ethics, digital media literacy and attention health.",
+        "Brand, product, web, and experience design for a community and periodical on AI ethics, digital media literacy, and attention health.",
         "I designed and built the site around late-1960s and early-1970s magazine layout, so it reads as an editorial world. I made its interactive tools, including an illustrated essay, crossword puzzles, and games. I run the club’s campaigns, Ghost Mode and Mobile Free Mondays, and the resource library.",
       ],
     },
@@ -100,7 +100,7 @@ export const CV = {
       to: "Feb 2026",
       place: "London, England",
       summary: [
-        "Learning systems, digital journeys and communications across Waymo, Chromebook, Made by Google and Google Retail Training.",
+        "Learning systems, digital journeys, and communications across Waymo, Chromebook, Made by Google, and Google Retail Training.",
         "I rebuilt the annual retail certification as a non-linear path where experienced staff could test out of what they already knew, and rewrote every assessment question against its supporting content, lifting engagement 22% and certification completions 17%. I also built Waymo’s five-phase communications framework, reshaped Learn Chromebook’s learner journey into one connected experience, grew the Ambassador programme, and set up the AI workflows and human-review practice the team used in localisation, QA, and personalisation.",
       ],
     },
@@ -111,8 +111,8 @@ export const CV = {
       to: "Jun 2021",
       place: "London, England",
       summary: [
-        "Digital learning, products and transformation programmes for Mastercard, Unilever, Coca-Cola, Diageo and PwC, reaching more than 40,000 people across 30+ countries.",
-        "I combined stakeholder and learner research with learning strategy, curriculum, content, platform experience and communications, designed and maintained the CRM architecture, and built the integrations between learning platforms, and 3rd party tools that took the manual handling out of learner journeys. I delivered online and blended programmes and workshops for international teams, and used behavioural data and assessment to improve what was already in the field.",
+        "Digital learning, products, and transformation programmes for Mastercard, Unilever, Coca-Cola, Diageo, and PwC, reaching more than 40,000 people across 30+ countries.",
+        "I combined stakeholder and learner research with learning strategy, curriculum, content, platform experience, and communications, designed and maintained the CRM architecture, and built the integrations between learning platforms, and 3rd party tools that took the manual handling out of learner journeys. I delivered online and blended programmes and workshops for international teams, and used behavioural data and assessment to improve what was already in the field.",
       ],
     },
   ] satisfies Job[] as Job[],
@@ -145,7 +145,7 @@ export const CV = {
       organisation: "Institute for Unpopular Culture",
       place: "San Francisco, CA",
       summary: [
-        "Web and email marketing for an arts institute and the seminal punk label CD Presents. I designed and deployed the HTML newsletters for both organisations, maintained the websites, domains and hosting, and managed the RSS feeds and digital content.",
+        "Web and email marketing for an arts institute and the seminal punk label CD Presents. I designed and deployed the HTML newsletters for both organisations, maintained the websites, domains, and hosting, and managed the RSS feeds and digital content.",
       ],
     },
   ] satisfies EarlyJob[] as EarlyJob[],

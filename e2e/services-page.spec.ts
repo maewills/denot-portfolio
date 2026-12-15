@@ -10,7 +10,7 @@ import { hydrated } from "./support/settle";
  * contact_clicked.
  */
 
-const TITLE = "Services | Websites, apps and digital experiences, Denot London";
+const TITLE = "Services | Websites, apps, and digital experiences, Denot London";
 const OFFERS = ["Custom websites", "Apps and interactive experiences", "Website improvements"];
 
 /** Every JSON-LD block in a page's HTML, parsed. */
@@ -108,19 +108,44 @@ test.describe("the Services page, in a browser", () => {
     expect(under.mask).toContain("svg");
     expect(Math.abs(under.marginLeft - under.marginRight)).toBeLessThan(1);
 
-    // Other services, How it works and Why me: centred, headings, names and words
+    // Other services, How it works and Why me: centred headings over centred
+    // columns, whose words read from the left, as the About page's do
     for (const id of ["other-ways", "how-it-goes", "why-me"]) {
       const section = page.locator(`section[aria-labelledby="${id}"]`);
       await expect(section.locator("h2")).toHaveCSS("text-align", "center");
       expect(Math.abs(middle(await section.locator("h2").boundingBox()) - 720), id).toBeLessThan(2);
     }
-    for (const selector of [".sv-reading-item .sv-item-name", ".sv-reading-item .sv-item-text", ".sv-step .sv-item-name", ".sv-step .sv-item-text", ".sv-why .pg-body"]) {
-      const centres = await page.locator(selector).evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; }));
-      expect(centres.length, selector).toBeGreaterThan(0);
-      for (const c of centres) expect(Math.abs(c - 720), selector).toBeLessThan(3);
+    for (const selector of [".sv-steps", ".sv-why"]) {
+      expect(Math.abs(middle(await page.locator(selector).boundingBox()) - 720), selector).toBeLessThan(2);
     }
-    // centred, the list has no margin line to hang from
-    expect(await page.locator(".sv-reading").evaluate((el) => getComputedStyle(el, "::before").display)).toBe("none");
+    for (const selector of [".sv-step .sv-item-name", ".sv-step .sv-item-text", ".sv-why .pg-body", ".sv-offer-body .pg-body", ".sv-small .pg-body", ".sv-card", ".sv-start .pg-body"]) {
+      const aligns = await page.locator(selector).evaluateAll((all) => all.map((el) => getComputedStyle(el).textAlign));
+      expect(aligns.length, selector).toBeGreaterThan(0);
+      for (const a of aligns) expect(a, selector).toBe("left");
+    }
+    // each step's name sits beside its numeral, its words under the name
+    const step = await page.locator(".sv-step").first().evaluate((el) => {
+      const name = el.querySelector(".sv-item-name")!.getBoundingClientRect();
+      const words = el.querySelector(".sv-item-text")!.getBoundingClientRect();
+      return { nameLeft: name.left, wordsLeft: words.left, stepLeft: el.getBoundingClientRect().left };
+    });
+    expect(step.nameLeft).toBeGreaterThan(step.stepLeft + 10);
+    expect(Math.abs(step.nameLeft - step.wordsLeft)).toBeLessThan(1);
+    // the smaller projects in one column, one slip under the other
+    const slips = await page.locator(".sv-card").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => ({ left: Math.round(r.left), top: r.top, bottom: r.bottom })));
+    expect(new Set(slips.map((s) => s.left)).size).toBe(1);
+    for (let i = 1; i < slips.length; i++) expect(slips[i].top).toBeGreaterThanOrEqual(slips[i - 1].bottom - 1);
+    // Other services: its column is centred on the page, but its lines read
+    // from the left, the numeral beside each name on the margin line
+    const column = await page.locator(".sv-reading-wrap").boundingBox();
+    expect(Math.abs(middle(column) - 720)).toBeLessThan(2);
+    expect(await page.locator(".sv-reading").evaluate((el) => getComputedStyle(el, "::before").display)).not.toBe("none");
+    const lefts = await page.locator(".sv-reading-item .sv-item-name, .sv-reading-item .sv-item-text").evaluateAll((all) =>
+      all.map((el) => ({ align: getComputedStyle(el).textAlign, left: Math.round(el.getBoundingClientRect().left) })),
+    );
+    expect(lefts.length).toBe(10);
+    for (const { align } of lefts) expect(align).toBe("left");
+    expect(new Set(lefts.map(({ left }) => left)).size).toBe(1);
 
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
