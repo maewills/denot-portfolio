@@ -104,6 +104,11 @@ const nextConfig: NextConfig = {
   // No X-Powered-By header: it tells a visitor nothing and an attacker which
   // server to try (docs/performance.md, "Headers").
   poweredByHeader: false,
+  experimental: {
+    // A page whose Notion read still failed (a throttle outlasting every
+    // try) is rendered again, not the whole deployment failed (2026-12-15).
+    staticGenerationRetryCount: 3,
+  },
   turbopack: {
     root: __dirname,
   },

@@ -68,8 +68,7 @@ export const OFFERS: readonly Offer[] = [
       "A short handover video you can keep, plus thirty days of fixes after launch.",
     ],
     facts: [
-      { label: "Price", value: "from £5,000" },
-      { label: "Timeline", value: "typically 6 to 8 weeks" },
+      { label: "Price and timeline", value: "A custom website starts from £5,000 and typically takes 6 to 8 weeks." },
     ],
     note: "Copywriting is quoted separately. Domain, hosting, Notion, and third-party service costs are separate where applicable; I’ll explain what your project needs in the proposal.",
   },
@@ -88,8 +87,7 @@ export const OFFERS: readonly Offer[] = [
       "A handover covering how to use and maintain what we’ve made.",
     ],
     facts: [
-      { label: "Price", value: "quoted per project" },
-      { label: "Timeline", value: "agreed once we’ve worked out the scope" },
+      { label: "Price and timeline", value: "Apps and interactive experiences are quoted per project, with a timeline agreed once we’ve scoped it." },
     ],
     note: "Hosting, app store, and third-party service costs may apply. I’ll explain what your project needs in the proposal.",
   },
