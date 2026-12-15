@@ -73,9 +73,10 @@ describe("ABOUT_PAGE.words", () => {
     expect(slots["profile.social.bluesky.note"]).toBe("Open web");
   });
 
-  it("reads the P.S. part: its lines as the postscript's line, its Link line as its link's words", () => {
-    const { slots } = ABOUT_PAGE.words(body([], section("Postscript", [line("The notes are where it all goes."), line("Link text: Read them")])), {});
+  it("reads the P.S. part: its first line as the postscript's line, the rest as the note under it, its Link line as its link's words", () => {
+    const { slots } = ABOUT_PAGE.words(body([], section("Postscript", [line("The notes are where it all goes."), line("Field Notes holds the workings."), line("Link text: Read them")])), {});
     expect(slots["profile.ui.ps.line"]).toBe("The notes are where it all goes.");
+    expect(slots["profile.ui.ps.note"]).toBe("Field Notes holds the workings.");
     expect(slots["profile.ui.ps.link"]).toBe("Read them");
     // the heading only names the part: the mark is its own Site Copy row's
     expect(slots["profile.ui.ps.mark"]).toBeUndefined();
@@ -159,7 +160,7 @@ describe("ABOUT_PAGE.blocks", () => {
     expect(bullets.slice(0, PROFILES.length).map(([b]) => textOf(b))).toContain("GitHub (maewills): Code, experiments, and things built in the open");
     expect(bullets.slice(0, PROFILES.length).every(([, i]) => i > contact && i < texts.indexOf(code("profile.ui.facets")))).toBe(true);
     expect(bullets).toHaveLength(PROFILES.length);
-    expect(texts.slice(-3)).toEqual(["P.S.", code("profile.ui.ps.line"), `Link: ${code("profile.ui.ps.link")}`]);
+    expect(texts.slice(-4)).toEqual(["P.S.", code("profile.ui.ps.line"), code("profile.ui.ps.note"), `Link: ${code("profile.ui.ps.link")}`]);
   });
 
   it("reads back to the same words", () => {

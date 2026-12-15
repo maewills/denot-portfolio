@@ -83,8 +83,8 @@ describe("the Work page", () => {
     expect(text($("h1"))).toBe("Things I have made");
   });
 
-  it("ends on a postscript, as the About page does, leading to About: her mark, a line, her own tagline, and the way there", async () => {
-    given({ copy: { "profile.tagline": "Her tagline, from her About page." } });
+  it("ends on a postscript, as the About page does, leading to About: her mark, a line, a note of its own, and the way there", async () => {
+    given({ copy: { "portfolio.ui.ps.note": "Her note, from its own row.", "profile.tagline": "Her tagline, kept to her About page." } });
     await draw();
     const ps = $("section.pg-ps")!;
     // the last part of the page, after every chapter, named for screen readers by its line
@@ -98,7 +98,7 @@ describe("the Work page", () => {
     expect(text(mark.querySelector(".handwritten.pg-ps-hand"))).toBe(DEFAULT_COPY["portfolio.ui.ps.mark"]);
     expect(mark.querySelector<HTMLElement>(".pg-ps-hand")!.style.getPropertyValue("--hw-wait")).toBe("400ms");
     // the note is her tagline as her About page has it, so the two never disagree
-    expect(text(ps.querySelector(".pg-ps-note"))).toBe("Her tagline, from her About page.");
+    expect(text(ps.querySelector(".pg-ps-note"))).toBe("Her note, from its own row.");
     const links = [...ps.querySelectorAll("a")];
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe(ABOUT_PATH);

@@ -124,7 +124,8 @@ const work: Outline = {
       names: ["portfolio.ui.ps.mark"],
       also: ["P.S.", "PS", "Postscript"],
       byName: true,
-      pieces: [text("portfolio.ui.ps.line"), field("portfolio.ui.ps.link", ["Link"])],
+      // its first paragraph is its line, the rest the note under it
+      pieces: [text("portfolio.ui.ps.line", { lines: 1 }), text("portfolio.ui.ps.note"), field("portfolio.ui.ps.link", ["Link"])],
     },
   ],
 };

@@ -886,7 +886,7 @@ If you're working on a digital product, learning experience, website, ...
 | **Contact** (or Profiles, Find me) | A list item for each profile, `Label (handle): note`: the box under In short, beside her address (and the footer and `/links`). Matched by label, or by its place when renamed; a paragraph there is not a profile | `profile.social.<id>.label`, `.handle`, `.note` |
 | **Founder, builder, designer, artist** (the name the page gives the four facets, read by screen readers; or Facets, The four roles) | A Heading 3 for each facet, its role, then a `Heading:` line, its paragraphs, and a `Link:` line: its link's words (where it goes stays in the code). Matched by role | `profile.facet.<n>.role`, `.heading`, `.body.1`…, `.more` |
 | **Questions** (or Questions and answers, FAQ) | A Heading 3 for each question, the paragraphs under it its answer | `profile.question.<n>.q`, `.a` |
-| **P.S.** (its mark; or PS, Postscript, Field Notes) | The postscript that ends the page, its one way on: a line, in italic under the pencilled "P.S.", and a `Link:` line, the words of its link to Field Notes. The note between them is Field Notes' own intro (`field-notes.intro`), so it is not written here. The mark is its Site Copy row's (`profile.ui.ps.mark`); the heading only names the part | `profile.ui.ps.line`, `.link` |
+| **P.S.** (its mark; or PS, Postscript, Field Notes) | The postscript that ends the page, its one way on: a line, in italic under the pencilled "P.S.", the paragraphs after it (the note under the line), and a `Link:` line, the words of its link to Field Notes. The mark is its Site Copy row's (`profile.ui.ps.mark`); the heading only names the part | `profile.ui.ps.line`, `.note`, `.link` |
 | **Elsewhere** | No longer on the page. A body written before it had a Contact part may keep its profiles here, matched by label alone; nothing else here is read | |
 
 These words are who she is everywhere, not on the About page alone: her job
@@ -922,7 +922,8 @@ Link: See the work
 Denot is Megan Aileen Williams's one-person design and development studio in London. ...
 
 ## P.S.
-The workings behind all of this live in the Field Notes.
+Want to peek behind the curtain?
+Field Notes is where you'll find the explorations and philosophies behind the work
 Link: Read the Field Notes
 ```
 
@@ -1088,7 +1089,7 @@ It is where her design work comes from. ...
 |---|---|---|
 | (the words before the first heading) | The intro under the page's title | `portfolio.ui.intro` |
 | Each theme, by its title: **Zero-to-one products**, **Learning journeys at scale**, **Small worlds and play**, **Public and community** | The theme's title, and the line under it | `portfolio.theme.<id>.title`, `.intro` |
-| **P.S.** (its mark; or PS, Postscript) | The postscript that ends the page, as the About page's does, its way on to About: a line, in italic under the pencilled "P.S.", and a `Link:` line, the words of its link. The note between them is her own tagline (`profile.tagline`), so it is not written here. The mark is its Site Copy row's (`portfolio.ui.ps.mark`); the heading only names the part. Known by its name alone: a heading after the themes that names nothing is never read into it | `portfolio.ui.ps.line`, `.link` |
+| **P.S.** (its mark; or PS, Postscript) | The postscript that ends the page, as the About page's does, its way on to About: a line, in italic under the pencilled "P.S.", the paragraphs after it (the note under the line), and a `Link:` line, the words of its link. The mark is its Site Copy row's (`portfolio.ui.ps.mark`); the heading only names the part. Known by its name alone: a heading after the themes that names nothing is never read into it | `portfolio.ui.ps.line`, `.note`, `.link` |
 
 A Work row's **Theme** files its work under the chapter whose title it names,
 as the code has the title or as Notion has it now. So when you rename a theme

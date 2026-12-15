@@ -22,13 +22,13 @@ export const FRAME_SLOTS = ["nav.", "footer.", "ex.stamp.", "cookie.settings", "
 
 /** The About page: her profile, her CV's words, the book's work she names,
  *  and Field Notes' intro, under the postscript that leads there. */
-export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "book.project.", "field-notes.intro"] as const;
+export const ABOUT_SLOTS = ["profile.", "cv.", "meta.site.author", "book.project."] as const;
 
 /** The CV page. */
 export const CV_SLOTS = ["cv.", "profile.", "meta.site.author"] as const;
 
-/** The Work page: its chapters and entries, the book's work in them, the pictures' words, and her tagline under its postscript. */
-export const WORK_SLOTS = ["portfolio.", "book.project.", "study.shot.", "meta.site.author", "profile.tagline"] as const;
+/** The Work page: its chapters and entries, the book's work in them, and the pictures' words. */
+export const WORK_SLOTS = ["portfolio.", "book.project.", "study.shot.", "meta.site.author"] as const;
 
 /** The Art page. */
 export const ART_SLOTS = ["art.", "meta.site.author"] as const;

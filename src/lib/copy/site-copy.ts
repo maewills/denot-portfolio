@@ -448,7 +448,8 @@ const WRITTEN = {
   // line, and the link to Field Notes. The note under the line is Field
   // Notes' own intro (field-notes.intro), so the two never disagree.
   "profile.ui.ps.mark": "P.S.",
-  "profile.ui.ps.line": "The workings behind all of this live in the Field Notes.",
+  "profile.ui.ps.line": "Want to peek behind the curtain?",
+  "profile.ui.ps.note": "Field Notes is where you'll find the explorations and philosophies behind the work",
   "profile.ui.ps.link": "Read the Field Notes",
   "profile.ui.updated": "Last updated {date}",
   "profile.ui.portrait": "{name}, product designer and founder of Denot",
@@ -489,7 +490,8 @@ const WRITTEN = {
   // mark, a line, and the way to About. The note under the line is her own
   // tagline (profile.tagline), so the two pages never disagree.
   "portfolio.ui.ps.mark": "P.S.",
-  "portfolio.ui.ps.line": "The hand behind these pages has a page of her own.",
+  "portfolio.ui.ps.line": "And who’s making all of this?",
+  "portfolio.ui.ps.note": "Meet Megan, the multi-hyphenate product designer + builder behind studio Denot",
   "portfolio.ui.ps.link": "About the author",
 
   // The Art page (src/app/art); its drawings and sections are art.* (profile.ts)

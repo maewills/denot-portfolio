@@ -82,6 +82,11 @@ describe("a part's heading", () => {
     expect(words).not.toHaveProperty("portfolio.ui.ps.mark");
     // by its other names, wherever it is
     expect(read("work", [h2("Postscript"), p("Ahead of the rest.")]).slots).toEqual({ "portfolio.ui.ps.line": "Ahead of the rest." });
+    // its first paragraph is its line, the rest the note under it
+    expect(read("work", [h2("P.S."), p("Who makes this?"), p("Meet her."), p("And more.")]).slots).toEqual({
+      "portfolio.ui.ps.line": "Who makes this?",
+      "portfolio.ui.ps.note": "Meet her.\n\nAnd more.",
+    });
     // and as Site Copy rewords its mark
     expect(read("work", [h2("PPS"), p("Again.")], { "portfolio.ui.ps.mark": "PPS" }).slots).toEqual({ "portfolio.ui.ps.line": "Again." });
     // never by its place: a heading of hers after the themes that names nothing stays hers alone
@@ -580,9 +585,10 @@ describe("the bodies written", () => {
       ...themesWithWords(makeT(DEFAULT_COPY)).map((theme) => `heading_2: ${theme.title}`),
       `heading_2: ${code("portfolio.ui.ps.mark")}`,
     ]);
-    expect(work.slice(-3)).toEqual([
+    expect(work.slice(-4)).toEqual([
       `heading_2: ${code("portfolio.ui.ps.mark")}`,
       `paragraph: ${code("portfolio.ui.ps.line")}`,
+      `paragraph: ${code("portfolio.ui.ps.note")}`,
       `paragraph: Link: ${code("portfolio.ui.ps.link")}`,
     ]);
   });

@@ -9,7 +9,8 @@
  * have entries of its own, each under a Heading 3. Each part holds pieces, the
  * page's slots in the order the page shows them:
  *
- *   text      paragraphs, a blank line between each, in one slot
+ *   text      paragraphs, a blank line between each, in one slot (with
+ *             `lines`, at most that many; the next go to the next text piece)
  *   field     a line `Label: value` (or a bold label), its value in one slot
  *   labelled  lines that open with an item's label: a bold label sets the
  *             label slot as written, the rest sets the value slot
@@ -56,8 +57,9 @@ import {
 
 // ---------------------------------------------------------------- outlines
 
-/** Paragraphs not claimed by another piece, a blank line between each. */
-export type TextPiece = { kind: "text"; slot: SlotKey };
+/** Paragraphs not claimed by another piece, a blank line between each; with
+ *  `lines`, at most that many, the next passed on to the next text piece. */
+export type TextPiece = { kind: "text"; slot: SlotKey; lines?: number };
 /** A line `Label: value`, or a bold label and its value: the value. The
  *  label is one of the `label` slot's words (as the code or Site Copy has
  *  them) or one of `also`. */
@@ -105,7 +107,7 @@ export type Outline = {
   closing?: { also: readonly string[]; pieces: readonly Piece[] };
 };
 
-export const text = (slot: SlotKey): TextPiece => ({ kind: "text", slot });
+export const text = (slot: SlotKey, { lines }: { lines?: number } = {}): TextPiece => ({ kind: "text", slot, ...(lines ? { lines } : {}) });
 /** A field: its slot, its other names, and the slot of the label the page shows it with, if any. */
 export const field = (slot: SlotKey, also: readonly string[] = [], label?: SlotKey): FieldPiece => ({ kind: "field", slot, also, ...(label ? { label } : {}) });
 export const labelled = (as: LabelledPiece["as"], items: readonly (readonly [SlotKey, SlotKey])[]): LabelledPiece => ({
@@ -223,9 +225,10 @@ function placeLines(pieces: readonly Piece[], lines: readonly PageLine[], claims
     }
     const picked = pick(line.item && bullets.length ? bullets : textual, pointer);
     if (picked === undefined) return;
-    // a seq with every place taken passes the line on to the next text piece
+    // a seq with every place taken, or text with all its lines, passes the line on to the next text piece
     const piece = pieces[picked];
-    const full = piece.kind === "seq" && held[picked].length >= piece.count;
+    const room = piece.kind === "seq" ? piece.count : piece.kind === "text" ? piece.lines : undefined;
+    const full = room !== undefined && held[picked].length >= room;
     const at = (full && textual.find((later) => later > picked)) || picked;
     held[at].push(line);
     pointer = at;

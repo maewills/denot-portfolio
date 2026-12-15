@@ -95,8 +95,8 @@ describe("the About page", () => {
     expect(document.body.textContent).not.toContain("In her words");
   });
 
-  it("ends on one postscript that leads to Field Notes: her mark, a line, Field Notes' own intro, and the way there", async () => {
-    await draw({}, { "field-notes.intro": "Her intro, from Field Notes' row." });
+  it("ends on one postscript that leads to Field Notes: her mark, a line, a note of its own, and the way there", async () => {
+    await draw({}, { "profile.ui.ps.note": "Her note, from its own row.", "field-notes.intro": "Field Notes' intro, kept to its page." });
     const ps = document.querySelector("section.pg-ps")!;
     // the last part of the page, named for screen readers by its line
     expect(document.querySelector(".pg-about > section:last-of-type")).toBe(ps);
@@ -110,7 +110,7 @@ describe("the About page", () => {
     const hand = mark.querySelector<HTMLElement>(".pg-ps-hand")!;
     expect(hand.style.getPropertyValue("--hw-wait")).toBe("400ms");
     expect(hand.style.getPropertyValue("--hw-stroke")).toBe("450ms");
-    expect(ps.querySelector(".pg-ps-note")?.textContent).toBe("Her intro, from Field Notes' row.");
+    expect(ps.querySelector(".pg-ps-note")?.textContent).toBe("Her note, from its own row.");
     const links = [...ps.querySelectorAll("a")];
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("/field-notes");
@@ -124,10 +124,11 @@ describe("the About page", () => {
   });
 
   it("says the postscript as Notion does, from the body's P.S. part", async () => {
-    await draw({ about: body(h2("P.S."), p("Everything I learn goes in the notes."), p("Link: Open the notebook")) }, { "profile.ui.ps.mark": "PS" });
+    await draw({ about: body(h2("P.S."), p("Everything I learn goes in the notes."), p("Peek inside."), p("Link: Open the notebook")) }, { "profile.ui.ps.mark": "PS" });
     const ps = document.querySelector("section.pg-ps")!;
     expect(ps.querySelector(".pg-ps-hand")?.textContent).toBe("PS");
     expect(ps.querySelector("h2")?.textContent).toBe("Everything I learn goes in the notes.");
+    expect(ps.querySelector(".pg-ps-note")?.textContent).toBe("Peek inside.");
     expect(ps.querySelector("a")?.textContent).toBe("Open the notebook");
   });
 

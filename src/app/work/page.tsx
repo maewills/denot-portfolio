@@ -223,13 +223,12 @@ export default async function WorkPage() {
       ))}
 
       {/* The postscript, as the About page ends: the book's last page, about
-          its author, and the way there; the note under its line is her own
-          tagline, as her About page has it. */}
+          its author, and the way there, with a note of its own under its line. */}
       <Postscript
         id="postscript"
         mark={t("portfolio.ui.ps.mark")}
         line={t("portfolio.ui.ps.line")}
-        note={t("profile.tagline")}
+        note={t("portfolio.ui.ps.note")}
         href={ABOUT_PATH}
         link={t("portfolio.ui.ps.link")}
       />
