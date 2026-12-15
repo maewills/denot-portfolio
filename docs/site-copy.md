@@ -1123,16 +1123,20 @@ heading are not read.
 | **Hero** | `Prehead:`, `Title:` and `Subtitle:` lines, then the paragraph under them | `hero.prehead`, `hero.title`, `hero.subtitle`, `hero.body` |
 | **Intro** (or its eyebrow label) | A `Title:` line and the paragraph under it; a Heading 3 **Denot builds:** (its words are the list's heading) with up to five bullets; a Heading 3 **Cards** with the card's four lines | `intro.title`, `intro.body`, `intro.builds.heading`, `intro.builds.1`… to `.5`, `intro.card.1` to `.4` |
 | **Selected work** (or Work, or its eyebrow label) | A `Title:` line | `work.title` |
-| **About** (or its eyebrow label) | A `Title:` line, then up to eight paragraphs, and a quote block: the pull quote | `about.title`, `about.body.1` to `.8`, `about.pullquote` |
+| **About** (or its eyebrow label) | A `Title:` line, up to five paragraphs, a quote block (the pull quote), then up to three more paragraphs | `about.title`, `about.body.1` to `.8`, `about.pullquote` |
 | **Builds** (or Experience design, or its eyebrow label) | A `Title:` line, the line under it, up to three bullets (the "If..." lines), then the closing line | `xd.title`, `xd.lead`, `xd.if.1` to `.3`, `xd.closing` |
 
 **Fixed places.** The home page is drawn to a design, so its sections have a
 set number of places. The card's lines and About's paragraphs fill their
 places in order: write fewer and the rest keep their words; past the last
-place, a line is not shown. An About paragraph with no words (its row
-unticked or left empty, and not rewritten in the page since) is left out and
-the section closes up. The pull quote sits after the fifth paragraph
-wherever the quote block is. "Denot builds:" shows up to five bullets and the
+place, a line is not shown. About is read either side of its quote block:
+the paragraphs above it are the first five places, those below it the last
+three, so the page shows them as the body has them. With the quote block in
+the body, About is the body's whole: the places it leaves empty are blank
+(unless a row was edited since), so an older row never repeats a paragraph.
+Without one, the paragraphs fill the places in order. An About paragraph
+with no words (its row unticked or left empty, and not rewritten in the
+page since) is left out and the section closes up. "Denot builds:" shows up to five bullets and the
 "If..." lines up to three: write fewer and only those show. The buttons, the
 scroll hint, the moon's alt text, the slider's words and the stamps stay Site
 Copy rows.

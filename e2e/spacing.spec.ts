@@ -135,7 +135,7 @@ test.describe("the home page's spacing", () => {
       expect(await traits.count()).toBeGreaterThan(1);
       const [first, second] = await traits.evaluateAll((lines) => lines.slice(0, 2).map((line) => line.getBoundingClientRect()));
       expect(Math.round(second.top - first.bottom)).toBe(16);
-      expect(await gap(page, "#about .italic", "#about .font-light")).toBe(32);
+      expect(await gap(page, "#about .about-aside", "#about .font-light")).toBe(32);
 
       // each section's label stands off its title by the same space
       const work = await gap(page, "#work .section-label", "#work .work-title");

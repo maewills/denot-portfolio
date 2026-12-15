@@ -160,8 +160,9 @@ const home: Outline = {
     {
       names: ["about.label"],
       also: ["About"],
-      // eight paragraphs, and the pull quote after the fifth, as the design has them
-      pieces: [field("about.title", ["Title"]), seq("about.body", 8), quote("about.pullquote", { after: "about.body.5" })],
+      // eight paragraphs, and the pull quote after the fifth, as the design has them: in the body,
+      // the paragraphs before the quote are the first five places, those after it the last three
+      pieces: [field("about.title", ["Title"]), seq("about.body", 5), quote("about.pullquote"), seq("about.body", 3, { from: 6 })],
     },
     {
       names: ["xd.label"],
