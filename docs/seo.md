@@ -53,7 +53,11 @@ the sitemap to one canonical, its own, and every address with no page to a
 
 `/portfolio` now redirects to `/work`, so old links keep working and the
 credit for the portfolio comes to denot.app. That redirect is temporary on
-purpose, so browsers don't hold it if the portfolio moves again.
+purpose, so browsers don't hold it if the portfolio moves again. The site's
+own links go to `/work` itself: a linked address that redirects is filed by
+Google under "Page with redirect" and costs a crawl for each hop.
+`next.config.test.ts` fails on any link in the code to an address that
+redirects.
 
 A Knowledge Panel cannot be applied for. Google makes one when it finds the
 same facts about a person in several independent places. The site is one of
@@ -383,3 +387,29 @@ registered at your home, use a registered-office service.
   cite denot.app.
 - **Which links people use:** `social_clicked` and `link_in_bio_clicked` in
   PostHog and GA4 ([analytics.md](analytics.md)).
+
+## Reading the page indexing report
+
+Search Console's **Pages** report (Indexing, Pages) lists the addresses
+Google found and chose not to index, under a reason each. Most of them are
+the site working as designed. Open a reason to see its addresses, and
+compare them with this list. A Domain property (`denot.app`) also holds
+`repo-them.denot.app`, whose reasons are in
+[REPO THEM's docs](https://github.com/maewills/repo-them-cms/blob/main/docs/seo.md#reading-the-page-indexing-report).
+
+| Reason | Addresses expected there | Needs fixing when |
+| --- | --- | --- |
+| Excluded by 'noindex' tag | the client work's case studies (`/work/google-retail-training`, `/work/waymo-learning-journeys`, `/work/learn-chromebook`), kept out of search on purpose; `/field-notes/style-sample` | a page in the sitemap is listed |
+| Not found (404) | pages that are gone: `/merge` (the game moved to its own repository on 5 December 2026), `/work/wagscouts` and `/work/jungrdryas` (hidden since then), and a Field Note unticked or given a new Slug in Notion | an address the site still links to is listed: Search Console names the page that links to it |
+| Page with redirect | `http://` and `www.` addresses (Vercel sends `www.denot.app` to `denot.app` for good since 15 December 2026), `/support`, `/portfolio`, `/maewills`, `/index`, any address with a slash on the end, and the pictures' old addresses | an address in the sitemap is listed |
+| Alternative page with proper canonical tag | the same page at another address, each naming its own as canonical: `www.denot.app` pages crawled before the redirect, and addresses with tracking added (`?fbclid=`, `?utm_source=`) | an address in the sitemap is listed |
+| Crawled, currently not indexed | Google's own choice, often for a new site or a short page (a tag with one note, `/privacy`) | rarely: links from other sites, and time, move a page out of it |
+
+A gone page answers 404 rather than redirecting to the home page or `/work`:
+Google treats a redirect to an unrelated page as a 404 anyway ("soft 404"),
+and the 404 says so plainly. A Field Note whose Slug changes in Notion
+leaves its old address at a 404, so keep a published note's Slug as it is.
+
+Once a fix is live, open the reason and press **Validate fix**. Google
+checks the listed addresses again over the next few weeks. A reason made of
+expected addresses needs no validation.
