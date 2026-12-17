@@ -93,6 +93,32 @@ describe("the headers", () => {
   });
 });
 
+/** Every source file under src/ but the tests. */
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return sourceFiles(full);
+    return /\.(tsx?|mdx?)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [full] : [];
+  });
+}
+
+describe("the site's own links", () => {
+  it("go straight to a page, never to an address that redirects", async () => {
+    // Google files a linked address that redirects under "Page with redirect"
+    // and spends a crawl on each hop; the redirects are for links held outside the site
+    const rules = await config.redirects!();
+    const sources = await Promise.all(rules.map(async ({ source }) => ({ source, match: await matcher(source) })));
+    const linked = sourceFiles(path.join(__dirname, "src")).flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/\bhref(?:=\{?|:\s*)["'`](\/[^"'`?#${}]*)["'`]/g)].map(([, href]) => ({ file: path.relative(__dirname, file), href })),
+    );
+    expect(linked.length).toBeGreaterThan(15);
+    for (const { file, href } of linked) {
+      const redirected = sources.find(({ match }) => match(href) !== false);
+      expect(redirected?.source, `${file} links to ${href}`).toBeUndefined();
+    }
+  });
+});
+
 describe("the redirects for moved and doubled addresses", () => {
   const rules = async () => config.redirects!();
 

@@ -365,7 +365,7 @@ export function Hero({ words }: { words: Words }) {
 
             <div ref={ctasRef} data-enter="" data-track-location="hero" className="flex flex-wrap gap-4" style={{ paddingTop: "2rem", paddingBottom: "2rem" }}>
               <a
-                href="/portfolio"
+                href="/work"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary btn-large"
